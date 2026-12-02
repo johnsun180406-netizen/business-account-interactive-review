@@ -1,8 +1,66 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v51**
+当前设计版本 / Current design / Design atual: **v52**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v52 · 2026-12-02 · 补充首条 Utility 下行自动创建会话说明
+
+### 中文
+
+补充首条 Utility 下行自动创建会话说明
+
+通用交互说明、首次联系说明、未开启服务窗口预览、会话列表备注及账单/配送/就诊预约场景
+
+- 首条 Utility 通过发送及投递资格校验后，无会话时自动创建商业会话并保留列表记录；已有会话直接复用。
+- 创建会话不以用户打开通知、进入会话或接受授权为前提；不会自动接受 Utility 通知，也不会自动开启服务窗口。
+- 在账单与费用、配送状态、就诊预约的第一步补充交互说明；保留原文件中的场景、消息、按钮和时间。
+
+四语说明及36组场景备注检查通过；9个源场景数据保持一致；原型状态检查确认接受授权不自动开窗、有效用户上行才开窗。版本与包装一致性检查通过；本轮未新增浏览器视觉验收。
+
+本次仅补充交互说明，不代表 App/API 自动创建会话逻辑已实现或验收；沿用现有待确认项。
+
+### English
+
+Clarify automatic conversation creation for the first Utility message
+
+General and first-contact notes, no-service-window preview, chat-list notes and bill/delivery/appointment scenarios
+
+- After the first Utility message passes sending and delivery eligibility checks, automatically create and retain a conversation if absent; otherwise reuse the existing conversation.
+- Conversation creation does not wait for notification opening, chat entry or consent, and neither accepts Utility notifications nor opens a service window.
+- Add interaction notes to the first step of bill, delivery and appointment scenarios while preserving source scenarios, messages, buttons and times.
+
+Four-language copy and 36 scenario-note checks passed; all nine source scenarios remain unchanged. Prototype state checks confirm consent does not open a window, while a valid user message does. Version/package consistency checks passed; no new browser visual QA in this round.
+
+Interaction documentation only; this does not establish implementation or acceptance of automatic conversation creation in App/API. Existing follow-ups remain.
+
+### Português (BR)
+
+Esclarecer a criação automática da conversa na primeira mensagem Utility
+
+Notas gerais e de primeiro contato, prévia sem janela de atendimento, notas da lista e cenários de fatura/entrega/consulta
+
+- Após a primeira mensagem Utility passar pelas verificações de envio e entrega, criar e manter automaticamente a conversa se não existir; caso contrário, reutilizar a existente.
+- A criação não aguarda a abertura da notificação, a entrada na conversa ou a autorização, e não autoriza notificações Utility nem abre uma janela de atendimento.
+- Adicionar notas à primeira etapa dos cenários de fatura, entrega e consulta, preservando cenários, mensagens, botões e horários da fonte.
+
+Aprovadas as notas em quatro idiomas e 36 verificações de cenários; os nove cenários de origem permanecem iguais. A autorização não abre a janela, mas uma mensagem válida do usuário abre. Versão e pacote consistentes; sem nova validação visual no navegador nesta rodada.
+
+Apenas documentação de interação; não comprova implementação ou aceite da criação automática no App/API. Pendências existentes permanecem.
+
+### Español (México)
+
+Aclarar la creación automática del chat con el primer mensaje Utility
+
+Notas generales y de primer contacto, vista sin ventana de servicio, notas de la lista y escenarios de factura/entrega/cita
+
+- Tras validar la elegibilidad de envío y entrega del primer mensaje Utility, crear y conservar automáticamente el chat si no existe; de lo contrario, reutilizar el existente.
+- La creación no espera a que se abra la notificación, se entre al chat o se acepte el permiso, y no autoriza avisos Utility ni abre una ventana de servicio.
+- Añadir notas al primer paso de los escenarios de factura, entrega y cita, conservando los escenarios, mensajes, botones y horarios de origen.
+
+Pasaron los textos en cuatro idiomas y 36 revisiones de notas; los nueve escenarios de origen siguen iguales. Aceptar no abre la ventana, pero un mensaje válido del usuario sí. Versión y paquete consistentes; sin nueva revisión visual en navegador en esta ronda.
+
+Solo documentación de interacción; no acredita la implementación ni la aceptación de la creación automática en App/API. Se mantienen los pendientes existentes.
 
 ## v51 · 2026-11-23 · 按最新 Figma 更新首条消息授权与商业主页管理入口
 
@@ -65,6 +123,8 @@ Chats de empresa, primer contacto, dos categorías pendientes, nueve escenarios 
 Pasaron las pruebas de permisos independientes, aceptar/detener/reactivar, cancelar, sin conexión y bloqueo en cuatro idiomas. Se renderizan los estados y nueve escenarios; pasaron diez grupos de regresión.
 
 Actualización solo del prototipo, no de la implementación o publicación de App/API. Las traducciones al chino y español de México esperan revisión nativa. Siguen los pendientes de PRD/API, compartir y reportes.
+
+[Commit 3daeabb](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/3daeabbfb5e524d2ab92e30e8eb7ac17e4c009c8)
 
 ## v50 · 2026-11-16 · 新增西班牙语（墨西哥）版本
 
