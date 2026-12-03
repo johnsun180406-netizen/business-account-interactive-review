@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商业号数据看板</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#162d2b;--dim:#506760;--line:#dce6e0;--green:#08785e;--pale:#e5f3ec;--orange:#955c13}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}header{background:#143e36;color:#fff}main,.hero{max-width:1320px;margin:auto;padding:24px clamp(15px,3vw,37px)}.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.hero p{color:#d3e9df;margin:6px 0}h1{font-size:clamp(28px,4vw,45px);letter-spacing:-.04em;line-height:1.12;margin:0}h2{font-size:20px;margin:0 0 4px}h3{margin:0 0 10px;font-size:16px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.button,select{font:inherit;border:1px solid var(--line);border-radius:7px;padding:7px 11px;color:var(--ink);background:white}button,.button{cursor:pointer;text-decoration:none}button.primary{background:#d6f3e6;color:#143e36;border-color:#d6f3e6}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #e7a83b;outline-offset:2px}.filters{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:14px 0 20px}.filters label{display:grid;gap:3px;font-weight:650}.filters label select{font-weight:400}.stamp{color:var(--dim);font-size:13px;margin-left:auto;max-width:400px}.note{padding:10px 13px;background:#fff7e7;color:#754700;border:1px solid #eed8ac;border-radius:8px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:15px 17px}.metric{font-size:28px;line-height:1.25;font-weight:760;font-variant-numeric:tabular-nums;margin:7px 0}.label{font-weight:650}.sub,.muted{color:var(--dim);font-size:13px}.panel{margin:0 0 15px;min-width:0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bar-list{display:grid;gap:10px;margin-top:13px}.row{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 52px;gap:10px;align-items:center;font-size:14px}.row b{text-align:right}.track{background:#eaf1ee;border-radius:4px;height:12px;overflow:hidden}.fill{background:var(--green);height:100%;border-radius:4px}.trend-scroll,.table-wrap{overflow:auto}.chart{min-width:510px;display:flex;gap:clamp(7px,1.4vw,19px);align-items:end;height:168px;padding:12px 0 2px}.col{flex:1;display:grid;grid-template-rows:18px 112px 20px;gap:3px;min-width:25px;text-align:center;font-size:11px}.col b{font-size:11px}.col span{align-self:end;border-radius:4px 4px 0 0;background:var(--green);width:100%;min-height:2px}.col time{color:var(--dim)}table{border-collapse:collapse;width:100%;min-width:580px;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 10px}th{background:#edf4f0}tr:last-child td{border-bottom:none}.quality{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.quality section{background:var(--bg);padding:10px 13px;border-radius:7px}.quality strong{display:block;font-size:20px;margin:3px 0}.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}footer{font-size:13px;color:var(--dim)}@media(max-width:900px){.grid,.quality{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.cols{grid-template-columns:1fr}.metric{font-size:23px}.card,.panel{padding:12px}.stamp{margin-left:0}.filters{gap:9px}.label{font-size:13px}}
+</style><style>.language-picker{display:flex;align-items:center;gap:7px;color:#fff}.language-picker select{min-width:10em}.row{grid-template-columns:minmax(110px,1.35fr) minmax(30px,1fr) 48px}.sub,label,.quality section,.row span{overflow-wrap:anywhere}.actions{align-items:center}</style><style>#metricDictionary th:first-child{width:72px}#metricDictionary td:nth-child(2){width:26%}#metricDictionary td{vertical-align:top}#metricDictionary td:last-child{min-width:260px}</style><style>.hero>div,.meta>label,.actions,select{min-width:0;max-width:100%}.meta>label{display:grid;gap:3px}.meta select{width:100%}.filters>label{min-width:0;max-width:100%}.table-wrap{max-width:100%}</style></head>
+<body><header><div class="hero"><div><h1>商业号数据看板</h1><p>PhizChat · Business Account</p></div><div class="actions"><label class="language-picker"><span id="languageLabel">语言</span><select id="language"><option value="zh-CN" lang="zh-CN">中文</option><option value="en" lang="en">English</option><option value="pt-BR" lang="pt-BR">Português (Brasil)</option></select></label><button class="primary" id="download">导出当前指标 CSV</button></div></div></header>
+<main>
+<div class="note"><strong>演示数据。</strong> 数据由样例生成，供评审看板、公式和筛选交互使用。</div>
+<div class="filters"><label>统计周期<select id="period"><option value="7">最近 7 天</option><option value="14">最近 14 天</option></select></label><label>商业号<select id="merchant"><option value="all">全部演示商业号</option></select></label><div class="stamp" id="stamp" aria-live="polite"></div></div>
+<div class="grid" id="metrics" aria-live="polite"></div>
+<div class="panel"><div class="meta"><div><h2>按日趋势</h2><div class="muted" id="trendNote"></div></div><label>趋势指标 <select id="trend"><option value="consult">有效咨询量</option><option value="replyRate">咨询回复送达率</option><option value="consentRate">首条接受转化率</option><option value="utilRate">后续通知送达率</option></select></label></div><div class="trend-scroll"><div class="chart" id="chart"></div></div></div>
+<div class="cols">
+<section class="panel"><h2>Service 客服漏斗</h2><div class="muted">按咨询开始归批 · 每个咨询单元去重</div><div class="bar-list" id="service"></div></section>
+<section class="panel"><h2>普通 Utility 首条漏斗</h2><div class="muted">按首条受理归批 · 主接受率以已送达关系为分母</div><div class="bar-list" id="utility"></div></section>
+</div>
+<section class="panel"><h2>质量与风险</h2><div class="muted">各指标采用各自分母。咨询送达率按咨询单元，通知结果按逻辑消息。</div><div class="quality" id="quality"></div></section>
+<section class="panel"><h2>商业号明细</h2><div class="table-wrap"><table><thead><tr><th scope="col">商业号</th><th scope="col">有效咨询</th><th scope="col">咨询回复送达</th><th scope="col">首条接受转化</th><th scope="col">后续通知送达</th><th scope="col">关联投诉</th></tr></thead><tbody id="details"></tbody></table></div></section>
+<section class="panel" id="metricDictionary"><h2 id="dictionaryTitle"></h2><p class="muted" id="dictionaryNote"></p><div class="table-wrap"><table><thead><tr id="dictionaryColumns"></tr></thead><tbody id="dictionaryRows"></tbody></table></div></section><footer>指标编号和分母与 PRD V0.1 对齐。日期、结果截止与状态均为演示值。</footer>
+</main>
+<script>
+const accounts=[
+ {id:'a',name:"示例能源",utility:true,onboard:3,pathStart:0,factor:1.15},
+ {id:'b',name:"示例物流",utility:true,onboard:9,pathStart:8,factor:.83},
+ {id:'c',name:"示例客服",utility:false,onboard:5,pathStart:2,factor:.63}
+];
+const start=new Date('2026-11-20T12:00:00Z');
+const days=Array.from({length:14},(_,i)=>new Date(start.valueOf()+i*86400000).toISOString().slice(0,10));
+const records=accounts.flatMap((a,idx)=>days.map((day,i)=>{
+ const live=i>=a.onboard, mod=(i*7+idx*11)%13;
+ const consult=live?Math.round((35+i*2+mod)*a.factor):0;
+ const received=Math.floor(consult*.94), reply=Math.floor(received*(.88+mod/200));
+ const replyDelivered=Math.floor(reply*(.94+mod/300));
+ const first=live&&a.utility?12+mod:0, firstDelivered=first?first-1-mod%2:0, consent=Math.floor(firstDelivered*(.53+mod/100));
+ const util=live&&a.utility?26+i*3+mod:0, fail=util?1+mod%2:0, unknown=util?mod%3:0;
+ const callback=live?received+first+util:0, attempts=live?callback+reply+9:0;
+ return {id:a.id,day,consult,received,reply,replyDelivered,first,firstDelivered,consent,util,utilDelivered:util-fail-unknown,fail,unknown,
+   callback,callbackAck:callback?callback-1-mod%2:0,attempts,apiErrors:attempts?mod%3:0,
+   reports:util&&mod===2?1:0,violations:0,responseMinutes:Array.from({length:reply},(_,n)=>2+(i*3+idx*5+n*7)%29)};
+}));
+const el=id=>document.getElementById(id);
+
+let num, percent;
+const sum=(rs,k)=>rs.reduce((n,r)=>n+r[k],0);
+const ratio=(n,d)=>d?percent.format(n/d):'—';
+const fraction=(n,d)=>d?num.format(n)+' / '+num.format(d):t("无适用样本");
+function firstReplyMedian(rs){
+ const values=rs.flatMap(r=>r.responseMinutes).sort((a,b)=>a-b);
+ const center=Math.floor(values.length/2);
+ return values.length?(values.length%2?values[center]:(values[center-1]+values[center])/2):null;
+}
+function range(){
+ const length=Number(el('period').value);
+ const selected=accounts.filter(a=>el('merchant').value==='all'||a.id===el('merchant').value);
+ const chosen=days.slice(-length), ids=new Set(selected.map(a=>a.id));
+ return {chosen,selected,records:records.filter(r=>ids.has(r.id)&&chosen.includes(r.day))};
+}
+function metricList(state){
+ const rs=state.records,S=k=>sum(rs,k), median=firstReplyMedian(rs);
+ const cohort=state.selected.filter(a=>state.chosen.includes(days[a.pathStart]));
+ const completed=cohort.filter(a=>days[a.onboard]<=state.chosen.at(-1)).length;
+ const active=new Set(rs.filter(r=>state.chosen.slice(-7).includes(r.day)&&(r.consult+r.first+r.util>0)).map(r=>r.id)).size;
+ return [
+ ['BA02',t("接入成功商业号"),num.format(completed),fraction(completed,cohort.length)+t(" 同批进入接入流程")],
+ ['BA03',t("周活跃商业号"),num.format(active),t("所选周期最后 7 天 · BA 去重")],
+ ['SV01',t("有效咨询量"),num.format(S('consult')),t("咨询单元 · 按咨询开始归批")],
+ ['SV04',t("咨询回复送达率"),ratio(S('replyDelivered'),S('consult')),fraction(S('replyDelivered'),S('consult'))+t(" 个咨询单元")],
+ ['SV05',t("首次回复时长 P50"),median===null?'—':num.format(median)+t(" 分钟"),num.format(S('reply'))+t(" 个已获回复样本 · 以平台受理计")],
+ ['UT03',t("首条接受转化率"),ratio(S('consent'),S('firstDelivered')),fraction(S('consent'),S('firstDelivered'))+t(" 个用户－商业号关系")],
+ ['UT06',t("后续通知送达率"),ratio(S('utilDelivered'),S('util')),fraction(S('utilDelivered'),S('util'))+t(" 条普通通知")],
+ ['RS01 / RS02',t("风险与异常"),num.format(S('reports'))+t(" 起投诉"),num.format(S('violations'))+t(" 起确认违规 · 投诉与违规各自计数")]
+ ];
+}
+function qualityList(rs){
+ const S=k=>sum(rs,k);
+ return [
+ ['QL02',t("普通后续通知失败率"),ratio(S('fail'),S('util')),fraction(S('fail'),S('util'))],
+ ['QL02',t("普通后续通知未知率"),ratio(S('unknown'),S('util')),fraction(S('unknown'),S('util'))],
+ ['QL03',t("回调确认率"),ratio(S('callbackAck'),S('callback')),fraction(S('callbackAck'),S('callback'))],
+ ['QL06',t("API 技术错误率"),ratio(S('apiErrors'),S('attempts')),fraction(S('apiErrors'),S('attempts'))+t(" 次请求尝试")]
+ ];
+}
+function bars(id,list){
+ const max=Math.max(1,...list.map(x=>x[1]));
+ el(id).innerHTML=list.map(([name,n])=>'<div class="row"><span>'+name+'</span><div class="track" aria-hidden="true"><div class="fill" style="width:'+100*n/max+'%"></div></div><b>'+num.format(n)+'</b></div>').join('');
+}
+function renderTrend(state){
+ const defs={consult:[t("有效咨询量"),'consult'],replyRate:[t("咨询回复送达率"),'replyDelivered','consult'],consentRate:[t("首条接受转化率"),'consent','firstDelivered'],utilRate:[t("后续通知送达率"),'utilDelivered','util']};
+ const [label,metric,denom]=defs[el('trend').value];
+ const pts=state.chosen.map(day=>{const rs=state.records.filter(r=>r.day===day), n=sum(rs,metric), d=denom?sum(rs,denom):null;return {day,n,d,value:denom?(d?n/d*100:0):n};});
+ const max=denom?100:Math.max(1,...pts.map(x=>x.value));
+ el('trendNote').textContent=label+' · '+(denom?t("0%–100% · 无分母显示 —"):t("最大刻度 ")+num.format(max)+t(" 个咨询单元"));
+ el('chart').innerHTML=pts.map(x=>{
+  const value=denom?ratio(x.n,x.d):num.format(x.n), title=x.day+' '+value+(denom?' · '+fraction(x.n,x.d):'');
+  return '<div class="col" title="'+title+'"><b>'+value+'</b><span aria-hidden="true" style="height:'+100*x.value/max+'%"></span><time datetime="'+x.day+'">'+x.day.slice(5)+'</time></div>';
+ }).join('');
+}
+function render(){
+ const state=range(),rs=state.records,S=k=>sum(rs,k);
+ el('stamp').textContent=state.chosen[0]+t(" 至 ")+state.chosen.at(-1)+t(" · 巴西利亚时间 · 演示结果截止 2026-12-04");
+ el('metrics').innerHTML=metricList(state).map(([id,label,value,note])=>'<div class="card" title="'+id+'"><div class="label">'+label+'</div><div class="metric">'+value+'</div><div class="sub">'+note+'</div></div>').join('');
+ bars('service',[[t("有效咨询"),S('consult')],[t("企业确认接收"),S('received')],[t("平台受理回复"),S('reply')],[t("用户收到回复"),S('replyDelivered')]]);
+ bars('utility',[[t("普通首条受理"),S('first')],[t("普通首条送达"),S('firstDelivered')],[t("用户明确接受"),S('consent')]]);
+ el('quality').innerHTML=qualityList(rs).map(([id,name,value,note])=>'<section title="'+id+'">'+name+'<strong>'+value+'</strong><small class="muted">'+note+'</small></section>').join('');
+ el('details').innerHTML=state.selected.map(a=>{
+  const rs=state.records.filter(r=>r.id===a.id), v=k=>sum(rs,k);
+  return '<tr><td>'+t(a.name)+'</td><td>'+num.format(v('consult'))+'</td><td>'+ratio(v('replyDelivered'),v('consult'))+'</td><td>'+ratio(v('consent'),v('firstDelivered'))+'</td><td>'+ratio(v('utilDelivered'),v('util'))+'</td><td>'+num.format(v('reports'))+'</td></tr>';
+ }).join('');
+ renderTrend(state);
+}
+function download(){
+ const state=range();
+ const rows=[[t("数据来源"),t("演示数据")],[t("开始日期"),state.chosen[0]],[t("结束日期"),state.chosen.at(-1)],[t("商业号"),state.selected.map(a=>t(a.name)).join('、')],[t("编号"),t("指标"),t("值"),t("口径或样本")],...metricList(state),...qualityList(state.records)];
+ const csv=rows.map(r=>r.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='business-account-demo-metrics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+el('period').addEventListener('change',render);
+el('merchant').addEventListener('change',render);
+el('trend').addEventListener('change',()=>renderTrend(range()));
+el('download').addEventListener('click',download);
+
+const translations={"商业号数据看板":["Business Account Dashboard","Painel da Conta Comercial"],"查看指标 PRD":["View metrics PRD","Ver PRD de indicadores"],"导出当前指标 CSV":["Export current metrics as CSV","Exportar indicadores em CSV"],"演示数据。":["Demo data.","Dados de demonstração."],"数据由样例生成，供评审看板、公式和筛选交互使用。":["These sample figures illustrate the dashboard, formulas and filters.","Estes dados de exemplo ilustram o painel, os cálculos e os filtros."],"统计周期":["Reporting period","Período de apuração"],"最近 7 天":["Last 7 days","Últimos 7 dias"],"最近 14 天":["Last 14 days","Últimos 14 dias"],"商业号":["Business account","Conta comercial"],"全部演示商业号":["All demo accounts","Todas as contas de demonstração"],"按日趋势":["Daily trend","Evolução diária"],"趋势指标":["Trend metric","Indicador da série"],"有效咨询量":["Valid inquiries","Atendimentos válidos"],"咨询回复送达率":["Inquiry reply delivery rate","Taxa de entrega de respostas"],"首条接受转化率":["First-message consent rate","Taxa de consentimento na primeira mensagem"],"后续通知送达率":["Subsequent notification delivery rate","Taxa de entrega de notificações subsequentes"],"Service 客服漏斗":["Service support funnel","Funil de atendimento Service"],"按咨询开始归批 · 每个咨询单元去重":["Grouped by inquiry start · distinct inquiry units","Agrupado pelo início do atendimento · atendimentos únicos"],"普通 Utility 首条漏斗":["Standard Utility first-message funnel","Funil da primeira mensagem Utility comum"],"按首条受理归批 · 主接受率以已送达关系为分母":["Grouped by first-message acceptance · consent rate uses delivered user–account pairs","Agrupado pelo aceite da primeira mensagem · a taxa de consentimento usa pares usuário–conta com entrega"],"质量与风险":["Quality and risk","Qualidade e riscos"],"各指标采用各自分母。咨询送达率按咨询单元，通知结果按逻辑消息。":["Rates use their own denominators. Reply delivery uses inquiry units. Notification outcomes use logical messages.","Cada taxa usa seu próprio denominador. A entrega de respostas usa atendimentos. Os resultados de notificações usam mensagens lógicas."],"商业号明细":["Business account details","Detalhamento por conta comercial"],"有效咨询":["Valid inquiries","Atendimentos válidos"],"咨询回复送达":["Inquiry replies delivered","Entrega de respostas"],"首条接受转化":["First-message consent","Consentimento na primeira mensagem"],"后续通知送达":["Subsequent notifications delivered","Entrega de notificações subsequentes"],"关联投诉":["Attributed reports","Denúncias atribuídas"],"指标编号和分母与 PRD V0.1 对齐。日期、结果截止与状态均为演示值。":["Metric IDs and denominators follow PRD V0.1. Dates, result cutoff and statuses are illustrative.","Os IDs e denominadores seguem o PRD V0.1. Datas, corte e situações são ilustrativos."],"示例能源":["Demo Energy","Energia (exemplo)"],"示例物流":["Demo Logistics","Logística (exemplo)"],"示例客服":["Demo Support","Atendimento (exemplo)"],"无适用样本":["No eligible sample","Sem amostra aplicável"],"接入成功商业号":["Successfully onboarded accounts","Contas integradas com sucesso"],"同批进入接入流程":["from the onboarding cohort","da coorte de integração"],"周活跃商业号":["Weekly active accounts","Contas ativas na semana"],"所选周期最后 7 天 · BA 去重":["Last 7 days of the selected period · distinct accounts","Últimos 7 dias do período selecionado · contas únicas"],"咨询单元 · 按咨询开始归批":["Inquiry units · grouped by start","Atendimentos · agrupados pelo início"],"个咨询单元":["inquiry units","atendimentos"],"首次回复时长 P50":["Median time to first reply","Tempo mediano até a primeira resposta"],"分钟":["min","min"],"个已获回复样本 · 以平台受理计":["replied inquiries · measured at platform acceptance","atendimentos respondidos · medidos no aceite pela plataforma"],"个用户－商业号关系":["user–account pairs","pares usuário–conta"],"条普通通知":["standard notifications","notificações comuns"],"风险与异常":["Risk and anomalies","Riscos e anomalias"],"起投诉":["reports","denúncias"],"起确认违规 · 投诉与违规各自计数":["confirmed violations · counted separately from reports","violações confirmadas · contadas separadamente das denúncias"],"普通后续通知失败率":["Subsequent standard notification failure rate","Taxa de falha de notificações comuns subsequentes"],"普通后续通知未知率":["Subsequent standard notifications with unknown outcome","Taxa de resultado desconhecido em notificações comuns subsequentes"],"回调确认率":["Callback acknowledgment rate","Taxa de confirmação de callbacks"],"API 技术错误率":["API technical error rate","Taxa de erros técnicos da API"],"次请求尝试":["request attempts","tentativas de requisição"],"0%–100% · 无分母显示 —":["0%–100% · — when no eligible sample exists","0%–100% · — quando não há amostra aplicável"],"最大刻度":["Maximum scale","Escala máxima"],"至":["to","a"],"· 巴西利亚时间 · 演示结果截止 2026-12-04":["· Brasília time · Demo result cutoff: 2026-12-04","· Horário de Brasília · Corte dos resultados de exemplo: 2026-12-04"],"企业确认接收":["Merchant acknowledged receipt","Recebimento confirmado pela empresa"],"平台受理回复":["Platform accepted reply","Resposta aceita pela plataforma"],"用户收到回复":["User received reply","Resposta entregue ao usuário"],"普通首条受理":["First standard messages accepted","Aceite da primeira mensagem comum"],"普通首条送达":["First standard messages delivered","Entrega da primeira mensagem comum"],"用户明确接受":["User gave explicit consent","Consentimento explícito do usuário"],"数据来源":["Data source","Fonte de dados"],"演示数据":["Demo data","Dados de demonstração"],"开始日期":["Start date","Data inicial"],"结束日期":["End date","Data final"],"编号":["ID","ID"],"指标":["Metric","Indicador"],"值":["Value","Valor"],"口径或样本":["Definition or sample","Definição ou amostra"]};
+const languages=['zh-CN','en','pt-BR'];
+let language='zh-CN';
+function t(value){
+ const text=value.trim(), entry=translations[text];
+ if(language==='zh-CN'||!entry)return value;
+ return value.replace(text,entry[languages.indexOf(language)-1]);
+}
+const staticText=[];
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+while(walker.nextNode()){
+ const node=walker.currentNode;
+ if(node.parentElement.tagName!=='SCRIPT'&&translations[node.data.trim()])staticText.push([node,node.data]);
+}
+const metricDefinitions=[["BA02","接入成功商业号","同批截至截止完成规定验收路径的 BA 数，按 BA 去重。卡片附完成数 ÷ 同批进入接入流程的 BA 数。","Distinct accounts completing the required acceptance paths by cutoff. The card also shows completed accounts ÷ accounts entering the same onboarding cohort.","Contas únicas que concluíram o aceite dos fluxos exigidos até o corte. O cartão também mostra contas com aceite ÷ contas que ingressaram na mesma coorte."],["BA03","周活跃商业号","所选周期最后 7 天，至少有一条有效上行或企业下行业务消息被受理的正式 BA 数，按 BA 去重。","Distinct production accounts with at least one valid inbound or merchant outbound message accepted in the last 7 days of the selected period.","Contas únicas de produção com pelo menos uma mensagem válida de entrada ou de saída da empresa aceita nos últimos 7 dias do período."],["SV01","有效咨询量","统计期内开始的咨询单元数。按用户＋BA 归组，两条相邻有效上行间隔达到 24 小时则建立新单元。","Inquiry units started during the period. Group by user and account. A gap of at least 24 hours between valid inbound messages starts a new unit.","Atendimentos iniciados no período, agrupados por usuário e conta. Um intervalo de pelo menos 24 horas entre mensagens válidas inicia outro atendimento."],["SV02","企业确认接收","至少一条有效上行获企业确认的咨询单元数。接收率＝该数 ÷ 同批有效咨询数。","Inquiry units with at least one valid inbound message acknowledged by the merchant. Receipt rate = this count ÷ valid inquiries in the cohort.","Atendimentos com pelo menos uma mensagem válida de entrada confirmada pela empresa. Taxa de recebimento = esse total ÷ atendimentos válidos da coorte."],["SV03","平台受理回复","至少一条关联且合资格的 Service 回复被平台受理的咨询单元数。回复率＝该数 ÷ 同批有效咨询数。","Inquiry units with at least one linked eligible Service reply accepted by the platform. Reply rate = this count ÷ valid inquiries in the cohort.","Atendimentos com pelo menos uma resposta Service vinculada e elegível aceita pela plataforma. Taxa de resposta = esse total ÷ atendimentos válidos da coorte."],["SV04","咨询回复送达率","分子为至少有一条关联、在有效窗口内受理且截至截止已送达的 Service 回复的咨询单元数，即「用户收到回复」。分母为同批有效咨询数，含未回复与未知。","Inquiry units with at least one linked Service reply accepted within the valid window and delivered by cutoff ÷ all valid inquiries in the cohort, including unanswered and unknown. The numerator is the final Service funnel stage.","Atendimentos com pelo menos uma resposta Service vinculada, aceita na janela válida e entregue até o corte ÷ todos os atendimentos válidos da coorte, incluindo casos sem resposta ou com resultado desconhecido. O numerador é a última etapa do funil Service."],["SV05","首次回复时长 P50","从首次有效上行到首条关联有效回复被平台受理的时长中位数。只对有有效回复的咨询样本计算。","Median time from the first valid inbound message to platform acceptance of the first linked eligible reply. The sample includes inquiries with an eligible reply.","Mediana do tempo entre a primeira mensagem válida de entrada e o aceite da primeira resposta elegível vinculada. A amostra inclui atendimentos com resposta elegível."],["UT01","普通首条受理","同批被平台受理的普通 Utility 首条数，按逻辑消息去重。","Distinct first standard Utility logical messages accepted by the platform in the cohort.","Primeiras mensagens lógicas Utility comuns distintas aceitas pela plataforma na coorte."],["UT02","普通首条送达","同批截至截止实际送达的普通 Utility 首条数，按逻辑消息去重。首条送达率＝该数 ÷ 同批受理数。","Distinct first standard Utility messages actually delivered by cutoff. First-message delivery rate = this count ÷ accepted first messages in the cohort.","Primeiras mensagens Utility comuns distintas entregues até o corte. Taxa de entrega = esse total ÷ primeiras mensagens aceitas na coorte."],["UT03","首条接受转化率","同批普通首条已送达关系中，截至截止明确接受的用户－BA 对数 ÷ 同批已送达的用户－BA 对数。以平台成功记录的明确接受为准。","Distinct delivered user–account pairs that gave explicit consent by cutoff ÷ distinct pairs with first-message delivery in the cohort. Use confirmed platform consent records.","Pares únicos usuário–conta com entrega e consentimento explícito até o corte ÷ pares únicos com entrega da primeira mensagem na coorte. Usar registros de consentimento confirmados."],["UT06","后续通知送达率","同批截至截止已送达的普通后续 Utility 逻辑通知数 ÷ 同批受理的普通后续 Utility 逻辑通知数。按受理时间归批。","Subsequent standard Utility logical notifications delivered by cutoff ÷ subsequent standard Utility logical notifications accepted in the cohort. Group by acceptance time.","Notificações lógicas Utility comuns subsequentes entregues até o corte ÷ notificações lógicas Utility comuns subsequentes aceitas na coorte. Agrupar pelo horário de aceite."],["RS01","关联投诉","与同批实际触达有证据关联的投诉数，按投诉 ID 去重。","Distinct reports linked by evidence to actual outreach in the cohort.","Denúncias distintas com vínculo comprovado a entregas efetivas na coorte."],["RS02","确认违规","按类别统计确认违规事件数，例如屏蔽后投递与重复执行业务。与关联投诉分开计数。","Count confirmed violations by type, such as delivery after blocking or duplicate business execution. Count these separately from attributed reports.","Contar violações confirmadas por tipo, como entrega após bloqueio ou execução duplicada. Contar separadamente das denúncias atribuídas."],["QL02","普通后续通知失败率","截至截止终态失败的普通后续 Utility 逻辑消息数 ÷ 同批受理数。","Subsequent standard Utility logical messages in terminal failure by cutoff ÷ accepted messages in the cohort.","Mensagens lógicas Utility comuns subsequentes com falha definitiva até o corte ÷ mensagens aceitas na coorte."],["QL02","普通后续通知未知率","截至截止没有确定结果的普通后续 Utility 逻辑消息数 ÷ 同批受理数。","Subsequent standard Utility logical messages without a definitive outcome by cutoff ÷ accepted messages in the cohort.","Mensagens lógicas Utility comuns subsequentes sem resultado definitivo até o corte ÷ mensagens aceitas na coorte."],["QL03","回调确认率","截至截止获企业确认接收的去重逻辑回调事件数 ÷ 同批应发送的去重逻辑回调事件数。","Distinct logical callback events acknowledged by the merchant by cutoff ÷ distinct logical callback events due in the cohort.","Eventos lógicos distintos de callback confirmados pela empresa até o corte ÷ eventos lógicos distintos previstos para envio na coorte."],["QL06","API 技术错误率","发生技术错误或超时的请求尝试数 ÷ 网关收到的对应接口请求尝试总数。实际重试按独立尝试计算，业务拒绝单列。","Attempts with a technical error or timeout ÷ all applicable attempts received at the gateway. Count actual retries as separate attempts and track business rejections separately.","Tentativas com erro técnico ou timeout ÷ tentativas aplicáveis recebidas no gateway. Contar novas tentativas separadamente e registrar rejeições de negócio à parte."]];
+const dictionaryTitles=[["指标定义与计算口径","趋势按各日原始批次计算。商业号明细沿用相同公式，并限定到该商业号。比率分母为 0 时显示 —。","编号","指标","定义与公式","确认违规"],["Metric definitions and formulas","Daily trends use each date’s original cohort. Account details apply the same formulas to the selected account. A zero denominator is shown as —.","ID","Metric","Definition and formula","Confirmed violations"],["Definições e fórmulas dos indicadores","A evolução diária usa a coorte original de cada dia. O detalhamento aplica as mesmas fórmulas à conta selecionada. Taxas com denominador zero aparecem como —.","ID","Indicador","Definição e fórmula","Violações confirmadas"]];
+function renderDictionary(){
+ const index=languages.indexOf(language), copy=dictionaryTitles[index];
+ el('dictionaryTitle').textContent=copy[0];
+ el('dictionaryNote').textContent=copy[1];
+ el('dictionaryColumns').innerHTML=copy.slice(2,5).map(label=>'<th scope="col">'+label+'</th>').join('');
+ el('dictionaryRows').innerHTML=metricDefinitions.map(([id,label,...notes])=>'<tr><td>'+id+'</td><td>'+(id==='RS02'?copy[5]:t(label))+'</td><td>'+notes[index]+'</td></tr>').join('');
+}
+function setLanguage(next){
+ language=next;
+ document.documentElement.lang=language;
+ document.title=t('商业号数据看板');
+ el('languageLabel').textContent={ 'zh-CN':'语言', en:'Language', 'pt-BR':'Idioma' }[language];
+ el('language').value=language;
+ for(const [node,original] of staticText)node.data=t(original);
+ num=new Intl.NumberFormat(language);
+ percent=new Intl.NumberFormat(language,{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
+ const merchant=el('merchant'), selected=merchant.value;
+ merchant.options.length=1;
+ for(const a of accounts)merchant.add(new Option(t(a.name),a.id));
+ merchant.value=selected;
+ render();
+ renderDictionary();
+}
+el('language').addEventListener('change',event=>{
+ setLanguage(event.target.value);
+ history.replaceState(null,'','#'+language);
+});
+setLanguage(languages.includes(location.hash.slice(1))?location.hash.slice(1):'zh-CN');
+</script></body></html>
