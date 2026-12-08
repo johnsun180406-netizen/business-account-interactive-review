@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "currentVersion": 52,
+  "currentVersion": 53,
   "versionPolicy": {
     "zh": "vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。",
     "en": "vN identifies a design release, not an App/API release. Dates use Asia/Shanghai; missing historical validation is explicitly marked.",
@@ -14,6 +14,57 @@
     "es": "Alinear los límites y la exclusión de video en el PRD; resolver Marketing, controles iniciales, CNPJ, avisos de atención y recibos. MIME, bytes, conteo, API de contactos, compartir, reportes y protección real siguen pendientes."
   },
   "entries": [
+    {
+      "version": 53,
+      "date": "2026-12-08",
+      "title": {
+        "zh": "新增独立二期功能交互栏目（23 项）",
+        "en": "Add a dedicated Phase 2 interaction section (23 features)",
+        "pt": "Adicionar seção de interações da fase 2 (23 recursos)",
+        "es": "Añadir sección de interacciones de fase 2 (23 funciones)"
+      },
+      "impact": {
+        "zh": "总交互导航、二期 23 项功能场景、四语交互与版本记录；一期流程不变",
+        "en": "Main navigation, 23 Phase 2 scenarios, four-language interaction and history; Phase 1 flows preserved",
+        "pt": "Navegação, 23 cenários, quatro idiomas e histórico; fluxos da fase 1 preservados",
+        "es": "Navegación, 23 escenarios, cuatro idiomas e historial; flujos de fase 1 conservados"
+      },
+      "changes": [
+        {
+          "zh": "按 12 月 8 日二期 PRD 的 23 项清单新增独立栏目，按 App 与访问入口、消息交互、商业消息与运营、开发者与模板配置分组；每项链接需求与验收依据。",
+          "en": "Create a separate section for all 23 features in the December 8 Phase 2 PRD, grouped by App/entry paths, messaging, business operations and developer/template configuration, with source and acceptance links.",
+          "pt": "Criar seção para os 23 recursos do PRD de 8 de dezembro, agrupados por App/acessos, mensagens, operação e desenvolvedor/modelos, com fontes e critérios.",
+          "es": "Crear sección para las 23 funciones del PRD del 8 de diciembre, agrupadas por App/accesos, mensajes, operación y desarrollador/plantillas, con fuentes y criterios."
+        },
+        {
+          "zh": "演示联系人保存与失败重试、短链矩阵、Push 隐私、桌面幂等、用户上行视频原文件校验、文本 Search 与图片 Lens/OCR/Search。",
+          "en": "Demonstrate contact saving/retry, short-link routing, push privacy, desktop idempotency, original user-video validation, text Search and image Lens/OCR/Search.",
+          "pt": "Demonstrar contatos e repetição, links curtos, privacidade push, idempotência no desktop, vídeo original do usuário e Search/Lens/OCR.",
+          "es": "Demostrar contactos y reintentos, enlaces cortos, privacidad push, idempotencia en escritorio, video original del usuario y Search/Lens/OCR."
+        },
+        {
+          "zh": "演示 Marketing 独立许可、首条与后续发送，模板人工受理／审核／版本变更／受控测试，以及服务开通与指标复算；待确认和暂缓能力单独标明。",
+          "en": "Demonstrate independent Marketing consent, first/follow-up sending, manual template intake/review/versioning/controlled testing, service activation and metric recomputation. Mark pending/deferred capabilities separately.",
+          "pt": "Demonstrar permissão independente de marketing, primeiro e próximos envios, recebimento/revisão/versões/teste de modelos, ativação e recálculo. Sinalizar pendências e adiamentos.",
+          "es": "Demostrar permiso independiente Marketing, primer envío y siguientes, recepción/revisión/versiones/pruebas de plantillas, activación y recálculo. Señalar pendientes y aplazados."
+        }
+      ],
+      "validation": {
+        "zh": "23 项×4 语渲染、11 组状态与回归检查通过；9 个一期源场景保持一致，二期状态与一期隔离；版本与离线包装一致性检查通过。本地浏览器预览连接超时，发布后另核对可用性。",
+        "en": "23 × 4 language renders and 11 state/regression groups passed. Nine Phase 1 source scenarios remain unchanged; Phase 2 state is isolated. Version/offline package checks passed. Local browser preview timed out; publication availability is checked separately.",
+        "pt": "Aprovadas 23 × 4 renderizações e 11 grupos de estados/regressão. Nove cenários da fase 1 preservados e estado isolado. Versão/pacote consistentes. Prévia local expirou; disponibilidade publicada verificada separadamente.",
+        "es": "Pasaron 23 × 4 renderizados y 11 grupos de estado/regresión. Nueve escenarios de fase 1 conservados y estado aislado. Versión/paquete consistentes. La vista local agotó tiempo; disponibilidad publicada se verifica aparte."
+      },
+      "pending": {
+        "zh": "交互演示不代表实现验收。短链与一期差异、白名单粒度、手机号/handle 映射、Emoji/贴纸方向、搜索与识别数据源、富文本范围、Marketing 准入/频控/容量仍待签核；模板自助 UI 暂缓。Authentication、外部 Opt-in 登记及完整商业号后台不在本轮。",
+        "en": "Prototype is not implementation acceptance. Routing conflict, whitelist granularity, phone/handle mapping, emoji/sticker directions, search/recognition sources, rich text and Marketing admission/rates/capacity require approval. Self-service template UI deferred. Authentication, external Opt-in registration and full business administration excluded.",
+        "pt": "Prévia não comprova implementação. Roteamento, lista, identidade, emojis/figurinhas, fontes de busca, texto formatado e critérios/frequência/capacidade de marketing dependem de aprovação. UI autônoma de modelos adiada. Sem Authentication, registro externo de Opt-in ou administração completa.",
+        "es": "La vista no acredita implementación. Rutas, lista, identidad, emojis/stickers, fuentes de búsqueda, texto enriquecido y acceso/frecuencia/capacidad Marketing requieren aprobación. UI autoservicio de plantillas aplazada. Sin Authentication, registro Opt-in externo ni administración completa."
+      },
+      "commit": null,
+      "sourceSha256": "c6a49d2490b4580c9c56910235fe5a9df008fadd360cd85bcde0034aa9d05b8f",
+      "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
+    },
     {
       "version": 52,
       "date": "2026-12-02",
@@ -61,7 +112,7 @@
         "pt": "Apenas documentação de interação; não comprova implementação ou aceite da criação automática no App/API. Pendências existentes permanecem.",
         "es": "Solo documentación de interacción; no acredita la implementación ni la aceptación de la creación automática en App/API. Se mantienen los pendientes existentes."
       },
-      "commit": null,
+      "commit": "090770619aa1e4b3ebc25f1a4206d4bf39dea32c",
       "sourceSha256": "4bb1a5f7ae31ab7783c938b898702f507ce7a6c5fc1d011d7624114680b2f25f",
       "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
     },

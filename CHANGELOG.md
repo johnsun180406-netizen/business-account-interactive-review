@@ -1,8 +1,66 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v52**
+当前设计版本 / Current design / Design atual: **v53**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v53 · 2026-12-08 · 新增独立二期功能交互栏目（23 项）
+
+### 中文
+
+新增独立二期功能交互栏目（23 项）
+
+总交互导航、二期 23 项功能场景、四语交互与版本记录；一期流程不变
+
+- 按 12 月 8 日二期 PRD 的 23 项清单新增独立栏目，按 App 与访问入口、消息交互、商业消息与运营、开发者与模板配置分组；每项链接需求与验收依据。
+- 演示联系人保存与失败重试、短链矩阵、Push 隐私、桌面幂等、用户上行视频原文件校验、文本 Search 与图片 Lens/OCR/Search。
+- 演示 Marketing 独立许可、首条与后续发送，模板人工受理／审核／版本变更／受控测试，以及服务开通与指标复算；待确认和暂缓能力单独标明。
+
+23 项×4 语渲染、11 组状态与回归检查通过；9 个一期源场景保持一致，二期状态与一期隔离；版本与离线包装一致性检查通过。本地浏览器预览连接超时，发布后另核对可用性。
+
+交互演示不代表实现验收。短链与一期差异、白名单粒度、手机号/handle 映射、Emoji/贴纸方向、搜索与识别数据源、富文本范围、Marketing 准入/频控/容量仍待签核；模板自助 UI 暂缓。Authentication、外部 Opt-in 登记及完整商业号后台不在本轮。
+
+### English
+
+Add a dedicated Phase 2 interaction section (23 features)
+
+Main navigation, 23 Phase 2 scenarios, four-language interaction and history; Phase 1 flows preserved
+
+- Create a separate section for all 23 features in the December 8 Phase 2 PRD, grouped by App/entry paths, messaging, business operations and developer/template configuration, with source and acceptance links.
+- Demonstrate contact saving/retry, short-link routing, push privacy, desktop idempotency, original user-video validation, text Search and image Lens/OCR/Search.
+- Demonstrate independent Marketing consent, first/follow-up sending, manual template intake/review/versioning/controlled testing, service activation and metric recomputation. Mark pending/deferred capabilities separately.
+
+23 × 4 language renders and 11 state/regression groups passed. Nine Phase 1 source scenarios remain unchanged; Phase 2 state is isolated. Version/offline package checks passed. Local browser preview timed out; publication availability is checked separately.
+
+Prototype is not implementation acceptance. Routing conflict, whitelist granularity, phone/handle mapping, emoji/sticker directions, search/recognition sources, rich text and Marketing admission/rates/capacity require approval. Self-service template UI deferred. Authentication, external Opt-in registration and full business administration excluded.
+
+### Português (BR)
+
+Adicionar seção de interações da fase 2 (23 recursos)
+
+Navegação, 23 cenários, quatro idiomas e histórico; fluxos da fase 1 preservados
+
+- Criar seção para os 23 recursos do PRD de 8 de dezembro, agrupados por App/acessos, mensagens, operação e desenvolvedor/modelos, com fontes e critérios.
+- Demonstrar contatos e repetição, links curtos, privacidade push, idempotência no desktop, vídeo original do usuário e Search/Lens/OCR.
+- Demonstrar permissão independente de marketing, primeiro e próximos envios, recebimento/revisão/versões/teste de modelos, ativação e recálculo. Sinalizar pendências e adiamentos.
+
+Aprovadas 23 × 4 renderizações e 11 grupos de estados/regressão. Nove cenários da fase 1 preservados e estado isolado. Versão/pacote consistentes. Prévia local expirou; disponibilidade publicada verificada separadamente.
+
+Prévia não comprova implementação. Roteamento, lista, identidade, emojis/figurinhas, fontes de busca, texto formatado e critérios/frequência/capacidade de marketing dependem de aprovação. UI autônoma de modelos adiada. Sem Authentication, registro externo de Opt-in ou administração completa.
+
+### Español (México)
+
+Añadir sección de interacciones de fase 2 (23 funciones)
+
+Navegación, 23 escenarios, cuatro idiomas e historial; flujos de fase 1 conservados
+
+- Crear sección para las 23 funciones del PRD del 8 de diciembre, agrupadas por App/accesos, mensajes, operación y desarrollador/plantillas, con fuentes y criterios.
+- Demostrar contactos y reintentos, enlaces cortos, privacidad push, idempotencia en escritorio, video original del usuario y Search/Lens/OCR.
+- Demostrar permiso independiente Marketing, primer envío y siguientes, recepción/revisión/versiones/pruebas de plantillas, activación y recálculo. Señalar pendientes y aplazados.
+
+Pasaron 23 × 4 renderizados y 11 grupos de estado/regresión. Nueve escenarios de fase 1 conservados y estado aislado. Versión/paquete consistentes. La vista local agotó tiempo; disponibilidad publicada se verifica aparte.
+
+La vista no acredita implementación. Rutas, lista, identidad, emojis/stickers, fuentes de búsqueda, texto enriquecido y acceso/frecuencia/capacidad Marketing requieren aprobación. UI autoservicio de plantillas aplazada. Sin Authentication, registro Opt-in externo ni administración completa.
 
 ## v52 · 2026-12-02 · 补充首条 Utility 下行自动创建会话说明
 
@@ -61,6 +119,8 @@ Notas generales y de primer contacto, vista sin ventana de servicio, notas de la
 Pasaron los textos en cuatro idiomas y 36 revisiones de notas; los nueve escenarios de origen siguen iguales. Aceptar no abre la ventana, pero un mensaje válido del usuario sí. Versión y paquete consistentes; sin nueva revisión visual en navegador en esta ronda.
 
 Solo documentación de interacción; no acredita la implementación ni la aceptación de la creación automática en App/API. Se mantienen los pendientes existentes.
+
+[Commit 0907706](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/090770619aa1e4b3ebc25f1a4206d4bf39dea32c)
 
 ## v51 · 2026-11-23 · 按最新 Figma 更新首条消息授权与商业主页管理入口
 
