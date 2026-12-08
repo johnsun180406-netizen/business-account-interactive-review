@@ -1,0 +1,37 @@
+/* PHZ-0001 section 12 alignment. Based on the local v1.6 snapshot dated 2026-10-20.
+ * Navigation proposal only: no production access, credentials or network delivery. */
+function dcContext(){return `<div class="dc-context"><span>${bt('开发者中心 / 应用 / Business API','Developer Center / Apps / Business API','Central / Aplicativos / Business API')}</span><strong>${bx(cApp()?.name||j.appName)} · ${bx(selectedAppId||j.appId||'—')}</strong><span>${bx(j.org)} · ${bx(j.baId)} · TEST</span></div>`;}
+function dcNav(){return [
+ ['dashboard',bt('应用主控板','App dashboard','Painel do aplicativo'),"cOpen()"],
+ ['catalog',bt('应用能力','App capabilities','Capacidades'),"cOpen('catalog')"],
+ ['overview',bt('接入概览','Integration overview','Visão da integração'),"bnav('overview')"],
+ ['security',bt('应用凭据与白名单','App credentials & allowlist','Credenciais e lista de IPs'),"bnav('security')"],
+ ['scope',bt('Scope 与 API','Scopes & APIs','Escopos e APIs'),"cOpen('detail','business','permissions')"],
+ ['ba','Business Accounts',"bnav('ba')"],
+ ['templates',bt('消息模板','Message templates','Modelos de mensagem'),"bnav('templates')"],
+ ['webhook',bt('事件订阅','Event subscriptions','Assinaturas de eventos'),"bnav('webhook')"],
+ ['test',bt('发送调试','Send a test','Testar envio'),"bnav('test')"],
+ ['logs',bt('Webhook 与消息记录','Webhook & message records','Webhooks e registros'),"bnav('logs')"],
+ ['tests',bt('能力测试记录','Capability test records','Registros de testes'),"cOpen('tests')"],
+ ['review',bt('正式权限申请','Production access request','Solicitar acesso de produção'),"cOpen('review')"],
+ ['release',bt('应用启用','App activation','Ativação'),"cOpen('release')"]
+ ];}
+function dcSidebar(){const key=view==='capabilities'?(cu.page==='detail'?'scope':cu.page):['edit','detail'].includes(bm.page)?'templates':bm.page;return `<div class="meta-app">${bt('当前应用','Current app','Aplicativo atual')}<strong>${bx(cApp()?.name||j.appName)}</strong></div>${dcNav().map(([id,label,action])=>`<button class="${id===key?'active':''}" ${id===key?'aria-current="page"':''} onclick="${action}">${label}</button>`).join('')}<hr><button onclick="go('workspace')">${bt('返回我的应用','Back to my apps','Voltar aos aplicativos')}</button><p class="meta-caption">${bt('本地评审原型 · TEST 环境','Local review prototype · TEST','Protótipo local · TEST')}</p>`;}
+function dcConfigBody(step){const before=j.step;j.step=step;try{return jContent();}finally{j.step=before;}}
+const dcOriginalConfig=bconfig;
+bconfig=function(){const k=bm.page;if(!['security','ba','webhook'].includes(k))return dcOriginalConfig();const titles={security:bt('应用凭据与白名单','App credentials & allowlist','Credenciais e lista de IPs'),ba:'Business Accounts',webhook:bt('事件订阅','Event subscriptions','Assinaturas de eventos')};return `${dcContext()}<h2>${titles[k]}</h2><section class="detail-panel dc-config">${j.error?`<div class="b-error" role="alert">${bx(j.error)}</div>`:''}${k==='security'?`<p>${bt('复用当前应用凭据；模板和 BA 不单独生成密钥。用途权限在 Scope 与 API 中申请。','Reuse app credentials; templates and BAs have no separate key. Request purpose access in Scopes & APIs.','Reutilize credenciais do aplicativo; modelos e BAs não têm chave própria. Solicite permissões em Escopos e APIs.')}</p>${bbutton('Scope & API',"cOpen('detail','business','permissions')")}`:''}${k==='webhook'?`<p>${bt('事件组参考 RFC：messages、message_status、sender_update、account_update。下方具体事件名为 Phiz 草案，映射待后端确认。','RFC event groups: messages, message_status, sender_update and account_update. Detailed event names below are Phiz proposals pending backend mapping.','Grupos do RFC: messages, message_status, sender_update e account_update. Os nomes detalhados abaixo são propostas a validar com o backend.')}</p>`:''}${dcConfigBody({ba:2,security:3,webhook:4}[k])}<div class="tf-actions">${bbutton(bt('返回消息模板','Back to templates','Voltar aos modelos'),"bnav('templates')")}${j.templateId?bbutton(bt('返回当前模板测试','Return to selected template test','Voltar ao teste selecionado'),"bnav('test')"):''}</div></section>`;};
+function dcRows(){return [
+ [bt('应用与用途权限','App & purpose permissions','Aplicativo e permissões'),!!cState()?.added.includes('business'),bt('添加能力并申请对应 Scope','Add capability and request its scopes','Adicionar capacidade e solicitar escopos'),"tfRepairAccess()"],
+ ['Business Account',bm.ba,bt('确认当前应用可使用的发送方','Confirm the sender this app may use','Confirmar remetente autorizado'),"bnav('ba')"],
+ [bt('应用凭据与白名单','App credentials & allowlist','Credenciais e lista de IPs'),bm.security,bt('沿用应用认证配置','Reuse app authentication','Reutilizar autenticação do aplicativo'),"bnav('security')"],
+ [bt('事件订阅','Event subscriptions','Assinaturas de eventos'),bm.webhook,bt('配置回调并验证，接收消息与状态','Configure and verify callbacks for messages and statuses','Configurar e validar callbacks de mensagens e status'),"bnav('webhook')"],
+ [bt('消息模板','Message templates','Modelos de mensagem'),bm.templates.some(t=>t.review==='APPROVED'),bt('选择用途 → 编辑 → 审核 → 测试','Choose purpose → edit → review → test','Escolher finalidade → editar → analisar → testar'),"bnav('templates')"]
+ ];}
+boverview=function(){return `${dcContext()}<h2>${bt('接入概览','Integration overview','Visão da integração')}</h2><p>${bt('模板内容与接入配置可并行完成；发送前统一校验当前应用、用途权限、商业号和回调。','Prepare templates and integration in parallel. Sending checks the current app, purpose access, account and callback.','Prepare modelos e integração em paralelo. O envio valida aplicativo, permissões, conta e callback.')}</p><div class="dc-checklist">${dcRows().map(([title,ok,desc,action],i)=>`<section><span class="dc-number">${i+1}</span><div><h3>${title}</h3><p>${desc}</p><small>${ok?bt('已有配置 · 发送时复核','Configured · recheck at send time','Configurado · validar no envio'):bt('待配置','Needs setup','Configuração pendente')}</small></div>${bbutton(bt('查看与配置','View & configure','Ver e configurar'),action)}</section>`).join('')}</div><p class="b-muted">${bt('Authentication 已包含模板配置；实际 OTP 下发与校验待接入。模板通过不会自动授予发送权限。','Authentication template setup is included; OTP delivery and verification are not integrated. Template approval does not grant sending access.','Configuração Authentication incluída; envio e validação de OTP ainda não integrados. Aprovação do modelo não concede acesso de envio.')}</p>`;};
+const dcList=blist;
+blist=function(){return `${dcContext()}<div class="dc-inline">${bt('在当前应用下管理模板；凭据、Scope、商业号和回调均复用开发者中心配置。','Manage templates in this app; reuse Developer Center credentials, scopes, account and callbacks.','Gerencie modelos neste aplicativo; reutilize credenciais, escopos, conta e callbacks da Central.')} ${bbutton(bt('查看接入配置','View integration setup','Ver configuração'),"bnav('overview')")}</div>`+dcList();};
+const dcDetail=cDetails;
+cDetails=function(){return dcDetail()+(cu.product==='business'?`<div class="dc-inline">${bt('已有应用配置可直接复用，无需在模板中再次配置凭据或回调。','Reuse existing app setup; templates need no duplicate credentials or callbacks.','Reutilize a configuração; modelos não precisam repetir credenciais ou callbacks.')} ${bbutton(bt('查看接入概览','View integration overview','Ver integração'),"bnav('overview')")}</div>`:'');};
+const dcRender=render;
+render=function(){dcRender();if(!cApp())return;if(view==='business'){const side=document.querySelector('.console-sidebar');if(side)side.innerHTML=dcSidebar();const old=document.querySelector('.b-context');if(old)old.style.display='none';}else if(view==='capabilities'){const side=document.querySelector('.c-nav');if(side){const selector=side.querySelector('label')?.outerHTML||'';side.innerHTML=selector+dcSidebar();}}};
+render();
