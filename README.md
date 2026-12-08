@@ -1,6 +1,6 @@
 # Business Account Interactive Review
 
-Current design: **v55** · 2026-12-08
+Current design: **v56** · 2026-12-08
 
 PicPay is an example merchant. This prototype does not establish App/API implementation or acceptance.
 
@@ -10,14 +10,11 @@ PicPay is an example merchant. This prototype does not establish App/API impleme
 - [Original project and IM review](https://johnsun180406-netizen.github.io/business-account-interactive-review/)
 - Download [prototype.html](prototype.html) to open an offline interactive copy.
 
-按截图补齐存储筛选、表情面板与消息菜单 / Align storage filters, media panels and message menus with supplied references / Alinhar filtros, painéis de mídia e menus às referências / Alinear filtros, paneles multimedia y menús con las referencias
+修正视频发送按钮及二期面板选中态 / Fix video-send styling and Phase 2 panel selected states / Corrigir botão de vídeo e seleção dos painéis / Corregir botón de video y selección de paneles
 
-- 存储增加 All/Chat/Channels/Business 筛选、会话明细、分类汇总和空/零/未知区分，不新增清理动作。 / Add All/Chat/Channels/Business storage filters, conversation details, totals and distinct empty/zero/unknown states, without new cleanup actions. / Adicionar filtros All/Chat/Channels/Business, detalhes, totais e vazio/zero/desconhecido distintos, sem novas ações de limpeza. / Añadir filtros All/Chat/Channels/Business, detalles, totales y vacío/cero/desconocido distintos, sin nuevas acciones de limpieza.
-- 按截图复用 Emoji/GIF/贴纸用户上行面板：Emoji 插入输入框，GIF 预览确认后发送，贴纸点选发送；不据此开放企业下行 API。 / Reuse user-uplink Emoji/GIF/sticker panels: insert Emoji into composer, preview GIF before sending, send stickers on tap; no implied business-downlink API support. / Reutilizar painéis de envio do usuário: emoji no campo, GIF com prévia e figurinha ao tocar; sem implicar API de envio da empresa. / Reutilizar paneles de envío del usuario: emoji al campo, GIF con vista y sticker al tocar; sin implicar API de envío de empresa.
-- 普通文本长按补 Search；图片详情 More 按截图增加 Extract text/Search 及现有图片操作，保留原图、返回位置及失败重试。 / Restore Search in ordinary-text context menus and reference-style Extract text/Search in image-detail More sheets, with existing image actions, preserved context and retry. / Restaurar Search no texto e Extract text/Search no menu More da imagem, com ações existentes, contexto preservado e repetição. / Restaurar Search en texto y Extract text/Search en More de imagen, con acciones existentes, contexto conservado y reintento.
-- 视频超限增加截图风格的会话内深色提示；大小规则沿用已确认 100 MB，未采用截图中的 800 MB。 / Add a reference-style dark in-chat warning for oversized video. Retain the agreed 100 MB limit, not the screenshot’s 800 MB. / Adicionar aviso escuro na conversa para vídeo acima do limite. Manter 100 MB acordados, não os 800 MB da imagem. / Añadir aviso oscuro en chat para video excesivo. Mantener 100 MB acordados, no los 800 MB de la imagen.
+- 解决总交互旧按钮样式覆盖新组件的问题，恢复绿色发送主按钮、分类/面板选中态与菜单布局；状态与权限规则不变。 / Scope new component styles to override legacy button resets, restoring green primary send buttons, filter/panel selection and menu layout. State and permission rules unchanged. / Isolar estilos para superar redefinições antigas, restaurando botão verde, seleção e menus. Estados e permissões mantidos. / Aislar estilos para superar reglas antiguas, restaurando botón verde, selección y menús. Estados y permisos conservados.
 
-6 组新增参考交互检查及四语检查通过；视频 7 组、二期场景 11 组和一期源场景回归通过。版本与离线包校验通过；发布后核对浏览器展示。
+v55 在线确认混选两个可用视频自动完成、超限不发送；本版样式修复后复查按钮颜色、筛选/面板选中态及原状态检查。
 
 PRD同步双向上限和禁用视频；Marketing一期范围、四项首条入口、CNPJ、接待提示及回执语义需收口；MIME、字节与计数细则、通讯录接口、分享、举报枚举及实际安全保护待确认。
 

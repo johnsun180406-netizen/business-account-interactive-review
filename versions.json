@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "currentVersion": 55,
+  "currentVersion": 56,
   "versionPolicy": {
     "zh": "vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。",
     "en": "vN identifies a design release, not an App/API release. Dates use Asia/Shanghai; missing historical validation is explicitly marked.",
@@ -14,6 +14,45 @@
     "es": "Alinear los límites y la exclusión de video en el PRD; resolver Marketing, controles iniciales, CNPJ, avisos de atención y recibos. MIME, bytes, conteo, API de contactos, compartir, reportes y protección real siguen pendientes."
   },
   "entries": [
+    {
+      "version": 56,
+      "date": "2026-12-08",
+      "title": {
+        "zh": "修正视频发送按钮及二期面板选中态",
+        "en": "Fix video-send styling and Phase 2 panel selected states",
+        "pt": "Corrigir botão de vídeo e seleção dos painéis",
+        "es": "Corregir botón de video y selección de paneles"
+      },
+      "impact": {
+        "zh": "二期视频、存储筛选、Emoji/GIF/贴纸及文本/图片菜单样式",
+        "en": "Phase 2 video, storage filters, Emoji/GIF/stickers and text/image menus",
+        "pt": "Vídeo, filtros, emojis/GIFs/figurinhas e menus de texto/imagem",
+        "es": "Video, filtros, emojis/GIF/stickers y menús de texto/imagen"
+      },
+      "changes": [
+        {
+          "zh": "解决总交互旧按钮样式覆盖新组件的问题，恢复绿色发送主按钮、分类/面板选中态与菜单布局；状态与权限规则不变。",
+          "en": "Scope new component styles to override legacy button resets, restoring green primary send buttons, filter/panel selection and menu layout. State and permission rules unchanged.",
+          "pt": "Isolar estilos para superar redefinições antigas, restaurando botão verde, seleção e menus. Estados e permissões mantidos.",
+          "es": "Aislar estilos para superar reglas antiguas, restaurando botón verde, selección y menús. Estados y permisos conservados."
+        }
+      ],
+      "validation": {
+        "zh": "v55 在线确认混选两个可用视频自动完成、超限不发送；本版样式修复后复查按钮颜色、筛选/面板选中态及原状态检查。",
+        "en": "v55 browser verified two eligible mixed-selection videos complete automatically and oversized items do not send. Recheck button colors, filter/panel selection and state regression after the style fix.",
+        "pt": "No navegador v55, dois vídeos válidos concluíram automaticamente e o excedente não foi enviado. Revisar cores, seleção e regressão após correção.",
+        "es": "En navegador v55, dos videos válidos terminaron automáticamente y el excesivo no se envió. Revisar colores, selección y regresión tras corregir."
+      },
+      "pending": {
+        "zh": "视频处理与发送仍为本地模拟；真实文件大小校验及100 MB边界沿用v54/v55说明，不代表客户端或API验收。",
+        "en": "Video processing/sending remain local simulations. Real size validation and the 100 MB demo boundary follow v54/v55; not App/API acceptance.",
+        "pt": "Processamento/envio continuam simulados. Validação real e limite de 100 MB seguem v54/v55; sem aceite App/API.",
+        "es": "Procesamiento/envío siguen simulados. Validación real y límite 100 MB siguen v54/v55; sin aceptación App/API."
+      },
+      "commit": null,
+      "sourceSha256": "f3d3c1f8c05420eaa1662d69783e9142926ab1946e30a49709234bb08dcb7287",
+      "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
+    },
     {
       "version": 55,
       "date": "2026-12-08",
@@ -67,7 +106,7 @@
         "pt": "Prévia não comprova aceite. GIFs/figurinhas são exemplos locais. API de envio da empresa, fontes reais e MIME/bytes finais pendentes. Conversão/envio de vídeo simulados; 100 MB = 100.000.000 bytes na demonstração.",
         "es": "La vista no acredita aceptación. GIF/stickers son ejemplos locales. API de empresa, fuentes reales y MIME/bytes finales pendientes. Conversión/subida simuladas; 100 MB = 100,000,000 bytes en la demostración."
       },
-      "commit": null,
+      "commit": "88f2de8c936be5d9afd61eb2d184b987b79ff792",
       "sourceSha256": "48400f4f271b2f46cc4a27da8761e67763ef36f4629b1c03373dbcc5c6622d4c",
       "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
     },

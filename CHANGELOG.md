@@ -1,8 +1,58 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v55**
+当前设计版本 / Current design / Design atual: **v56**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v56 · 2026-12-08 · 修正视频发送按钮及二期面板选中态
+
+### 中文
+
+修正视频发送按钮及二期面板选中态
+
+二期视频、存储筛选、Emoji/GIF/贴纸及文本/图片菜单样式
+
+- 解决总交互旧按钮样式覆盖新组件的问题，恢复绿色发送主按钮、分类/面板选中态与菜单布局；状态与权限规则不变。
+
+v55 在线确认混选两个可用视频自动完成、超限不发送；本版样式修复后复查按钮颜色、筛选/面板选中态及原状态检查。
+
+视频处理与发送仍为本地模拟；真实文件大小校验及100 MB边界沿用v54/v55说明，不代表客户端或API验收。
+
+### English
+
+Fix video-send styling and Phase 2 panel selected states
+
+Phase 2 video, storage filters, Emoji/GIF/stickers and text/image menus
+
+- Scope new component styles to override legacy button resets, restoring green primary send buttons, filter/panel selection and menu layout. State and permission rules unchanged.
+
+v55 browser verified two eligible mixed-selection videos complete automatically and oversized items do not send. Recheck button colors, filter/panel selection and state regression after the style fix.
+
+Video processing/sending remain local simulations. Real size validation and the 100 MB demo boundary follow v54/v55; not App/API acceptance.
+
+### Português (BR)
+
+Corrigir botão de vídeo e seleção dos painéis
+
+Vídeo, filtros, emojis/GIFs/figurinhas e menus de texto/imagem
+
+- Isolar estilos para superar redefinições antigas, restaurando botão verde, seleção e menus. Estados e permissões mantidos.
+
+No navegador v55, dois vídeos válidos concluíram automaticamente e o excedente não foi enviado. Revisar cores, seleção e regressão após correção.
+
+Processamento/envio continuam simulados. Validação real e limite de 100 MB seguem v54/v55; sem aceite App/API.
+
+### Español (México)
+
+Corregir botón de video y selección de paneles
+
+Video, filtros, emojis/GIF/stickers y menús de texto/imagen
+
+- Aislar estilos para superar reglas antiguas, restaurando botón verde, selección y menús. Estados y permisos conservados.
+
+En navegador v55, dos videos válidos terminaron automáticamente y el excesivo no se envió. Revisar colores, selección y regresión tras corregir.
+
+Procesamiento/envío siguen simulados. Validación real y límite 100 MB siguen v54/v55; sin aceptación App/API.
 
 ## v55 · 2026-12-08 · 按截图补齐存储筛选、表情面板与消息菜单
 
@@ -65,6 +115,8 @@ F077/F039/F085/F087/F088 y estilo F089 de fase 2; fase 1 conservada
 Pasaron seis grupos de referencia y cuatro idiomas, siete de video, once de fase 2 y regresión de fase 1. Versión/paquete consistentes; navegador publicado verificado aparte.
 
 La vista no acredita aceptación. GIF/stickers son ejemplos locales. API de empresa, fuentes reales y MIME/bytes finales pendientes. Conversión/subida simuladas; 100 MB = 100,000,000 bytes en la demostración.
+
+[Commit 88f2de8](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/88f2de8c936be5d9afd61eb2d184b987b79ff792)
 
 ## v54 · 2026-12-08 · 优化视频原文件校验与自动处理 Loading
 
