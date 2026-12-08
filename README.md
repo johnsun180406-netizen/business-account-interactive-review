@@ -1,6 +1,6 @@
 # Business Account Interactive Review
 
-Current design: **v53** · 2026-12-08
+Current design: **v55** · 2026-12-08
 
 PicPay is an example merchant. This prototype does not establish App/API implementation or acceptance.
 
@@ -10,16 +10,17 @@ PicPay is an example merchant. This prototype does not establish App/API impleme
 - [Original project and IM review](https://johnsun180406-netizen.github.io/business-account-interactive-review/)
 - Download [prototype.html](prototype.html) to open an offline interactive copy.
 
-新增独立二期功能交互栏目（23 项） / Add a dedicated Phase 2 interaction section (23 features) / Adicionar seção de interações da fase 2 (23 recursos) / Añadir sección de interacciones de fase 2 (23 funciones)
+按截图补齐存储筛选、表情面板与消息菜单 / Align storage filters, media panels and message menus with supplied references / Alinhar filtros, painéis de mídia e menus às referências / Alinear filtros, paneles multimedia y menús con las referencias
 
-- 按 12 月 8 日二期 PRD 的 23 项清单新增独立栏目，按 App 与访问入口、消息交互、商业消息与运营、开发者与模板配置分组；每项链接需求与验收依据。 / Create a separate section for all 23 features in the December 8 Phase 2 PRD, grouped by App/entry paths, messaging, business operations and developer/template configuration, with source and acceptance links. / Criar seção para os 23 recursos do PRD de 8 de dezembro, agrupados por App/acessos, mensagens, operação e desenvolvedor/modelos, com fontes e critérios. / Crear sección para las 23 funciones del PRD del 8 de diciembre, agrupadas por App/accesos, mensajes, operación y desarrollador/plantillas, con fuentes y criterios.
-- 演示联系人保存与失败重试、短链矩阵、Push 隐私、桌面幂等、用户上行视频原文件校验、文本 Search 与图片 Lens/OCR/Search。 / Demonstrate contact saving/retry, short-link routing, push privacy, desktop idempotency, original user-video validation, text Search and image Lens/OCR/Search. / Demonstrar contatos e repetição, links curtos, privacidade push, idempotência no desktop, vídeo original do usuário e Search/Lens/OCR. / Demostrar contactos y reintentos, enlaces cortos, privacidad push, idempotencia en escritorio, video original del usuario y Search/Lens/OCR.
-- 演示 Marketing 独立许可、首条与后续发送，模板人工受理／审核／版本变更／受控测试，以及服务开通与指标复算；待确认和暂缓能力单独标明。 / Demonstrate independent Marketing consent, first/follow-up sending, manual template intake/review/versioning/controlled testing, service activation and metric recomputation. Mark pending/deferred capabilities separately. / Demonstrar permissão independente de marketing, primeiro e próximos envios, recebimento/revisão/versões/teste de modelos, ativação e recálculo. Sinalizar pendências e adiamentos. / Demostrar permiso independiente Marketing, primer envío y siguientes, recepción/revisión/versiones/pruebas de plantillas, activación y recálculo. Señalar pendientes y aplazados.
+- 存储增加 All/Chat/Channels/Business 筛选、会话明细、分类汇总和空/零/未知区分，不新增清理动作。 / Add All/Chat/Channels/Business storage filters, conversation details, totals and distinct empty/zero/unknown states, without new cleanup actions. / Adicionar filtros All/Chat/Channels/Business, detalhes, totais e vazio/zero/desconhecido distintos, sem novas ações de limpeza. / Añadir filtros All/Chat/Channels/Business, detalles, totales y vacío/cero/desconocido distintos, sin nuevas acciones de limpieza.
+- 按截图复用 Emoji/GIF/贴纸用户上行面板：Emoji 插入输入框，GIF 预览确认后发送，贴纸点选发送；不据此开放企业下行 API。 / Reuse user-uplink Emoji/GIF/sticker panels: insert Emoji into composer, preview GIF before sending, send stickers on tap; no implied business-downlink API support. / Reutilizar painéis de envio do usuário: emoji no campo, GIF com prévia e figurinha ao tocar; sem implicar API de envio da empresa. / Reutilizar paneles de envío del usuario: emoji al campo, GIF con vista y sticker al tocar; sin implicar API de envío de empresa.
+- 普通文本长按补 Search；图片详情 More 按截图增加 Extract text/Search 及现有图片操作，保留原图、返回位置及失败重试。 / Restore Search in ordinary-text context menus and reference-style Extract text/Search in image-detail More sheets, with existing image actions, preserved context and retry. / Restaurar Search no texto e Extract text/Search no menu More da imagem, com ações existentes, contexto preservado e repetição. / Restaurar Search en texto y Extract text/Search en More de imagen, con acciones existentes, contexto conservado y reintento.
+- 视频超限增加截图风格的会话内深色提示；大小规则沿用已确认 100 MB，未采用截图中的 800 MB。 / Add a reference-style dark in-chat warning for oversized video. Retain the agreed 100 MB limit, not the screenshot’s 800 MB. / Adicionar aviso escuro na conversa para vídeo acima do limite. Manter 100 MB acordados, não os 800 MB da imagem. / Añadir aviso oscuro en chat para video excesivo. Mantener 100 MB acordados, no los 800 MB de la imagen.
 
-23 项×4 语渲染、11 组状态与回归检查通过；9 个一期源场景保持一致，二期状态与一期隔离；版本与离线包装一致性检查通过。本地浏览器预览连接超时，发布后另核对可用性。
+6 组新增参考交互检查及四语检查通过；视频 7 组、二期场景 11 组和一期源场景回归通过。版本与离线包校验通过；发布后核对浏览器展示。
 
 PRD同步双向上限和禁用视频；Marketing一期范围、四项首条入口、CNPJ、接待提示及回执语义需收口；MIME、字节与计数细则、通讯录接口、分享、举报枚举及实际安全保护待确认。
 
 [Nov 13 meeting recheck](Meeting-20261113-Recheck-v47.md)
 
-Open the **Phase 2 interactions / 二期功能交互** tab in the prototype. The 23 scenarios use the 2026-12-08 Phase 2 PRD (snapshot d1:348). P1/P2 are priorities within Phase 2. [Feature coverage](phase2-feature-coverage.json).
+[Video processing preview / 视频处理预览](https://johnsun180406-netizen.github.io/business-account-interactive-review/video-preview.html) · Open Phase 2 interactions for storage filters, Emoji/GIF/stickers and text/image menus. Local byte-size validation; conversion and upload are simulations.

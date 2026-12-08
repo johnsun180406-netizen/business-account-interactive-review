@@ -1,8 +1,128 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v53**
+当前设计版本 / Current design / Design atual: **v55**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v55 · 2026-12-08 · 按截图补齐存储筛选、表情面板与消息菜单
+
+### 中文
+
+按截图补齐存储筛选、表情面板与消息菜单
+
+二期 F077、F039、F085、F087、F088 及 F089 提示样式；一期保留
+
+- 存储增加 All/Chat/Channels/Business 筛选、会话明细、分类汇总和空/零/未知区分，不新增清理动作。
+- 按截图复用 Emoji/GIF/贴纸用户上行面板：Emoji 插入输入框，GIF 预览确认后发送，贴纸点选发送；不据此开放企业下行 API。
+- 普通文本长按补 Search；图片详情 More 按截图增加 Extract text/Search 及现有图片操作，保留原图、返回位置及失败重试。
+- 视频超限增加截图风格的会话内深色提示；大小规则沿用已确认 100 MB，未采用截图中的 800 MB。
+
+6 组新增参考交互检查及四语检查通过；视频 7 组、二期场景 11 组和一期源场景回归通过。版本与离线包校验通过；发布后核对浏览器展示。
+
+设计演示不代表 App/API 验收。GIF 与贴纸使用本地交互示例；企业下行支持、搜索/识别真实数据源与 MIME/字节最终口径待确认。视频转码与上传为本地模拟；100 MB 在演示中按 100,000,000 字节校验。
+
+### English
+
+Align storage filters, media panels and message menus with supplied references
+
+Phase 2 F077/F039/F085/F087/F088 and F089 feedback styling; Phase 1 preserved
+
+- Add All/Chat/Channels/Business storage filters, conversation details, totals and distinct empty/zero/unknown states, without new cleanup actions.
+- Reuse user-uplink Emoji/GIF/sticker panels: insert Emoji into composer, preview GIF before sending, send stickers on tap; no implied business-downlink API support.
+- Restore Search in ordinary-text context menus and reference-style Extract text/Search in image-detail More sheets, with existing image actions, preserved context and retry.
+- Add a reference-style dark in-chat warning for oversized video. Retain the agreed 100 MB limit, not the screenshot’s 800 MB.
+
+Six reference-flow groups and four-language checks passed; seven video groups, eleven Phase 2 groups and Phase 1 source regression passed. Version/offline package checks passed. Published browser visuals checked separately.
+
+Design preview does not prove App/API acceptance. GIF/stickers use local interaction examples. Business downlink support, live search/recognition sources and final MIME/byte rules remain pending. Video conversion/upload are simulated; demo validates 100 MB as 100,000,000 bytes.
+
+### Português (BR)
+
+Alinhar filtros, painéis de mídia e menus às referências
+
+F077/F039/F085/F087/F088 e estilo F089 da fase 2; fase 1 preservada
+
+- Adicionar filtros All/Chat/Channels/Business, detalhes, totais e vazio/zero/desconhecido distintos, sem novas ações de limpeza.
+- Reutilizar painéis de envio do usuário: emoji no campo, GIF com prévia e figurinha ao tocar; sem implicar API de envio da empresa.
+- Restaurar Search no texto e Extract text/Search no menu More da imagem, com ações existentes, contexto preservado e repetição.
+- Adicionar aviso escuro na conversa para vídeo acima do limite. Manter 100 MB acordados, não os 800 MB da imagem.
+
+Aprovados seis grupos de referência e quatro idiomas, sete de vídeo, onze da fase 2 e regressão da fase 1. Versão/pacote consistentes; navegador publicado verificado separadamente.
+
+Prévia não comprova aceite. GIFs/figurinhas são exemplos locais. API de envio da empresa, fontes reais e MIME/bytes finais pendentes. Conversão/envio de vídeo simulados; 100 MB = 100.000.000 bytes na demonstração.
+
+### Español (México)
+
+Alinear filtros, paneles multimedia y menús con las referencias
+
+F077/F039/F085/F087/F088 y estilo F089 de fase 2; fase 1 conservada
+
+- Añadir filtros All/Chat/Channels/Business, detalles, totales y vacío/cero/desconocido distintos, sin nuevas acciones de limpieza.
+- Reutilizar paneles de envío del usuario: emoji al campo, GIF con vista y sticker al tocar; sin implicar API de envío de empresa.
+- Restaurar Search en texto y Extract text/Search en More de imagen, con acciones existentes, contexto conservado y reintento.
+- Añadir aviso oscuro en chat para video excesivo. Mantener 100 MB acordados, no los 800 MB de la imagen.
+
+Pasaron seis grupos de referencia y cuatro idiomas, siete de video, once de fase 2 y regresión de fase 1. Versión/paquete consistentes; navegador publicado verificado aparte.
+
+La vista no acredita aceptación. GIF/stickers son ejemplos locales. API de empresa, fuentes reales y MIME/bytes finales pendientes. Conversión/subida simuladas; 100 MB = 100,000,000 bytes en la demostración.
+
+## v54 · 2026-12-08 · 优化视频原文件校验与自动处理 Loading
+
+### 中文
+
+优化视频原文件校验与自动处理 Loading
+
+二期 F089 视频发送场景及独立预览文件；保留其他功能与一期流程
+
+- 新增本地多选视频入口，读取原文件字节并在转码前校验。超限逐项跳过，其他可用文件继续。演示采用 100,000,000 字节边界，最终口径待接口确认。
+- 按 PhizChat 会话样式演示自动读取、转码 Loading、上传进度及发送成功；支持逐项取消、读取/处理/发送失败与只重试失败项。
+- 提供正常、超限、混选、100 MB 边界及三类失败样例，增加独立视频预览入口，保留四语及二期其他 22 项。
+
+视频状态机 7 组检查、二期 11 组回归与四语渲染检查通过；校验精确边界、超限不创建读取预览/转码/上传任务、混选、取消、失败重试、暂停恢复及隔离；发布后另做浏览器交互核对。
+
+本地文件大小为真实校验；转码、上传及送达均为本地模拟，不代表 App/API 实现或验收，不实际向商户发送文件。最终字节口径、MIME 与真实进度事件待接口确认。企业下行视频仍不开放。
+
+### English
+
+Improve original-video validation and automatic processing feedback
+
+Phase 2 F089 video-sending flow and standalone preview; other features and Phase 1 preserved
+
+- Add local multi-video selection and original-byte validation before conversion. Skip oversized items individually while allowing eligible files. Demo uses 100,000,000 bytes; final byte rules need API agreement.
+- Use PhizChat chat styling for automatic reading, conversion loading, upload progress and sent states. Support per-item cancellation, read/conversion/upload failures and failed-item-only retry.
+- Provide normal, oversized, mixed, exact-boundary and three failure samples, a standalone video preview, four languages and the other 22 Phase 2 features.
+
+Seven video test groups, eleven Phase 2 regression groups and four-language rendering checks passed: exact byte boundary, oversized originals skip preview/conversion/upload, mixed selection, cancellation, retry, pause/resume and isolation. Published browser interaction is checked separately.
+
+Local size validation is real; conversion, upload and delivery are local simulations, not App/API implementation or acceptance. No files are actually sent to the business. Final byte/MIME/progress rules need API agreement. Business video downlink stays unavailable.
+
+### Português (BR)
+
+Melhorar validação do vídeo original e progresso automático
+
+Fluxo F089 e prévia independente; demais recursos e fase 1 preservados
+
+- Adicionar seleção local múltipla e validação de bytes antes da conversão. Ignorar excedentes e permitir demais. Demonstração usa 100.000.000 bytes; regra final depende da API.
+- Usar estilo de conversa para leitura automática, processamento, progresso e envio. Cancelar por item, simular falhas e repetir só o item com falha.
+- Oferecer amostras normais, excedentes, mistas, de limite e três falhas; prévia independente, quatro idiomas e demais 22 recursos.
+
+Aprovados sete grupos de vídeo, onze de regressão e quatro idiomas: limite exato, excedentes sem prévia/conversão/envio, seleção mista, cancelamento, repetição, pausa e isolamento. Navegador verificado separadamente.
+
+Tamanho local é validado de verdade; conversão, envio e entrega são simulações, sem comprovar implementação. Arquivos não são enviados à empresa. Bytes/MIME/eventos finais dependem da API. Vídeo da empresa indisponível.
+
+### Español (México)
+
+Mejorar validación del video original y progreso automático
+
+Flujo F089 y vista independiente; demás funciones y fase 1 conservadas
+
+- Añadir selección local múltiple y validación de bytes antes de convertir. Omitir excesivos y permitir los demás. Se usan 100,000,000 bytes; regla final depende de API.
+- Usar estilo de chat para lectura automática, procesamiento, progreso y envío. Cancelar por elemento, simular errores y reintentar solo el fallido.
+- Ofrecer ejemplos normales, excesivos, mixtos, de límite y tres errores; vista independiente, cuatro idiomas y las otras 22 funciones.
+
+Pasaron siete grupos de video, once de regresión y cuatro idiomas: límite exacto, excesivos sin vista/conversión/envío, mezcla, cancelación, reintento, pausa y aislamiento. Navegador verificado aparte.
+
+El tamaño local se valida realmente; conversión, subida y entrega son simulaciones, sin acreditar implementación. No se envían archivos a la empresa. Bytes/MIME/eventos finales dependen de API. Video de empresa no disponible.
 
 ## v53 · 2026-12-08 · 新增独立二期功能交互栏目（23 项）
 
@@ -61,6 +181,8 @@ Navegación, 23 escenarios, cuatro idiomas e historial; flujos de fase 1 conserv
 Pasaron 23 × 4 renderizados y 11 grupos de estado/regresión. Nueve escenarios de fase 1 conservados y estado aislado. Versión/paquete consistentes. La vista local agotó tiempo; disponibilidad publicada se verifica aparte.
 
 La vista no acredita implementación. Rutas, lista, identidad, emojis/stickers, fuentes de búsqueda, texto enriquecido y acceso/frecuencia/capacidad Marketing requieren aprobación. UI autoservicio de plantillas aplazada. Sin Authentication, registro Opt-in externo ni administración completa.
+
+[Commit 4501a84](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/4501a84d50d5664d09a4cacc83a4723b8a8d8c1a)
 
 ## v52 · 2026-12-02 · 补充首条 Utility 下行自动创建会话说明
 
