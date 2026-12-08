@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "currentVersion": 56,
+  "currentVersion": 57,
   "versionPolicy": {
     "zh": "vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。",
     "en": "vN identifies a design release, not an App/API release. Dates use Asia/Shanghai; missing historical validation is explicitly marked.",
@@ -14,6 +14,57 @@
     "es": "Alinear los límites y la exclusión de video en el PRD; resolver Marketing, controles iniciales, CNPJ, avisos de atención y recibos. MIME, bytes, conteo, API de contactos, compartir, reportes y protección real siguen pendientes."
   },
   "entries": [
+    {
+      "version": 57,
+      "date": "2026-12-08",
+      "title": {
+        "zh": "二期收敛 App 范围并补齐消息／会话收藏",
+        "en": "Focus Phase 2 on App interactions and complete message/chat favourites",
+        "pt": "Focar a fase 2 no App e completar favoritos de mensagens/conversas",
+        "es": "Centrar fase 2 en App y completar favoritos de mensajes/chats"
+      },
+      "impact": {
+        "zh": "二期 App 栏目、商业主页、消息长按、图片菜单、收藏列表与会话筛选",
+        "en": "Phase 2 App section, business profile, message context menus, image menu, saved messages and chat filters",
+        "pt": "Seção App, perfil, menus de mensagens/imagens, mensagens favoritas e filtros",
+        "es": "Sección App, perfil, menús de mensajes/imágenes, mensajes favoritos y filtros"
+      },
+      "changes": [
+        {
+          "zh": "移除模板生命周期、内部指标看板、API 服务开通、模板申请/审核、API 字段文档和受控发送测试等 7 项非 App 场景。保留用户侧通知选择，移除商户发送操作。",
+          "en": "Remove seven non-App scenarios: template lifecycle, internal metrics, API activation, template intake/review, API field docs and controlled send tests. Keep App-side notification choices and remove merchant sending controls.",
+          "pt": "Remover sete cenários fora do App: ciclo de modelos, métricas, ativação API, solicitação/revisão, documentação e testes internos. Manter escolhas do usuário sem controles de envio da empresa.",
+          "es": "Quitar siete escenarios ajenos al App: ciclo de plantillas, métricas, activación API, solicitud/revisión, documentación y pruebas internas. Conservar elecciones del usuario sin controles de envío de empresa."
+        },
+        {
+          "zh": "新增收藏消息场景：长按收藏/取消、收藏列表、查看原消息、去重和空状态；接入商业主页、文本/图片菜单与输入区收藏选择。",
+          "en": "Add message favourites: save/remove via context menu, saved list, view original, identity deduplication and empty state; connect profile, text/image menus and composer picker.",
+          "pt": "Adicionar favoritos de mensagens: salvar/remover, lista, original, deduplicação e vazio; integrar perfil, menus e seletor do campo.",
+          "es": "Añadir favoritos de mensajes: guardar/quitar, lista, original, deduplicación y vacío; integrar perfil, menús y selector del campo."
+        },
+        {
+          "zh": "新增收藏会话场景：商业主页、列表长按/更多菜单统一 Add to Favourites / Remove from Favourites，与会话列表收藏筛选同步；和消息收藏、联系人、通知许可独立。",
+          "en": "Add chat favourites with consistent Add to Favourites / Remove from Favourites in profile, list long-press/More menus and Favourites filter. Keep separate from message favourites, contacts and consent.",
+          "pt": "Adicionar favoritos de conversa consistentes no perfil, pressão longa/Mais e filtro. Independentes de mensagens, contatos e permissão.",
+          "es": "Añadir favoritos de chat coherentes en perfil, pulsación/Más y filtro. Independientes de mensajes, contactos y permisos."
+        }
+      ],
+      "validation": {
+        "zh": "9 组 App 范围/收藏功能检查及四语渲染通过；视频 7 组与源场景回归通过。发布后核对真实页面的主页、收藏列表与筛选联动。",
+        "en": "Nine App-scope/favourites groups and four-language rendering passed; seven video groups and source-scenario regression passed. Verify profile, saved list and filter integration in the published browser.",
+        "pt": "Aprovados nove grupos de escopo/favoritos, quatro idiomas, sete de vídeo e regressão de origem. Verificar perfil, lista e filtro no navegador publicado.",
+        "es": "Pasaron nueve grupos de alcance/favoritos, cuatro idiomas, siete de video y regresión de origen. Verificar perfil, lista y filtro en navegador publicado."
+      },
+      "pending": {
+        "zh": "本轮为 App 交互演示，不代表客户端/API 实现验收。收藏、通知许可和服务窗口分别管理；视频仍采用真实大小读取及模拟处理/上传。",
+        "en": "App interaction preview, not client/API acceptance. Favourites, notification consent and service windows are independent. Video keeps real size reading with simulated processing/upload.",
+        "pt": "Prévia de interação, sem aceite App/API. Favoritos, permissão e janela independentes. Vídeo com tamanho real e processamento/envio simulados.",
+        "es": "Vista de interacción, sin aceptación App/API. Favoritos, permiso y ventana independientes. Video con tamaño real y proceso/subida simulados."
+      },
+      "commit": null,
+      "sourceSha256": "7ca3ea76ce26012923b94e24ce907a593bb0c60af83836f19ce73ae50de89e5b",
+      "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
+    },
     {
       "version": 56,
       "date": "2026-12-08",
@@ -49,7 +100,7 @@
         "pt": "Processamento/envio continuam simulados. Validação real e limite de 100 MB seguem v54/v55; sem aceite App/API.",
         "es": "Procesamiento/envío siguen simulados. Validación real y límite 100 MB siguen v54/v55; sin aceptación App/API."
       },
-      "commit": null,
+      "commit": "6426d5917a73f4cf70a0594b8e2bc890a95e1505",
       "sourceSha256": "f3d3c1f8c05420eaa1662d69783e9142926ab1946e30a49709234bb08dcb7287",
       "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
     },

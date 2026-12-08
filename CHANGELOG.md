@@ -1,8 +1,66 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v56**
+当前设计版本 / Current design / Design atual: **v57**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v57 · 2026-12-08 · 二期收敛 App 范围并补齐消息／会话收藏
+
+### 中文
+
+二期收敛 App 范围并补齐消息／会话收藏
+
+二期 App 栏目、商业主页、消息长按、图片菜单、收藏列表与会话筛选
+
+- 移除模板生命周期、内部指标看板、API 服务开通、模板申请/审核、API 字段文档和受控发送测试等 7 项非 App 场景。保留用户侧通知选择，移除商户发送操作。
+- 新增收藏消息场景：长按收藏/取消、收藏列表、查看原消息、去重和空状态；接入商业主页、文本/图片菜单与输入区收藏选择。
+- 新增收藏会话场景：商业主页、列表长按/更多菜单统一 Add to Favourites / Remove from Favourites，与会话列表收藏筛选同步；和消息收藏、联系人、通知许可独立。
+
+9 组 App 范围/收藏功能检查及四语渲染通过；视频 7 组与源场景回归通过。发布后核对真实页面的主页、收藏列表与筛选联动。
+
+本轮为 App 交互演示，不代表客户端/API 实现验收。收藏、通知许可和服务窗口分别管理；视频仍采用真实大小读取及模拟处理/上传。
+
+### English
+
+Focus Phase 2 on App interactions and complete message/chat favourites
+
+Phase 2 App section, business profile, message context menus, image menu, saved messages and chat filters
+
+- Remove seven non-App scenarios: template lifecycle, internal metrics, API activation, template intake/review, API field docs and controlled send tests. Keep App-side notification choices and remove merchant sending controls.
+- Add message favourites: save/remove via context menu, saved list, view original, identity deduplication and empty state; connect profile, text/image menus and composer picker.
+- Add chat favourites with consistent Add to Favourites / Remove from Favourites in profile, list long-press/More menus and Favourites filter. Keep separate from message favourites, contacts and consent.
+
+Nine App-scope/favourites groups and four-language rendering passed; seven video groups and source-scenario regression passed. Verify profile, saved list and filter integration in the published browser.
+
+App interaction preview, not client/API acceptance. Favourites, notification consent and service windows are independent. Video keeps real size reading with simulated processing/upload.
+
+### Português (BR)
+
+Focar a fase 2 no App e completar favoritos de mensagens/conversas
+
+Seção App, perfil, menus de mensagens/imagens, mensagens favoritas e filtros
+
+- Remover sete cenários fora do App: ciclo de modelos, métricas, ativação API, solicitação/revisão, documentação e testes internos. Manter escolhas do usuário sem controles de envio da empresa.
+- Adicionar favoritos de mensagens: salvar/remover, lista, original, deduplicação e vazio; integrar perfil, menus e seletor do campo.
+- Adicionar favoritos de conversa consistentes no perfil, pressão longa/Mais e filtro. Independentes de mensagens, contatos e permissão.
+
+Aprovados nove grupos de escopo/favoritos, quatro idiomas, sete de vídeo e regressão de origem. Verificar perfil, lista e filtro no navegador publicado.
+
+Prévia de interação, sem aceite App/API. Favoritos, permissão e janela independentes. Vídeo com tamanho real e processamento/envio simulados.
+
+### Español (México)
+
+Centrar fase 2 en App y completar favoritos de mensajes/chats
+
+Sección App, perfil, menús de mensajes/imágenes, mensajes favoritos y filtros
+
+- Quitar siete escenarios ajenos al App: ciclo de plantillas, métricas, activación API, solicitud/revisión, documentación y pruebas internas. Conservar elecciones del usuario sin controles de envío de empresa.
+- Añadir favoritos de mensajes: guardar/quitar, lista, original, deduplicación y vacío; integrar perfil, menús y selector del campo.
+- Añadir favoritos de chat coherentes en perfil, pulsación/Más y filtro. Independientes de mensajes, contactos y permisos.
+
+Pasaron nueve grupos de alcance/favoritos, cuatro idiomas, siete de video y regresión de origen. Verificar perfil, lista y filtro en navegador publicado.
+
+Vista de interacción, sin aceptación App/API. Favoritos, permiso y ventana independientes. Video con tamaño real y proceso/subida simulados.
 
 ## v56 · 2026-12-08 · 修正视频发送按钮及二期面板选中态
 
@@ -53,6 +111,8 @@ Video, filtros, emojis/GIF/stickers y menús de texto/imagen
 En navegador v55, dos videos válidos terminaron automáticamente y el excesivo no se envió. Revisar colores, selección y regresión tras corregir.
 
 Procesamiento/envío siguen simulados. Validación real y límite 100 MB siguen v54/v55; sin aceptación App/API.
+
+[Commit 6426d59](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/6426d5917a73f4cf70a0594b8e2bc890a95e1505)
 
 ## v55 · 2026-12-08 · 按截图补齐存储筛选、表情面板与消息菜单
 

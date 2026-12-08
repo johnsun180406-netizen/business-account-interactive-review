@@ -1,263 +1,192 @@
 {
   "date": "2026-12-08",
-  "source": "https://phiz.atlassian.net/wiki/spaces/CP/pages/955973668",
-  "snapshot": "d1:348",
-  "count": 23,
+  "scope": "PhizChat App interactions only",
+  "count": 18,
+  "removedNonApp": [
+    {
+      "id": "F070",
+      "reason": "Non-App developer/operations scope removed from interactive navigation"
+    },
+    {
+      "id": "R-306",
+      "reason": "Non-App developer/operations scope removed from interactive navigation"
+    },
+    {
+      "id": "F091",
+      "reason": "Non-App developer/operations scope removed from interactive navigation"
+    },
+    {
+      "id": "F092",
+      "reason": "Non-App developer/operations scope removed from interactive navigation"
+    },
+    {
+      "id": "F093",
+      "reason": "Non-App developer/operations scope removed from interactive navigation"
+    },
+    {
+      "id": "F084",
+      "reason": "Non-App developer/operations scope removed from interactive navigation"
+    },
+    {
+      "id": "F094",
+      "reason": "Non-App developer/operations scope removed from interactive navigation"
+    }
+  ],
   "features": [
     {
       "id": "F077",
-      "priority": "P2",
+      "index": 0,
       "keys": [
         "B2B-311"
       ],
-      "scenario": 0,
-      "title": "存储空间按会话的商业号分类数据",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "F007",
-      "priority": "P1",
+      "index": 1,
       "keys": [
         "B2B-150"
       ],
-      "scenario": 1,
-      "title": "添加商业号到联系人及状态",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "F078",
-      "priority": "P1",
+      "index": 2,
       "keys": [
         "B2B-388",
         "B2B-147"
       ],
-      "scenario": 2,
-      "title": "商业号handle与手机号搜索",
-      "scopeReview": true
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "R-307",
-      "priority": "P1",
+      "index": 3,
       "keys": [
         "B2B-307"
       ],
-      "scenario": 3,
-      "title": "桌面端一期功能同步与消息样式",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "R-309",
-      "priority": "P1",
+      "index": 4,
       "keys": [
         "B2B-309",
         "B2B-148",
         "B2B-260",
         "B2B-296"
       ],
-      "scenario": 4,
-      "title": "短链落地规则与直达会话白名单",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "R-308",
-      "priority": "P1",
+      "index": 5,
       "keys": [
         "B2B-308"
       ],
-      "scenario": 5,
-      "title": "帮助中心商业号巴葡说明",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "F076",
-      "priority": "P2",
+      "index": 6,
       "keys": [
         "B2B-313"
       ],
-      "scenario": 6,
-      "title": "商业号handle展示",
-      "scopeReview": true
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "R-299",
-      "priority": "P2",
+      "index": 7,
       "keys": [
         "B2B-299"
       ],
-      "scenario": 7,
-      "title": "首条Push商业号头像",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "F039",
-      "priority": "P1",
+      "index": 8,
       "keys": [
         "B2B-312"
       ],
-      "scenario": 8,
-      "title": "Emoji／贴纸消息",
-      "scopeReview": true
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "F089",
-      "priority": "P1",
+      "index": 9,
       "keys": [
         "B2B-303",
         "B2B-302"
       ],
-      "scenario": 9,
-      "title": "视频转码前原文件大小校验与处理Loading",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "F085",
-      "priority": "P2",
+      "index": 10,
       "keys": [
         "B2B-389",
         "B2B-151",
         "B2B-286"
       ],
-      "scenario": 10,
-      "title": "普通文本长按 Search 入口恢复",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "F086",
-      "priority": "P2",
+      "index": 11,
       "keys": [
         "B2B-390",
         "B2B-151",
         "B2B-282"
       ],
-      "scenario": 11,
-      "title": "图片 Lens 入口恢复",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "F087",
-      "priority": "P2",
+      "index": 12,
       "keys": [
         "B2B-391",
         "B2B-151",
         "B2B-282"
       ],
-      "scenario": 12,
-      "title": "图片提取文字（Extract text／OCR）",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "F088",
-      "priority": "P2",
+      "index": 13,
       "keys": [
         "B2B-392",
         "B2B-151",
         "B2B-282"
       ],
-      "scenario": 13,
-      "title": "图片 Search 入口恢复",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "F090",
-      "priority": "P2",
+      "index": 14,
       "keys": [
         "B2B-393",
         "B2B-151"
       ],
-      "scenario": 14,
-      "title": "消息富文本展示范围确认",
-      "scopeReview": true
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "F072",
-      "priority": "P1",
+      "index": 15,
       "keys": [
         "B2B-154",
         "B2B-204"
       ],
-      "scenario": 15,
-      "title": "Marketing 营销消息",
-      "scopeReview": false
+      "scope": "App-side Phase 2 feature"
     },
     {
-      "id": "F070",
-      "priority": "P2",
-      "keys": [
-        "B2B-394",
-        "B2B-203"
-      ],
-      "scenario": 16,
-      "title": "模板完整生命周期管理",
-      "scopeReview": false
+      "id": "APP-FAV-01",
+      "index": 16,
+      "keys": [],
+      "scope": "Shared App capability requested by user"
     },
     {
-      "id": "R-306",
-      "priority": "P2",
-      "keys": [
-        "B2B-306"
-      ],
-      "scenario": 17,
-      "title": "商业号指标与内部看板",
-      "scopeReview": false
-    },
-    {
-      "id": "F091",
-      "priority": "P1",
-      "keys": [
-        "B2B-395",
-        "B2B-163",
-        "B2B-165",
-        "B2B-166"
-      ],
-      "scenario": 18,
-      "title": "开发者平台开通Business API服务",
-      "scopeReview": false
-    },
-    {
-      "id": "F092",
-      "priority": "P1",
-      "keys": [
-        "B2B-396",
-        "B2B-203"
-      ],
-      "scenario": 19,
-      "title": "模板申请与提审",
-      "scopeReview": false
-    },
-    {
-      "id": "F093",
-      "priority": "P1",
-      "keys": [
-        "B2B-397",
-        "B2B-203"
-      ],
-      "scenario": 20,
-      "title": "模板审核与结果反馈",
-      "scopeReview": false
-    },
-    {
-      "id": "F084",
-      "priority": "P1",
-      "keys": [
-        "B2B-277",
-        "B2B-169"
-      ],
-      "scenario": 21,
-      "title": "英文／巴葡API文档及Message字段约束",
-      "scopeReview": false
-    },
-    {
-      "id": "F094",
-      "priority": "P2",
-      "keys": [
-        "B2B-398",
-        "B2B-194",
-        "B2B-182",
-        "B2B-203"
-      ],
-      "scenario": 22,
-      "title": "模板调试、预览与测试发送",
-      "scopeReview": false
+      "id": "APP-FAV-02",
+      "index": 17,
+      "keys": [],
+      "scope": "Shared App capability requested by user"
     }
   ]
 }
