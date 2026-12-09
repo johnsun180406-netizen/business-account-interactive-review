@@ -1,7 +1,7 @@
 {
   "date": "2026-12-09",
   "scope": "PhizChat App interactions only",
-  "count": 12,
+  "count": 11,
   "removedNonApp": [
     {
       "id": "F070",
@@ -86,30 +86,25 @@
       "scope": "App-side Phase 2 feature"
     },
     {
-      "id": "F086",
+      "id": "F088",
       "index": 11,
       "keys": [
         "B2B-390",
         "B2B-151",
-        "B2B-282"
+        "B2B-282",
+        "B2B-392"
       ],
-      "scope": "App-side Phase 2 feature"
+      "scope": "One Image Search capability; Lens and Search use the same API and interaction flow",
+      "mergedFeatureIds": [
+        "F086",
+        "F088"
+      ]
     },
     {
       "id": "F087",
       "index": 12,
       "keys": [
         "B2B-391",
-        "B2B-151",
-        "B2B-282"
-      ],
-      "scope": "App-side Phase 2 feature"
-    },
-    {
-      "id": "F088",
-      "index": 13,
-      "keys": [
-        "B2B-392",
         "B2B-151",
         "B2B-282"
       ],
@@ -183,8 +178,8 @@
   "excludedCapabilities": [
     "Handle search and Handle management"
   ],
-  "ordinaryImageLens": {
-    "feature": "F086",
+  "imageSearch": {
+    "feature": "F088",
     "entries": [
       "ordinary-image hold menu",
       "ordinary-image details More menu"
@@ -203,6 +198,17 @@
       "return to original entry",
       "invalidate late results on reset/navigation"
     ],
-    "implementation": "local prototype only; no external image upload"
+    "implementation": "local prototype only; no external image upload",
+    "mergedFeatureIds": [
+      "F086",
+      "F088"
+    ],
+    "sameApi": true,
+    "legacySlotAlias": {
+      "13": 11
+    },
+    "legacyPreviewAlias": "lens-preview.html",
+    "entryLabel": "Search",
+    "returnToOcrSource": true
   }
 }

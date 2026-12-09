@@ -1,8 +1,62 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v64**
+当前设计版本 / Current design / Design atual: **v65**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v65 · 2026-12-09 · 合并 Lens 与图片搜索
+
+### 中文
+
+合并 Lens 与图片搜索
+
+二期图片搜索、图片长按/详情菜单、快速预览与功能清单
+
+- 依据确认的现有实现，Lens 与 Search 使用同一 API 和流程，合并为“图片搜索”；F086/F088 合并计一项，二期栏目由12项调整为11项。
+- 普通图片长按、图片详情搜索和原示例链接复用同一交互，保留加载、结果、失败重试与返回原图；提取文字入口仍独立。
+
+33组回归检查通过，包括唯一栏目、旧入口兼容、提取文字页面转入共享搜索并返回同一原图、取消与迟到结果保护。
+
+页面为本地交互示例，未调用正式图片搜索 API。此次只合并交互稿，不代表修改服务端实现或 Jira。
+
+### English
+
+Merge Lens and Image Search
+
+Phase 2 image search, image menus, quick preview and feature list
+
+- Per the confirmed implementation, Lens and Search share one API and flow. Keep Image Search once; consolidate F086/F088 into one item, reducing the Phase 2 list from 12 to 11.
+- Image hold, detail Search and legacy preview links use one flow with loading, results, retry and return to the source. Text extraction stays separate.
+
+33 regression groups passed, including one feature entry, legacy alias, shared Search from the text-extraction view, same-image return, cancellation and late-result protection.
+
+This is a local interaction sample without production API calls. This revision merges prototype flows, not backend implementation or Jira issues.
+
+### Português (BR)
+
+Unificar Lens e Busca por imagem
+
+Busca por imagem da fase 2, menus, prévia e lista de recursos
+
+- Conforme implementação confirmada, Lens e Search usam a mesma API e fluxo. Manter Busca por imagem uma vez; F086/F088 contam como um item, reduzindo a lista de 12 para 11.
+- Toque longo, busca nos detalhes e links anteriores usam um fluxo com carregamento, resultados, repetição e retorno. Extração de texto permanece separada.
+
+33 grupos aprovados: item único, alias anterior, busca compartilhada na extração, mesma imagem no retorno, cancelamento e proteção contra resultados tardios.
+
+Exemplo local sem chamar API de produção. A revisão unifica fluxos do protótipo, não implementação de servidor nem Jira.
+
+### Español (México)
+
+Unificar Lens y Búsqueda por imagen
+
+Búsqueda por imagen de fase 2, menús, vista previa y lista
+
+- Según implementación confirmada, Lens y Search usan la misma API y flujo. Conservar Búsqueda por imagen una vez; F086/F088 cuentan como un elemento, reduciendo la lista de 12 a 11.
+- Pulsación, búsqueda en detalles y enlaces anteriores usan un flujo con carga, resultados, reintento y regreso. Extracción de texto permanece independiente.
+
+33 grupos aprobados: elemento único, alias anterior, búsqueda compartida desde extracción, misma imagen al regresar, cancelación y protección contra resultados tardíos.
+
+Ejemplo local sin llamar API de producción. Esta revisión unifica flujos del prototipo, no implementación de servidor ni Jira.
 
 ## v64 · 2026-12-09 · 补齐普通图片 Lens 可操作示例
 
@@ -61,6 +115,8 @@ F086 Lens en imágenes normales de fase 2 del prototipo existente
 30 grupos aprobados: entradas, estados, respuestas tardías tras cancelar, misma imagen, regreso y regresión de contactos/favoritos.
 
 Reconocimiento, carga y resultados son locales, sin subir imágenes. Servicio Lens, fuente y regiones pendientes; no acredita implementación ni aceptación App/API.
+
+[Commit c8bdec4](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/c8bdec4043bb91734bf01a7652ff2d1fa23ea5d2)
 
 ## v63 · 2026-12-09 · 联系人直接保存与二期搜索范围修正
 

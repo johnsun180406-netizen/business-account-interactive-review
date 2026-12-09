@@ -1,6 +1,6 @@
 # Business Account Interactive Review
 
-Current design: **v64** · 2026-12-09
+Current design: **v65** · 2026-12-09
 
 PicPay is an example merchant. This prototype does not establish App/API implementation or acceptance.
 
@@ -10,13 +10,12 @@ PicPay is an example merchant. This prototype does not establish App/API impleme
 - [Original project and IM review](https://johnsun180406-netizen.github.io/business-account-interactive-review/)
 - Download [prototype.html](prototype.html) to open an offline interactive copy.
 
-补齐普通图片 Lens 可操作示例 / Add an interactive ordinary-image Lens example / Adicionar exemplo interativo de Lens para imagens comuns / Agregar ejemplo interactivo de Lens para imágenes normales
+合并 Lens 与图片搜索 / Merge Lens and Image Search / Unificar Lens e Busca por imagem / Unificar Lens y Búsqueda por imagen
 
-- 修复 F086 仅有标题说明而缺少页面渲染的缺口，补充普通图片消息、长按菜单和图片详情更多菜单两个 Lens 入口。 / Fix the missing F086 view. Add an ordinary image, hold menu and image-details More menu with Lens entry points. / Corrigir a tela ausente F086. Adicionar imagem comum, menu de toque longo e Mais nos detalhes com acesso ao Lens. / Corregir vista ausente F086. Agregar imagen normal, menú de pulsación y Más en detalles con acceso a Lens.
-- 补充识别中、相似结果、结果详情、无结果、服务失败、原图无法读取、重试与取消；两个入口使用同一原图并返回原位置。 / Add loading, visual matches, match detail, empty, service-error and unreadable-image states with retry/cancel. Both entries preserve the same image and return location. / Adicionar carregamento, resultados, detalhes, vazio, falha de serviço e original ilegível, com tentar novamente/cancelar. Preservar imagem e origem. / Agregar carga, resultados, detalle, vacío, error de servicio y original ilegible, con reintento/cancelación. Conservar imagen y origen.
-- 增加四语言状态文案、两张示意图片切换和独立 Lens 快速预览；保持 Search、OCR 与组合模板范围独立。 / Add four-language states, two illustrative images and a Lens quick preview; keep Search, OCR and template-image scope separate. / Adicionar quatro idiomas, duas imagens ilustrativas e prévia rápida; manter busca, OCR e modelos separados. / Agregar cuatro idiomas, dos imágenes ilustrativas y vista rápida; mantener búsqueda, OCR y plantillas independientes.
+- 依据确认的现有实现，Lens 与 Search 使用同一 API 和流程，合并为“图片搜索”；F086/F088 合并计一项，二期栏目由12项调整为11项。 / Per the confirmed implementation, Lens and Search share one API and flow. Keep Image Search once; consolidate F086/F088 into one item, reducing the Phase 2 list from 12 to 11. / Conforme implementação confirmada, Lens e Search usam a mesma API e fluxo. Manter Busca por imagem uma vez; F086/F088 contam como um item, reduzindo a lista de 12 para 11. / Según implementación confirmada, Lens y Search usan la misma API y flujo. Conservar Búsqueda por imagen una vez; F086/F088 cuentan como un elemento, reduciendo la lista de 12 a 11.
+- 普通图片长按、图片详情搜索和原示例链接复用同一交互，保留加载、结果、失败重试与返回原图；提取文字入口仍独立。 / Image hold, detail Search and legacy preview links use one flow with loading, results, retry and return to the source. Text extraction stays separate. / Toque longo, busca nos detalhes e links anteriores usam um fluxo com carregamento, resultados, repetição e retorno. Extração de texto permanece separada. / Pulsación, búsqueda en detalles y enlaces anteriores usan un flujo con carga, resultados, reintento y regreso. Extracción de texto permanece independiente.
 
-30组回归检查通过，覆盖两个入口、四类识别结果、取消后的迟到回调、同图重试、返回位置及现有联系人/收藏回归。
+33组回归检查通过，包括唯一栏目、旧入口兼容、提取文字页面转入共享搜索并返回同一原图、取消与迟到结果保护。
 
 PRD同步双向上限和禁用视频；Marketing一期范围、四项首条入口、CNPJ、接待提示及回执语义需收口；MIME、字节与计数细则、通讯录接口、分享、举报枚举及实际安全保护待确认。
 
