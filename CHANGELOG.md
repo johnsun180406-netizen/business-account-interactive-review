@@ -1,8 +1,66 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v63**
+当前设计版本 / Current design / Design atual: **v64**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v64 · 2026-12-09 · 补齐普通图片 Lens 可操作示例
+
+### 中文
+
+补齐普通图片 Lens 可操作示例
+
+二期 F086 普通图片 Lens；复用现有总交互入口
+
+- 修复 F086 仅有标题说明而缺少页面渲染的缺口，补充普通图片消息、长按菜单和图片详情更多菜单两个 Lens 入口。
+- 补充识别中、相似结果、结果详情、无结果、服务失败、原图无法读取、重试与取消；两个入口使用同一原图并返回原位置。
+- 增加四语言状态文案、两张示意图片切换和独立 Lens 快速预览；保持 Search、OCR 与组合模板范围独立。
+
+30组回归检查通过，覆盖两个入口、四类识别结果、取消后的迟到回调、同图重试、返回位置及现有联系人/收藏回归。
+
+识别、加载和结果均为本地示例，不上传图片。正式 Lens 服务、结果来源与可用地区仍需确认；不代表 App/API 已实现或验收。
+
+### English
+
+Add an interactive ordinary-image Lens example
+
+Phase 2 F086 ordinary-image Lens within the existing prototype
+
+- Fix the missing F086 view. Add an ordinary image, hold menu and image-details More menu with Lens entry points.
+- Add loading, visual matches, match detail, empty, service-error and unreadable-image states with retry/cancel. Both entries preserve the same image and return location.
+- Add four-language states, two illustrative images and a Lens quick preview; keep Search, OCR and template-image scope separate.
+
+30 regression groups passed, covering both entries, recognition states, late callbacks after cancellation, same-image retry, return location and existing contact/favourites flows.
+
+Recognition, loading and results are local samples with no uploads. Actual Lens provider, result source and supported regions remain pending; not App/API implementation or acceptance.
+
+### Português (BR)
+
+Adicionar exemplo interativo de Lens para imagens comuns
+
+F086 Lens em imagens comuns na fase 2 do protótipo existente
+
+- Corrigir a tela ausente F086. Adicionar imagem comum, menu de toque longo e Mais nos detalhes com acesso ao Lens.
+- Adicionar carregamento, resultados, detalhes, vazio, falha de serviço e original ilegível, com tentar novamente/cancelar. Preservar imagem e origem.
+- Adicionar quatro idiomas, duas imagens ilustrativas e prévia rápida; manter busca, OCR e modelos separados.
+
+30 grupos aprovados: entradas, estados, callbacks após cancelar, repetição com mesma imagem, retorno e regressão de contatos/favoritos.
+
+Reconhecimento, carregamento e resultados são locais, sem upload. Serviço Lens, fonte e regiões pendentes; não comprova implementação ou aceite App/API.
+
+### Español (México)
+
+Agregar ejemplo interactivo de Lens para imágenes normales
+
+F086 Lens en imágenes normales de fase 2 del prototipo existente
+
+- Corregir vista ausente F086. Agregar imagen normal, menú de pulsación y Más en detalles con acceso a Lens.
+- Agregar carga, resultados, detalle, vacío, error de servicio y original ilegible, con reintento/cancelación. Conservar imagen y origen.
+- Agregar cuatro idiomas, dos imágenes ilustrativas y vista rápida; mantener búsqueda, OCR y plantillas independientes.
+
+30 grupos aprobados: entradas, estados, respuestas tardías tras cancelar, misma imagen, regreso y regresión de contactos/favoritos.
+
+Reconocimiento, carga y resultados son locales, sin subir imágenes. Servicio Lens, fuente y regiones pendientes; no acredita implementación ni aceptación App/API.
 
 ## v63 · 2026-12-09 · 联系人直接保存与二期搜索范围修正
 
@@ -57,6 +115,8 @@ Contactos en perfiles, tarjetas y nueve escenarios; descubrimiento de fase 2
 24 grupos aprobados: guardar en nueve escenarios, repetición, error sin conexión, búsqueda en cuatro idiomas y permiso independiente. Datos originales conservados.
 
 Guardar contactos es simulación; API de contactos y sincronización requieren validación en la App.
+
+[Commit cc7e831](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/cc7e8312357aebdc06683671564419320afec183)
 
 ## v62 · 2026-12-09 · 收藏模板保留单一消息时间
 

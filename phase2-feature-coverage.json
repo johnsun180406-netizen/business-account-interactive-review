@@ -182,5 +182,27 @@
   },
   "excludedCapabilities": [
     "Handle search and Handle management"
-  ]
+  ],
+  "ordinaryImageLens": {
+    "feature": "F086",
+    "entries": [
+      "ordinary-image hold menu",
+      "ordinary-image details More menu"
+    ],
+    "states": [
+      "loading",
+      "results",
+      "detail",
+      "empty",
+      "error",
+      "unreadable"
+    ],
+    "recovery": [
+      "cancel",
+      "retry same image",
+      "return to original entry",
+      "invalidate late results on reset/navigation"
+    ],
+    "implementation": "local prototype only; no external image upload"
+  }
 }
