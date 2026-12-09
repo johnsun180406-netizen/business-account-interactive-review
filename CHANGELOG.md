@@ -1,8 +1,66 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v59**
+当前设计版本 / Current design / Design atual: **v60**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v60 · 2026-12-09 · 接回商业主页及发现入口，补齐 B2B-414 会话导航
+
+### 中文
+
+接回商业主页及发现入口，补齐 B2B-414 会话导航
+
+商业主页添加联系人、发现商业号、二期清单、商业会话与测试会话导航
+
+- 添加联系人复用商业主页原有入口、保存弹层及联系人状态，去掉二期独立添加页面；保存后联系人、通知许可和会话创建分别管理。
+- 在原发现商业号搜索框加入完整国际手机号精准匹配，保留名称及准确 Handle 搜索；搜索结果进入原商业主页，返回可回到搜索结果，不自动创建会话。
+- 新增 B2B-414 并关联原单：返回箭头旁消息数复用同版本 IM 口径；按截图展示浮动日期、双向跨日期滚动、加载更早历史及回到底部。12 项二期交互保留原有删除范围。
+
+14 组原入口、搜索、联系人保存、收藏回归和 IM 导航检查通过，包含四语日期显示及源测试数据保留。发布后检查原主页与搜索页面，以及 B2B-414 滚动行为。
+
+B2B-414 未另定义计数范围、零值格式及浮层时序，均以同版本普通 IM 为准；13 及演示时序不是固定产品参数。本稿不代表客户端/API 已实现。
+
+### English
+
+Reuse profile/discovery entries and add B2B-414 chat navigation
+
+Business-profile contacts, discovery, Phase 2 list and business/test-chat navigation
+
+- Reuse the existing business-profile Add contact entry, save sheet and contact state; remove the standalone Phase 2 form. Saving contacts remains independent of consent and chat creation.
+- Add full international phone exact matching to the existing discovery input, retaining name/exact handle search. Results open the existing profile and return to search without creating a chat.
+- Add B2B-414 with its original Jira link: reuse same-build IM back-count rules and screenshot-based floating dates, bidirectional date scrolling, older history and jump to bottom. Phase 2 has 12 items; prior removals remain.
+
+Fourteen original-entry/search/contact-save/favourites/IM groups passed, including localized dates and original scenario data. Check published profile/discovery and B2B-414 scrolling.
+
+B2B-414 defers count scope, zero format and indicator timing to same-build IM. 13 and demo timing are not fixed product parameters. This prototype does not prove client/API implementation.
+
+### Português (BR)
+
+Reutilizar perfil/descoberta e incluir navegação B2B-414
+
+Contatos no perfil, descoberta, lista fase 2 e navegação das conversas
+
+- Reutilizar entrada, painel e estado existentes no perfil; remover formulário paralelo. Salvar contato é independente de permissão/criação de conversa.
+- Adicionar telefone internacional exato ao campo existente, mantendo nome/identificador. Resultados abrem perfil existente e retornam à busca sem criar conversa.
+- Incluir B2B-414 e link original: contagem IM da mesma versão, data flutuante, rolagem bidirecional, histórico anterior e voltar ao fim. 12 itens; exclusões preservadas.
+
+14 grupos aprovados para entradas, busca, contatos, favoritos e IM, com datas localizadas e dados originais. Verificar páginas e rolagem publicadas.
+
+Escopo, zero e tempo seguem IM da mesma versão. 13 e tempo do exemplo não são parâmetros fixos. Protótipo não comprova implementação App/API.
+
+### Español (México)
+
+Reutilizar perfil/búsqueda e incluir navegación B2B-414
+
+Contactos del perfil, búsqueda, lista fase 2 y navegación de chats
+
+- Reutilizar acceso, panel y estado existentes del perfil; quitar formulario paralelo. Guardar contacto es independiente de permiso/creación de chat.
+- Agregar teléfono internacional exacto al campo existente, conservando nombre/usuario. Resultados abren perfil existente y vuelven a búsqueda sin crear chat.
+- Incluir B2B-414 y enlace original: conteo IM de misma versión, fecha flotante, desplazamiento bidireccional, historial anterior y volver al final. 12 elementos; exclusiones conservadas.
+
+14 grupos aprobados de accesos, búsqueda, contactos, favoritos e IM, con fechas localizadas y datos originales. Verificar páginas y desplazamiento publicados.
+
+Alcance, cero y tiempos siguen IM de misma versión. 13 y tiempo de ejemplo no son parámetros fijos. Prototipo no acredita implementación App/API.
 
 ## v59 · 2026-12-09 · 首页收藏会话显示筛选与选中状态
 
@@ -57,6 +115,8 @@ Lista inicial, acceso a favoritos y grupo fase 2
 Once grupos aprobados con comprobación de filtro seleccionado. v58 revisado en navegador para plantillas y sincronización; revisar visibilidad tras publicar.
 
 Prototipo de interacción, sin acreditar implementación ni aceptación App/API.
+
+[Commit 7554f1a](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/7554f1a2e8149787b65628058743d389650451f9)
 
 ## v58 · 2026-12-09 · 精简二期范围、增加手机号精准搜索并汇总模板收藏
 

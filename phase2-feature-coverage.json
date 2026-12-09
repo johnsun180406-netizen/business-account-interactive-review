@@ -1,7 +1,7 @@
 {
   "date": "2026-12-09",
   "scope": "PhizChat App interactions only",
-  "count": 11,
+  "count": 12,
   "removedNonApp": [
     {
       "id": "F070",
@@ -47,7 +47,7 @@
       "keys": [
         "B2B-150"
       ],
-      "scope": "App-side Phase 2 feature"
+      "scope": "Existing business-profile Add contact entry"
     },
     {
       "id": "F078",
@@ -56,7 +56,7 @@
         "B2B-388",
         "B2B-147"
       ],
-      "scope": "App-side Phase 2 feature"
+      "scope": "Existing discovery search field"
     },
     {
       "id": "F039",
@@ -126,6 +126,14 @@
       "index": 17,
       "keys": [],
       "scope": "App-side Phase 2 feature"
+    },
+    {
+      "id": "B2B-414",
+      "index": 18,
+      "keys": [
+        "B2B-414"
+      ],
+      "scope": "Same-build IM chat navigation parity"
     }
   ],
   "removedByUser": [
