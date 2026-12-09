@@ -1,8 +1,62 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v62**
+当前设计版本 / Current design / Design atual: **v63**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v63 · 2026-12-09 · 联系人直接保存与二期搜索范围修正
+
+### 中文
+
+联系人直接保存与二期搜索范围修正
+
+商业主页、会话卡片、九个测试场景的联系人入口；二期发现商业号
+
+- 添加联系人直接以商户名称保存并显示结果，取消昵称编辑弹层；离线失败不改变原状态，恢复后可重试。
+- 二期发现商业号仅新增完整手机号精准搜索；移除 Handle 搜索入口文案、匹配和二期范围说明。
+
+24组回归检查通过，覆盖九场景保存、重复点击、离线重试、四语言搜索及授权独立性；一期测试源数据保持不变。
+
+联系人保存仍为交互模拟；正式通讯录接口接入及跨端同步由App实现验证。
+
+### English
+
+Direct contact save and Phase 2 search scope
+
+Contact entries in profiles, chat cards and nine scenarios; Phase 2 discovery
+
+- Add contact saves directly under the business name with result feedback, removing the nickname form. Offline failure preserves state and supports retry.
+- Phase 2 discovery adds exact full-phone search; remove Handle search copy, matching and Phase 2 scope references.
+
+24 regression groups passed: nine-scenario saves, repeated taps, offline retry, four-language search and independent consent. Original scenario data is unchanged.
+
+Contact saving remains a prototype simulation; App contact API integration and cross-device sync require implementation verification.
+
+### Português (BR)
+
+Salvar contato diretamente e ajustar busca da fase 2
+
+Contatos em perfis, cartões e nove cenários; descoberta da fase 2
+
+- Adicionar contato salva com nome da empresa e mostra resultado, sem editar apelido. Falha offline preserva estado e permite tentar novamente.
+- Descoberta da fase 2 adiciona busca exata por telefone completo; remover texto e correspondência de identificador do escopo.
+
+24 grupos aprovados: salvar em nove cenários, repetição, falha offline, busca em quatro idiomas e permissão independente. Dados originais preservados.
+
+Salvar contatos é simulação; API de contatos e sincronização exigem validação no App.
+
+### Español (México)
+
+Guardar contacto directamente y ajustar búsqueda de fase 2
+
+Contactos en perfiles, tarjetas y nueve escenarios; descubrimiento de fase 2
+
+- Agregar contacto guarda con nombre de empresa y muestra resultado, sin editar apodo. Error sin conexión conserva estado y permite reintentar.
+- Descubrimiento de fase 2 agrega búsqueda exacta por teléfono completo; quitar texto y coincidencia por usuario del alcance.
+
+24 grupos aprobados: guardar en nueve escenarios, repetición, error sin conexión, búsqueda en cuatro idiomas y permiso independiente. Datos originales conservados.
+
+Guardar contactos es simulación; API de contactos y sincronización requieren validación en la App.
 
 ## v62 · 2026-12-09 · 收藏模板保留单一消息时间
 
@@ -53,6 +107,8 @@ Vistas de plantillas en Todo; conservar seis categorías y regla de plantillas
 21 grupos aprobados. Navegador confirmó exclusión de plantillas en Imágenes/Documentos y búsqueda en Todo; revisar corrección de hora.
 
 Multimedia es vista previa; reproducir/descargar/reutilizar requiere original. Prototipo no acredita aceptación App/API.
+
+[Commit 0da1d31](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/0da1d311ac64cc66232c9456d40a752decdc9568)
 
 ## v61 · 2026-12-09 · 收藏列表按消息类型分类，模板仅在 All 展示
 

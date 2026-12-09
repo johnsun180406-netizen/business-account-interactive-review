@@ -47,7 +47,7 @@
       "keys": [
         "B2B-150"
       ],
-      "scope": "Existing business-profile Add contact entry"
+      "scope": "Business-profile Add contact: direct save using business name; no nickname form"
     },
     {
       "id": "F078",
@@ -56,7 +56,7 @@
         "B2B-388",
         "B2B-147"
       ],
-      "scope": "Existing discovery search field"
+      "scope": "Exact international phone search in existing discovery; Handle excluded from Phase 2"
     },
     {
       "id": "F039",
@@ -179,5 +179,8 @@
       "document"
     ],
     "templateRule": "all-only; do not classify a template by embedded media"
-  }
+  },
+  "excludedCapabilities": [
+    "Handle search and Handle management"
+  ]
 }
