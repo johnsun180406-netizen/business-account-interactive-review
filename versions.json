@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "currentVersion": 61,
+  "currentVersion": 62,
   "versionPolicy": {
     "zh": "vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。",
     "en": "vN identifies a design release, not an App/API release. Dates use Asia/Shanghai; missing historical validation is explicitly marked.",
@@ -14,6 +14,45 @@
     "es": "Alinear los límites y la exclusión de video en el PRD; resolver Marketing, controles iniciales, CNPJ, avisos de atención y recibos. MIME, bytes, conteo, API de contactos, compartir, reportes y protección real siguen pendientes."
   },
   "entries": [
+    {
+      "version": 62,
+      "date": "2026-12-09",
+      "title": {
+        "zh": "收藏模板保留单一消息时间",
+        "en": "Keep a single time on saved template cards",
+        "pt": "Manter um único horário nos modelos favoritos",
+        "es": "Mantener una sola hora en plantillas favoritas"
+      },
+      "impact": {
+        "zh": "All 中的收藏模板预览；沿用 v61 六类与模板仅 All 规则",
+        "en": "Saved template previews in All; retain v61 six-category and All-only rules",
+        "pt": "Prévias de modelos em Tudo; manter seis categorias e regra de modelos",
+        "es": "Vistas de plantillas en Todo; conservar seis categorías y regla de plantillas"
+      },
+      "changes": [
+        {
+          "zh": "视觉核验发现模板卡片自带时间，收藏容器又追加了一次时间；保留卡片内时间，去掉外层重复显示，普通消息时间保持原样。",
+          "en": "Visual QA found the template's embedded time was repeated by the saved wrapper. Keep the card time and remove the duplicate; ordinary-message times stay unchanged.",
+          "pt": "QA visual identificou horário duplicado pelo contêiner. Manter horário do cartão e remover repetição; horários comuns sem alteração.",
+          "es": "QA visual detectó hora duplicada por el contenedor. Conservar hora de tarjeta y quitar repetición; horas normales sin cambio."
+        }
+      ],
+      "validation": {
+        "zh": "21 组功能检查通过。v61 已在线确认 Images 与 Documents 排除模板，以及 All 可搜索完整文件模板；本补丁继续复核单一时间展示。",
+        "en": "Twenty-one functional groups passed. Browser checks confirmed Images/Documents exclude templates while All finds complete file templates; recheck the single-time fix.",
+        "pt": "21 grupos aprovados. Navegador confirmou exclusão de modelos em Imagens/Documentos e busca em Tudo; revisar correção de horário.",
+        "es": "21 grupos aprobados. Navegador confirmó exclusión de plantillas en Imágenes/Documentos y búsqueda en Todo; revisar corrección de hora."
+      },
+      "pending": {
+        "zh": "媒体示例仍为预览；播放、下载与复用需要原文件。本稿不代表 App/API 已实现或验收。",
+        "en": "Media samples remain previews; playback/download/reuse require originals. This prototype is not App/API acceptance.",
+        "pt": "Mídias são prévias; reprodução/baixar/reutilizar exige original. Protótipo não comprova aceite App/API.",
+        "es": "Multimedia es vista previa; reproducir/descargar/reutilizar requiere original. Prototipo no acredita aceptación App/API."
+      },
+      "commit": null,
+      "sourceSha256": "65431db3c8cca467745018d184312d651cdb21937774d4b52f88886c505c1518",
+      "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
+    },
     {
       "version": 61,
       "date": "2026-12-09",
@@ -67,7 +106,7 @@
         "pt": "Mídias são prévias; reprodução/baixar/reutilizar exige original. Não substituir datas desconhecidas pela data de salvar. Protótipo não comprova aceite App/API.",
         "es": "Multimedia es vista previa; reproducir/descargar/reutilizar requiere original. No sustituir fecha desconocida por fecha guardada. Prototipo no acredita aceptación App/API."
       },
-      "commit": null,
+      "commit": "53937cfd5b5d13c35f0798961b715d4fc4019d82",
       "sourceSha256": "ab83b60913bff0eb5708533defa33283c20d7c327540fcc3843d4dd250c696d8",
       "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
     },

@@ -1,8 +1,58 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v61**
+当前设计版本 / Current design / Design atual: **v62**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v62 · 2026-12-09 · 收藏模板保留单一消息时间
+
+### 中文
+
+收藏模板保留单一消息时间
+
+All 中的收藏模板预览；沿用 v61 六类与模板仅 All 规则
+
+- 视觉核验发现模板卡片自带时间，收藏容器又追加了一次时间；保留卡片内时间，去掉外层重复显示，普通消息时间保持原样。
+
+21 组功能检查通过。v61 已在线确认 Images 与 Documents 排除模板，以及 All 可搜索完整文件模板；本补丁继续复核单一时间展示。
+
+媒体示例仍为预览；播放、下载与复用需要原文件。本稿不代表 App/API 已实现或验收。
+
+### English
+
+Keep a single time on saved template cards
+
+Saved template previews in All; retain v61 six-category and All-only rules
+
+- Visual QA found the template's embedded time was repeated by the saved wrapper. Keep the card time and remove the duplicate; ordinary-message times stay unchanged.
+
+Twenty-one functional groups passed. Browser checks confirmed Images/Documents exclude templates while All finds complete file templates; recheck the single-time fix.
+
+Media samples remain previews; playback/download/reuse require originals. This prototype is not App/API acceptance.
+
+### Português (BR)
+
+Manter um único horário nos modelos favoritos
+
+Prévias de modelos em Tudo; manter seis categorias e regra de modelos
+
+- QA visual identificou horário duplicado pelo contêiner. Manter horário do cartão e remover repetição; horários comuns sem alteração.
+
+21 grupos aprovados. Navegador confirmou exclusão de modelos em Imagens/Documentos e busca em Tudo; revisar correção de horário.
+
+Mídias são prévias; reprodução/baixar/reutilizar exige original. Protótipo não comprova aceite App/API.
+
+### Español (México)
+
+Mantener una sola hora en plantillas favoritas
+
+Vistas de plantillas en Todo; conservar seis categorías y regla de plantillas
+
+- QA visual detectó hora duplicada por el contenedor. Conservar hora de tarjeta y quitar repetición; horas normales sin cambio.
+
+21 grupos aprobados. Navegador confirmó exclusión de plantillas en Imágenes/Documentos y búsqueda en Todo; revisar corrección de hora.
+
+Multimedia es vista previa; reproducir/descargar/reutilizar requiere original. Prototipo no acredita aceptación App/API.
 
 ## v61 · 2026-12-09 · 收藏列表按消息类型分类，模板仅在 All 展示
 
@@ -65,6 +115,8 @@ Favoritos del perfil, ejemplos fase 2, chats de prueba y selector del campo
 20 grupos aprobados de categorías/plantillas/búsqueda/vacío/eliminación y flujos previos, en cuatro idiomas. Verificar archivos e intentar QA visual al publicar.
 
 Multimedia es vista previa; reproducir/descargar/reutilizar requiere original. No sustituir fecha desconocida por fecha guardada. Prototipo no acredita aceptación App/API.
+
+[Commit 53937cf](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/53937cfd5b5d13c35f0798961b715d4fc4019d82)
 
 ## v60 · 2026-12-09 · 接回商业主页及发现入口，补齐 B2B-414 会话导航
 
