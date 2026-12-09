@@ -1,8 +1,62 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v58**
+当前设计版本 / Current design / Design atual: **v59**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v59 · 2026-12-09 · 首页收藏会话显示筛选与选中状态
+
+### 中文
+
+首页收藏会话显示筛选与选中状态
+
+首页会话列表、收藏会话入口、二期收藏分类
+
+- 修复收藏筛选已生效但筛选栏隐藏的问题：收藏商业会话后首页显示收藏筛选，入口打开时明确选中；取消收藏后保留空状态和返回全部的入口。
+- 二期分组改为收藏，延续 v58 的 11 项范围、手机号精准搜索和三种模板集中收藏。
+
+11 组功能检查通过，增加首页收藏筛选选中态断言；v58 线上已检查模板展示、模板收藏和首页同步，补丁发布后复核筛选可见性。
+
+本稿为交互原型，不代表 App/API 实现或验收。
+
+### English
+
+Show home favourites filter and selection
+
+Home chat list, chat favourites entry and Phase 2 favourites group
+
+- Fix hidden filter controls while favourites filtering is active. Show Favourites after saving a business chat and select it when opened. Removing the last favourite keeps an empty state and All navigation.
+- Rename the Phase 2 group to Favourites and retain v58 scope: 11 items, exact phone search and three grouped template styles.
+
+Eleven functional groups passed with an added selected-filter assertion. v58 browser checks covered template display/save and home sync; recheck filter visibility after publishing the patch.
+
+Interaction prototype, not App/API implementation or acceptance.
+
+### Português (BR)
+
+Exibir filtro Favoritos e seleção no início
+
+Lista inicial, entrada de favoritos e grupo da fase 2
+
+- Corrigir controles ocultos com filtro ativo. Exibir Favoritos ao salvar conversa e selecionar ao abrir. Ao remover a última, manter vazio e acesso a Todas.
+- Renomear grupo para Favoritos e manter escopo v58: 11 itens, busca exata e três estilos de modelo.
+
+Onze grupos aprovados com verificação de filtro selecionado. v58 validado no navegador para modelos e sincronização; revisar visibilidade após publicar.
+
+Protótipo de interação, sem comprovar implementação ou aceite App/API.
+
+### Español (México)
+
+Mostrar filtro Favoritos y selección en inicio
+
+Lista inicial, acceso a favoritos y grupo fase 2
+
+- Corregir controles ocultos con filtro activo. Mostrar Favoritos al guardar chat y seleccionarlo al abrir. Al quitar el último, conservar vacío y acceso a Todos.
+- Renombrar grupo a Favoritos y conservar alcance v58: 11 elementos, búsqueda exacta y tres estilos de plantilla.
+
+Once grupos aprobados con comprobación de filtro seleccionado. v58 revisado en navegador para plantillas y sincronización; revisar visibilidad tras publicar.
+
+Prototipo de interacción, sin acreditar implementación ni aceptación App/API.
 
 ## v58 · 2026-12-09 · 精简二期范围、增加手机号精准搜索并汇总模板收藏
 
@@ -65,6 +119,8 @@ Lista fase 2, búsqueda por teléfono, mensajes guardados y chats favoritos
 Pasaron 11 grupos de alcance/búsqueda/favoritos/inicio, cuatro idiomas y preservación de escenarios. Verificar archivos publicados.
 
 La vista no acredita implementación ni aceptación App/API. La búsqueda real debe respetar visibilidad/disponibilidad del servidor.
+
+[Commit cb8049e](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/cb8049e367ff68438769e7285725f8d21ee2278b)
 
 ## v57 · 2026-12-08 · 二期收敛 App 范围并补齐消息／会话收藏
 

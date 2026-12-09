@@ -30,7 +30,7 @@ function p2notice(text){return `<p class="p2-notice" role="status">${esc(text)}<
 function p2heading(text){return `<h3>${esc(text)}</h3>`;}
 function p2field(label,value=''){return `<label class="pb-field">${esc(label)}<input id="p2-value" value="${esc(value)}" maxlength="4096" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dce3df;border-radius:12px;background:white;color:#151b17"></label>`;}
 function p2group(i){return i<8?0:i<15?1:2;}
-function p2groupName(g){return [ct('会话与访问入口','Conversations and entry paths','Conversas e acessos','Conversaciones y accesos'),ct('消息与媒体','Messages and media','Mensagens e mídia','Mensajes y multimedia'),ct('通知与收藏','Notifications and favourites','Notificações e favoritos','Notificaciones y favoritos')][g];}
+function p2groupName(g){return [ct('会话与访问入口','Conversations and entry paths','Conversas e acessos','Conversaciones y accesos'),ct('消息与媒体','Messages and media','Mensagens e mídia','Mensajes y multimedia'),ct('收藏','Favourites','Favoritos','Favoritos')][g];}
 function p2isReview(i){return false;}
 function p2Feature(i){return p2Features.find(f=>f.slot===i);}
 function p2role(i){return p2t('customer');}

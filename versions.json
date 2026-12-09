@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "currentVersion": 58,
+  "currentVersion": 59,
   "versionPolicy": {
     "zh": "vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。",
     "en": "vN identifies a design release, not an App/API release. Dates use Asia/Shanghai; missing historical validation is explicitly marked.",
@@ -14,6 +14,51 @@
     "es": "Alinear los límites y la exclusión de video en el PRD; resolver Marketing, controles iniciales, CNPJ, avisos de atención y recibos. MIME, bytes, conteo, API de contactos, compartir, reportes y protección real siguen pendientes."
   },
   "entries": [
+    {
+      "version": 59,
+      "date": "2026-12-09",
+      "title": {
+        "zh": "首页收藏会话显示筛选与选中状态",
+        "en": "Show home favourites filter and selection",
+        "pt": "Exibir filtro Favoritos e seleção no início",
+        "es": "Mostrar filtro Favoritos y selección en inicio"
+      },
+      "impact": {
+        "zh": "首页会话列表、收藏会话入口、二期收藏分类",
+        "en": "Home chat list, chat favourites entry and Phase 2 favourites group",
+        "pt": "Lista inicial, entrada de favoritos e grupo da fase 2",
+        "es": "Lista inicial, acceso a favoritos y grupo fase 2"
+      },
+      "changes": [
+        {
+          "zh": "修复收藏筛选已生效但筛选栏隐藏的问题：收藏商业会话后首页显示收藏筛选，入口打开时明确选中；取消收藏后保留空状态和返回全部的入口。",
+          "en": "Fix hidden filter controls while favourites filtering is active. Show Favourites after saving a business chat and select it when opened. Removing the last favourite keeps an empty state and All navigation.",
+          "pt": "Corrigir controles ocultos com filtro ativo. Exibir Favoritos ao salvar conversa e selecionar ao abrir. Ao remover a última, manter vazio e acesso a Todas.",
+          "es": "Corregir controles ocultos con filtro activo. Mostrar Favoritos al guardar chat y seleccionarlo al abrir. Al quitar el último, conservar vacío y acceso a Todos."
+        },
+        {
+          "zh": "二期分组改为收藏，延续 v58 的 11 项范围、手机号精准搜索和三种模板集中收藏。",
+          "en": "Rename the Phase 2 group to Favourites and retain v58 scope: 11 items, exact phone search and three grouped template styles.",
+          "pt": "Renomear grupo para Favoritos e manter escopo v58: 11 itens, busca exata e três estilos de modelo.",
+          "es": "Renombrar grupo a Favoritos y conservar alcance v58: 11 elementos, búsqueda exacta y tres estilos de plantilla."
+        }
+      ],
+      "validation": {
+        "zh": "11 组功能检查通过，增加首页收藏筛选选中态断言；v58 线上已检查模板展示、模板收藏和首页同步，补丁发布后复核筛选可见性。",
+        "en": "Eleven functional groups passed with an added selected-filter assertion. v58 browser checks covered template display/save and home sync; recheck filter visibility after publishing the patch.",
+        "pt": "Onze grupos aprovados com verificação de filtro selecionado. v58 validado no navegador para modelos e sincronização; revisar visibilidade após publicar.",
+        "es": "Once grupos aprobados con comprobación de filtro seleccionado. v58 revisado en navegador para plantillas y sincronización; revisar visibilidad tras publicar."
+      },
+      "pending": {
+        "zh": "本稿为交互原型，不代表 App/API 实现或验收。",
+        "en": "Interaction prototype, not App/API implementation or acceptance.",
+        "pt": "Protótipo de interação, sem comprovar implementação ou aceite App/API.",
+        "es": "Prototipo de interacción, sin acreditar implementación ni aceptación App/API."
+      },
+      "commit": null,
+      "sourceSha256": "8ce8788b8ad8b7f40955bd806fa9dd40f6327c8946cc79e3e3464de3eea09713",
+      "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
+    },
     {
       "version": 58,
       "date": "2026-12-09",
@@ -67,7 +112,7 @@
         "pt": "Prévia não comprova implementação ou aceite App/API. Busca real deve respeitar visibilidade/disponibilidade do servidor.",
         "es": "La vista no acredita implementación ni aceptación App/API. La búsqueda real debe respetar visibilidad/disponibilidad del servidor."
       },
-      "commit": null,
+      "commit": "cb8049e367ff68438769e7285725f8d21ee2278b",
       "sourceSha256": "ebee0eac79e9893d1d45b54d550ed861df295ead294e043a066c70f8517a3b98",
       "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
     },
