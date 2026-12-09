@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "scope": "PhizChat App interactions only",
-  "count": 18,
+  "count": 11,
   "removedNonApp": [
     {
       "id": "F070",
@@ -55,49 +55,6 @@
       "keys": [
         "B2B-388",
         "B2B-147"
-      ],
-      "scope": "App-side Phase 2 feature"
-    },
-    {
-      "id": "R-307",
-      "index": 3,
-      "keys": [
-        "B2B-307"
-      ],
-      "scope": "App-side Phase 2 feature"
-    },
-    {
-      "id": "R-309",
-      "index": 4,
-      "keys": [
-        "B2B-309",
-        "B2B-148",
-        "B2B-260",
-        "B2B-296"
-      ],
-      "scope": "App-side Phase 2 feature"
-    },
-    {
-      "id": "R-308",
-      "index": 5,
-      "keys": [
-        "B2B-308"
-      ],
-      "scope": "App-side Phase 2 feature"
-    },
-    {
-      "id": "F076",
-      "index": 6,
-      "keys": [
-        "B2B-313"
-      ],
-      "scope": "App-side Phase 2 feature"
-    },
-    {
-      "id": "R-299",
-      "index": 7,
-      "keys": [
-        "B2B-299"
       ],
       "scope": "App-side Phase 2 feature"
     },
@@ -159,34 +116,46 @@
       "scope": "App-side Phase 2 feature"
     },
     {
-      "id": "F090",
-      "index": 14,
-      "keys": [
-        "B2B-393",
-        "B2B-151"
-      ],
-      "scope": "App-side Phase 2 feature"
-    },
-    {
-      "id": "F072",
-      "index": 15,
-      "keys": [
-        "B2B-154",
-        "B2B-204"
-      ],
-      "scope": "App-side Phase 2 feature"
-    },
-    {
       "id": "APP-FAV-01",
       "index": 16,
       "keys": [],
-      "scope": "Shared App capability requested by user"
+      "scope": "App-side Phase 2 feature"
     },
     {
       "id": "APP-FAV-02",
       "index": 17,
       "keys": [],
-      "scope": "Shared App capability requested by user"
+      "scope": "App-side Phase 2 feature"
+    }
+  ],
+  "removedByUser": [
+    {
+      "id": "R-307",
+      "reason": "Removed from Phase 2 interactions at user request; existing Phase 1 flows unchanged"
+    },
+    {
+      "id": "R-309",
+      "reason": "Removed from Phase 2 interactions at user request; existing Phase 1 flows unchanged"
+    },
+    {
+      "id": "R-308",
+      "reason": "Removed from Phase 2 interactions at user request; existing Phase 1 flows unchanged"
+    },
+    {
+      "id": "F076",
+      "reason": "Removed from Phase 2 interactions at user request; existing Phase 1 flows unchanged"
+    },
+    {
+      "id": "R-299",
+      "reason": "Removed from Phase 2 interactions at user request; existing Phase 1 flows unchanged"
+    },
+    {
+      "id": "F090",
+      "reason": "Removed from Phase 2 interactions at user request; existing Phase 1 flows unchanged"
+    },
+    {
+      "id": "F072",
+      "reason": "Removed from Phase 2 interactions at user request; existing Phase 1 flows unchanged"
     }
   ]
 }

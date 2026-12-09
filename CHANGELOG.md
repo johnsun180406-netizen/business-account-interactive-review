@@ -1,8 +1,70 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v57**
+当前设计版本 / Current design / Design atual: **v58**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v58 · 2026-12-09 · 精简二期范围、增加手机号精准搜索并汇总模板收藏
+
+### 中文
+
+精简二期范围、增加手机号精准搜索并汇总模板收藏
+
+二期功能清单、手机号搜索、消息收藏与首页收藏会话
+
+- 手机号与 handle 搜索改为增加手机号精准搜索；完整国际手机号精确匹配，处理空输入、无匹配与无效格式，不自动创建会话。
+- 移除桌面端同步与兼容、短链落地与直达会话、帮助中心商业号说明、商业号 handle 展示、首条 Push 商业号头像、富文本展示范围及 F072；二期保留 11 项，原有一期交互保留。
+- 收藏消息同页汇总文本、图片和文件三种本期模板，复用会话卡片样式；分别收藏、取消收藏、保存后查看卡片及返回原消息。
+- 收藏会话入口直接打开首页 Favourites 筛选；添加与取消共用状态，首页实时显示或移除对应商业会话，与消息收藏独立。
+
+11 组范围、搜索、收藏与首页联动检查通过，包含四语渲染与源场景保留检查；发布后回读线上文件。
+
+交互演示不代表 App/API 已实现或验收；真实搜索仍需遵循服务端可见性与可用性规则。
+
+### English
+
+Refine Phase 2, add exact phone search and group template favourites
+
+Phase 2 list, phone search, saved messages and home favourite chats
+
+- Replace phone/handle scope with exact phone-number search; match full international numbers, handle empty/invalid/no-match states and do not create chats automatically.
+- Remove desktop sync, short-link routing, business help, handle display, first-push avatar, rich-text scope and F072. Retain 11 Phase 2 items and preserve existing Phase 1 flows.
+- Group current-phase text, image and document templates on the same favourites screen using chat card styles; save/remove separately, view saved cards and return to originals.
+- Open the actual home Favourites filter from chat favourites; add/remove share state and immediately show/hide the business chat, independently of saved messages.
+
+Eleven scope/search/favourites/home integration groups passed, including four-language rendering and source-scenario preservation. Read back deployed files after publication.
+
+Interaction preview is not App/API implementation or acceptance. Live search must enforce server visibility and availability rules.
+
+### Português (BR)
+
+Ajustar fase 2, busca exata por telefone e favoritos de modelos
+
+Lista da fase 2, busca por telefone, mensagens salvas e conversas favoritas
+
+- Substituir escopo telefone/handle por busca exata do número internacional completo; tratar vazio, inválido e sem resultado, sem criar conversa.
+- Remover sincronização desktop, links curtos, ajuda, handle, avatar do primeiro push, texto formatado e F072. Manter 11 itens e fluxos da fase 1.
+- Reunir modelos de texto, imagem e documento na mesma tela, com estilo da conversa; salvar/remover separadamente, ver cartões e originais.
+- Abrir filtro Favoritos real da página inicial; adicionar/remover compartilha estado e atualiza conversa imediatamente, independente de mensagens salvas.
+
+Aprovados 11 grupos de escopo/busca/favoritos/início, quatro idiomas e preservação dos cenários. Conferir arquivos publicados.
+
+Prévia não comprova implementação ou aceite App/API. Busca real deve respeitar visibilidade/disponibilidade do servidor.
+
+### Español (México)
+
+Ajustar fase 2, búsqueda exacta por teléfono y favoritos de plantillas
+
+Lista fase 2, búsqueda por teléfono, mensajes guardados y chats favoritos
+
+- Sustituir alcance teléfono/handle por búsqueda exacta del número internacional completo; tratar vacío, inválido y sin resultado, sin crear chat.
+- Quitar sincronización desktop, enlaces cortos, ayuda, handle, avatar del primer push, texto enriquecido y F072. Conservar 11 elementos y flujos de fase 1.
+- Reunir plantillas de texto, imagen y documento en una pantalla, con estilo del chat; guardar/quitar por separado, ver tarjetas y originales.
+- Abrir filtro Favoritos real de inicio; agregar/quitar comparte estado y actualiza el chat inmediatamente, independiente de mensajes guardados.
+
+Pasaron 11 grupos de alcance/búsqueda/favoritos/inicio, cuatro idiomas y preservación de escenarios. Verificar archivos publicados.
+
+La vista no acredita implementación ni aceptación App/API. La búsqueda real debe respetar visibilidad/disponibilidad del servidor.
 
 ## v57 · 2026-12-08 · 二期收敛 App 范围并补齐消息／会话收藏
 
@@ -61,6 +123,8 @@ Sección App, perfil, menús de mensajes/imágenes, mensajes favoritos y filtros
 Pasaron nueve grupos de alcance/favoritos, cuatro idiomas, siete de video y regresión de origen. Verificar perfil, lista y filtro en navegador publicado.
 
 Vista de interacción, sin aceptación App/API. Favoritos, permiso y ventana independientes. Video con tamaño real y proceso/subida simulados.
+
+[Commit 3492ca9](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/3492ca9ebc654417dc688a80c32ed674507ac302)
 
 ## v56 · 2026-12-08 · 修正视频发送按钮及二期面板选中态
 
