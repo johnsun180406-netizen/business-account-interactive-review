@@ -165,5 +165,19 @@
       "id": "F072",
       "reason": "Removed from Phase 2 interactions at user request; existing Phase 1 flows unchanged"
     }
-  ]
+  ],
+  "favouriteMessageCategories": {
+    "all": [
+      "ordinary messages",
+      "complete templates"
+    ],
+    "ordinary": [
+      "text",
+      "image",
+      "video",
+      "audio",
+      "document"
+    ],
+    "templateRule": "all-only; do not classify a template by embedded media"
+  }
 }

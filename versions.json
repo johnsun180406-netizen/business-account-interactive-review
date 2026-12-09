@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "currentVersion": 60,
+  "currentVersion": 61,
   "versionPolicy": {
     "zh": "vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。",
     "en": "vN identifies a design release, not an App/API release. Dates use Asia/Shanghai; missing historical validation is explicitly marked.",
@@ -14,6 +14,63 @@
     "es": "Alinear los límites y la exclusión de video en el PRD; resolver Marketing, controles iniciales, CNPJ, avisos de atención y recibos. MIME, bytes, conteo, API de contactos, compartir, reportes y protección real siguen pendientes."
   },
   "entries": [
+    {
+      "version": 61,
+      "date": "2026-12-09",
+      "title": {
+        "zh": "收藏列表按消息类型分类，模板仅在 All 展示",
+        "en": "Categorize saved messages; templates appear only in All",
+        "pt": "Categorizar favoritos; modelos apenas em Tudo",
+        "es": "Clasificar favoritos; plantillas solo en Todo"
+      },
+      "impact": {
+        "zh": "商业主页收藏消息、二期收藏示例、测试会话收藏、输入区收藏选择",
+        "en": "Profile saved messages, Phase 2 examples, test-chat favourites and composer favourites picker",
+        "pt": "Favoritos do perfil, exemplos fase 2, conversas de teste e seletor do campo",
+        "es": "Favoritos del perfil, ejemplos fase 2, chats de prueba y selector del campo"
+      },
+      "changes": [
+        {
+          "zh": "按截图增加 All、Text、Images、Videos、Audio、Documents 六类，选中态为底部下划线；普通消息按自身类型归类。",
+          "en": "Add screenshot-based All, Text, Images, Videos, Audio and Documents tabs with underline selection. Categorize ordinary messages by their own type.",
+          "pt": "Adicionar abas Tudo, Texto, Imagens, Vídeos, Áudio e Documentos com seleção sublinhada; classificar mensagens comuns pelo próprio tipo.",
+          "es": "Agregar pestañas Todo, Texto, Imágenes, Videos, Audio y Documentos con selección subrayada; clasificar mensajes normales por su tipo."
+        },
+        {
+          "zh": "模板消息作为整条卡片仅在 All 出现，不因包含图片或文件而出现在 Images、Documents 等分类，也不拆分为多条收藏。",
+          "en": "Keep each template as one complete card only in All. Embedded images/documents do not place it in media tabs or split it into separate favourites.",
+          "pt": "Manter cada modelo como cartão completo só em Tudo. Imagens/documentos internos não geram categorias extras nem favoritos separados.",
+          "es": "Mantener cada plantilla como tarjeta completa solo en Todo. Imágenes/documentos internos no generan categorías extra ni favoritos separados."
+        },
+        {
+          "zh": "收藏项展示发送者、可用的消息日期和类型对应预览：文本气泡、图片、视频封面/时长、音频及文件名。搜索与当前分类取交集，取消搜索保留当前分类，补齐无匹配与空分类反馈。",
+          "en": "Show sender, available message date and type-specific previews: text, image, video poster/duration, audio and filename. Search intersects the current category; cancel clears search while retaining the category, with no-match/empty feedback.",
+          "pt": "Mostrar remetente, data disponível e prévias por tipo: texto, imagem, capa/duração, áudio e arquivo. Busca cruza a categoria; cancelar limpa busca mantendo categoria, com estados vazios.",
+          "es": "Mostrar remitente, fecha disponible y vistas por tipo: texto, imagen, portada/duración, audio y archivo. Búsqueda intersecta categoría; cancelar limpia búsqueda conservando categoría, con estados vacíos."
+        },
+        {
+          "zh": "共享收藏入口使用同一分类规则；二期提供显式载入的分类示例，并保留取消收藏、查看原消息及收藏状态独立性。",
+          "en": "Apply the same categories to shared favourites entries. Provide explicitly loaded Phase 2 examples, retaining removal, original-message navigation and independent favourite state.",
+          "pt": "Aplicar categorias aos acessos compartilhados. Fornecer exemplos explícitos na fase 2, mantendo remoção, origem e estado independente.",
+          "es": "Aplicar categorías a accesos compartidos. Ofrecer ejemplos explícitos en fase 2, conservando eliminación, origen y estado independiente."
+        }
+      ],
+      "validation": {
+        "zh": "20 组分类、模板归类、搜索、空状态、收藏移除和既有联系人/搜索/IM 流程检查通过；四语渲染通过。发布后回读线上文件并尝试浏览器视觉校验。",
+        "en": "Twenty category/template/search/empty/removal and existing contact/discovery/IM groups passed, including four locales. Read deployed bytes and attempt browser visual QA after publishing.",
+        "pt": "20 grupos aprovados de categorias/modelos/busca/vazio/remoção e fluxos anteriores, em quatro idiomas. Conferir arquivos e tentar QA visual após publicar.",
+        "es": "20 grupos aprobados de categorías/plantillas/búsqueda/vacío/eliminación y flujos previos, en cuatro idiomas. Verificar archivos e intentar QA visual al publicar."
+      },
+      "pending": {
+        "zh": "示例媒体用于预览；未附带原文件时不承诺播放、下载或复用。未知消息日期不使用收藏时间代替。本稿不代表 App/API 已实现或验收。",
+        "en": "Sample media are previews; playback/download/reuse require the original file. Do not replace unknown message dates with saved dates. This prototype is not App/API acceptance.",
+        "pt": "Mídias são prévias; reprodução/baixar/reutilizar exige original. Não substituir datas desconhecidas pela data de salvar. Protótipo não comprova aceite App/API.",
+        "es": "Multimedia es vista previa; reproducir/descargar/reutilizar requiere original. No sustituir fecha desconocida por fecha guardada. Prototipo no acredita aceptación App/API."
+      },
+      "commit": null,
+      "sourceSha256": "ab83b60913bff0eb5708533defa33283c20d7c327540fcc3843d4dd250c696d8",
+      "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
+    },
     {
       "version": 60,
       "date": "2026-12-09",
@@ -61,7 +118,7 @@
         "pt": "Escopo, zero e tempo seguem IM da mesma versão. 13 e tempo do exemplo não são parâmetros fixos. Protótipo não comprova implementação App/API.",
         "es": "Alcance, cero y tiempos siguen IM de misma versión. 13 y tiempo de ejemplo no son parámetros fijos. Prototipo no acredita implementación App/API."
       },
-      "commit": null,
+      "commit": "d940fa59670b7cbeae59a0c764267d4dda8a6ea0",
       "sourceSha256": "9c33648838a79155e9047c202d418e11c7346796779b6806f3425a87776e3f99",
       "designSha256": "b3c969c1f2ba18ea753cdaa0953c14d1bddccac4fb4e5843307a06ca22a9fdb3"
     },

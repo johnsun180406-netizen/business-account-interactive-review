@@ -1,6 +1,6 @@
 # Business Account Interactive Review
 
-Current design: **v60** · 2026-12-09
+Current design: **v61** · 2026-12-09
 
 PicPay is an example merchant. This prototype does not establish App/API implementation or acceptance.
 
@@ -10,13 +10,14 @@ PicPay is an example merchant. This prototype does not establish App/API impleme
 - [Original project and IM review](https://johnsun180406-netizen.github.io/business-account-interactive-review/)
 - Download [prototype.html](prototype.html) to open an offline interactive copy.
 
-接回商业主页及发现入口，补齐 B2B-414 会话导航 / Reuse profile/discovery entries and add B2B-414 chat navigation / Reutilizar perfil/descoberta e incluir navegação B2B-414 / Reutilizar perfil/búsqueda e incluir navegación B2B-414
+收藏列表按消息类型分类，模板仅在 All 展示 / Categorize saved messages; templates appear only in All / Categorizar favoritos; modelos apenas em Tudo / Clasificar favoritos; plantillas solo en Todo
 
-- 添加联系人复用商业主页原有入口、保存弹层及联系人状态，去掉二期独立添加页面；保存后联系人、通知许可和会话创建分别管理。 / Reuse the existing business-profile Add contact entry, save sheet and contact state; remove the standalone Phase 2 form. Saving contacts remains independent of consent and chat creation. / Reutilizar entrada, painel e estado existentes no perfil; remover formulário paralelo. Salvar contato é independente de permissão/criação de conversa. / Reutilizar acceso, panel y estado existentes del perfil; quitar formulario paralelo. Guardar contacto es independiente de permiso/creación de chat.
-- 在原发现商业号搜索框加入完整国际手机号精准匹配，保留名称及准确 Handle 搜索；搜索结果进入原商业主页，返回可回到搜索结果，不自动创建会话。 / Add full international phone exact matching to the existing discovery input, retaining name/exact handle search. Results open the existing profile and return to search without creating a chat. / Adicionar telefone internacional exato ao campo existente, mantendo nome/identificador. Resultados abrem perfil existente e retornam à busca sem criar conversa. / Agregar teléfono internacional exacto al campo existente, conservando nombre/usuario. Resultados abren perfil existente y vuelven a búsqueda sin crear chat.
-- 新增 B2B-414 并关联原单：返回箭头旁消息数复用同版本 IM 口径；按截图展示浮动日期、双向跨日期滚动、加载更早历史及回到底部。12 项二期交互保留原有删除范围。 / Add B2B-414 with its original Jira link: reuse same-build IM back-count rules and screenshot-based floating dates, bidirectional date scrolling, older history and jump to bottom. Phase 2 has 12 items; prior removals remain. / Incluir B2B-414 e link original: contagem IM da mesma versão, data flutuante, rolagem bidirecional, histórico anterior e voltar ao fim. 12 itens; exclusões preservadas. / Incluir B2B-414 y enlace original: conteo IM de misma versión, fecha flotante, desplazamiento bidireccional, historial anterior y volver al final. 12 elementos; exclusiones conservadas.
+- 按截图增加 All、Text、Images、Videos、Audio、Documents 六类，选中态为底部下划线；普通消息按自身类型归类。 / Add screenshot-based All, Text, Images, Videos, Audio and Documents tabs with underline selection. Categorize ordinary messages by their own type. / Adicionar abas Tudo, Texto, Imagens, Vídeos, Áudio e Documentos com seleção sublinhada; classificar mensagens comuns pelo próprio tipo. / Agregar pestañas Todo, Texto, Imágenes, Videos, Audio y Documentos con selección subrayada; clasificar mensajes normales por su tipo.
+- 模板消息作为整条卡片仅在 All 出现，不因包含图片或文件而出现在 Images、Documents 等分类，也不拆分为多条收藏。 / Keep each template as one complete card only in All. Embedded images/documents do not place it in media tabs or split it into separate favourites. / Manter cada modelo como cartão completo só em Tudo. Imagens/documentos internos não geram categorias extras nem favoritos separados. / Mantener cada plantilla como tarjeta completa solo en Todo. Imágenes/documentos internos no generan categorías extra ni favoritos separados.
+- 收藏项展示发送者、可用的消息日期和类型对应预览：文本气泡、图片、视频封面/时长、音频及文件名。搜索与当前分类取交集，取消搜索保留当前分类，补齐无匹配与空分类反馈。 / Show sender, available message date and type-specific previews: text, image, video poster/duration, audio and filename. Search intersects the current category; cancel clears search while retaining the category, with no-match/empty feedback. / Mostrar remetente, data disponível e prévias por tipo: texto, imagem, capa/duração, áudio e arquivo. Busca cruza a categoria; cancelar limpa busca mantendo categoria, com estados vazios. / Mostrar remitente, fecha disponible y vistas por tipo: texto, imagen, portada/duración, audio y archivo. Búsqueda intersecta categoría; cancelar limpia búsqueda conservando categoría, con estados vacíos.
+- 共享收藏入口使用同一分类规则；二期提供显式载入的分类示例，并保留取消收藏、查看原消息及收藏状态独立性。 / Apply the same categories to shared favourites entries. Provide explicitly loaded Phase 2 examples, retaining removal, original-message navigation and independent favourite state. / Aplicar categorias aos acessos compartilhados. Fornecer exemplos explícitos na fase 2, mantendo remoção, origem e estado independente. / Aplicar categorías a accesos compartidos. Ofrecer ejemplos explícitos en fase 2, conservando eliminación, origen y estado independiente.
 
-14 组原入口、搜索、联系人保存、收藏回归和 IM 导航检查通过，包含四语日期显示及源测试数据保留。发布后检查原主页与搜索页面，以及 B2B-414 滚动行为。
+20 组分类、模板归类、搜索、空状态、收藏移除和既有联系人/搜索/IM 流程检查通过；四语渲染通过。发布后回读线上文件并尝试浏览器视觉校验。
 
 PRD同步双向上限和禁用视频；Marketing一期范围、四项首条入口、CNPJ、接待提示及回执语义需收口；MIME、字节与计数细则、通讯录接口、分享、举报枚举及实际安全保护待确认。
 

@@ -1,8 +1,70 @@
 # Business Account · 版本更新记录 / Changelog / Histórico
 
-当前设计版本 / Current design / Design atual: **v60**
+当前设计版本 / Current design / Design atual: **v61**
 
 vN 是设计版本，不代表 App 或 API 发布。发布日期按北京时间；历史验证未留存时明确标记。
+
+## v61 · 2026-12-09 · 收藏列表按消息类型分类，模板仅在 All 展示
+
+### 中文
+
+收藏列表按消息类型分类，模板仅在 All 展示
+
+商业主页收藏消息、二期收藏示例、测试会话收藏、输入区收藏选择
+
+- 按截图增加 All、Text、Images、Videos、Audio、Documents 六类，选中态为底部下划线；普通消息按自身类型归类。
+- 模板消息作为整条卡片仅在 All 出现，不因包含图片或文件而出现在 Images、Documents 等分类，也不拆分为多条收藏。
+- 收藏项展示发送者、可用的消息日期和类型对应预览：文本气泡、图片、视频封面/时长、音频及文件名。搜索与当前分类取交集，取消搜索保留当前分类，补齐无匹配与空分类反馈。
+- 共享收藏入口使用同一分类规则；二期提供显式载入的分类示例，并保留取消收藏、查看原消息及收藏状态独立性。
+
+20 组分类、模板归类、搜索、空状态、收藏移除和既有联系人/搜索/IM 流程检查通过；四语渲染通过。发布后回读线上文件并尝试浏览器视觉校验。
+
+示例媒体用于预览；未附带原文件时不承诺播放、下载或复用。未知消息日期不使用收藏时间代替。本稿不代表 App/API 已实现或验收。
+
+### English
+
+Categorize saved messages; templates appear only in All
+
+Profile saved messages, Phase 2 examples, test-chat favourites and composer favourites picker
+
+- Add screenshot-based All, Text, Images, Videos, Audio and Documents tabs with underline selection. Categorize ordinary messages by their own type.
+- Keep each template as one complete card only in All. Embedded images/documents do not place it in media tabs or split it into separate favourites.
+- Show sender, available message date and type-specific previews: text, image, video poster/duration, audio and filename. Search intersects the current category; cancel clears search while retaining the category, with no-match/empty feedback.
+- Apply the same categories to shared favourites entries. Provide explicitly loaded Phase 2 examples, retaining removal, original-message navigation and independent favourite state.
+
+Twenty category/template/search/empty/removal and existing contact/discovery/IM groups passed, including four locales. Read deployed bytes and attempt browser visual QA after publishing.
+
+Sample media are previews; playback/download/reuse require the original file. Do not replace unknown message dates with saved dates. This prototype is not App/API acceptance.
+
+### Português (BR)
+
+Categorizar favoritos; modelos apenas em Tudo
+
+Favoritos do perfil, exemplos fase 2, conversas de teste e seletor do campo
+
+- Adicionar abas Tudo, Texto, Imagens, Vídeos, Áudio e Documentos com seleção sublinhada; classificar mensagens comuns pelo próprio tipo.
+- Manter cada modelo como cartão completo só em Tudo. Imagens/documentos internos não geram categorias extras nem favoritos separados.
+- Mostrar remetente, data disponível e prévias por tipo: texto, imagem, capa/duração, áudio e arquivo. Busca cruza a categoria; cancelar limpa busca mantendo categoria, com estados vazios.
+- Aplicar categorias aos acessos compartilhados. Fornecer exemplos explícitos na fase 2, mantendo remoção, origem e estado independente.
+
+20 grupos aprovados de categorias/modelos/busca/vazio/remoção e fluxos anteriores, em quatro idiomas. Conferir arquivos e tentar QA visual após publicar.
+
+Mídias são prévias; reprodução/baixar/reutilizar exige original. Não substituir datas desconhecidas pela data de salvar. Protótipo não comprova aceite App/API.
+
+### Español (México)
+
+Clasificar favoritos; plantillas solo en Todo
+
+Favoritos del perfil, ejemplos fase 2, chats de prueba y selector del campo
+
+- Agregar pestañas Todo, Texto, Imágenes, Videos, Audio y Documentos con selección subrayada; clasificar mensajes normales por su tipo.
+- Mantener cada plantilla como tarjeta completa solo en Todo. Imágenes/documentos internos no generan categorías extra ni favoritos separados.
+- Mostrar remitente, fecha disponible y vistas por tipo: texto, imagen, portada/duración, audio y archivo. Búsqueda intersecta categoría; cancelar limpia búsqueda conservando categoría, con estados vacíos.
+- Aplicar categorías a accesos compartidos. Ofrecer ejemplos explícitos en fase 2, conservando eliminación, origen y estado independiente.
+
+20 grupos aprobados de categorías/plantillas/búsqueda/vacío/eliminación y flujos previos, en cuatro idiomas. Verificar archivos e intentar QA visual al publicar.
+
+Multimedia es vista previa; reproducir/descargar/reutilizar requiere original. No sustituir fecha desconocida por fecha guardada. Prototipo no acredita aceptación App/API.
 
 ## v60 · 2026-12-09 · 接回商业主页及发现入口，补齐 B2B-414 会话导航
 
@@ -61,6 +123,8 @@ Contactos del perfil, búsqueda, lista fase 2 y navegación de chats
 14 grupos aprobados de accesos, búsqueda, contactos, favoritos e IM, con fechas localizadas y datos originales. Verificar páginas y desplazamiento publicados.
 
 Alcance, cero y tiempos siguen IM de misma versión. 13 y tiempo de ejemplo no son parámetros fijos. Prototipo no acredita implementación App/API.
+
+[Commit d940fa5](https://github.com/johnsun180406-netizen/business-account-interactive-review/commit/d940fa59670b7cbeae59a0c764267d4dda8a6ea0)
 
 ## v59 · 2026-12-09 · 首页收藏会话显示筛选与选中状态
 
