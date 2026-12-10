@@ -153,16 +153,41 @@ bvalidate=t=>originalValidation(t)||shapeError(t);
 const originalReviewDrawer=reviewDrawer;
 reviewDrawer=row=>originalReviewDrawer(row).replace('<div class="rc-copy">','<div class="rc-copy">'+shapeView(row.template));
 const originalPreview=bpreview;
+function listControls(s,display,live){
+  const entry=display(s.entry)||bt('查看选项','View options','Ver opções');
+  const options=s.rows.map((row,i)=>(row.group!==s.rows[i-1]?.group?'<h4>'+display(row.group)+'</h4>':'')+'<label><span>'+display(row.label||bt('选项','Option','Opção'))+'</span><input type="radio" name="list-option" value="'+i+'" onchange="this.closest(\'.rp-list-sheet\').querySelector(\'.rp-send\').disabled=false"></label>').join('');
+  return '<button type="button" class="rp-action rp-list-entry" onclick="toggleListSheet(this,true)"><span aria-hidden="true">☷</span>'+entry+'</button><section class="rp-list-sheet" hidden><header><strong>'+entry+'</strong><button type="button" aria-label="'+bt('关闭','Close','Fechar')+'" onclick="toggleListSheet(this,false)">×</button></header><div class="rp-list-options">'+options+'</div><button type="button" class="rp-send" disabled onclick="confirmListOption(this,'+live+')">'+bt('发送','Send','Enviar')+'</button></section>';
+}
+function toggleListSheet(button,open){
+  const chat=button.closest('.rp-chat'),sheet=chat.querySelector('.rp-list-sheet');
+  sheet.hidden=!open;
+  if(open){
+    sheet.querySelectorAll('input').forEach(r=>r.checked=false);
+    sheet.querySelector('.rp-send').disabled=true;
+    sheet.querySelector('header button').focus();
+  }else chat.querySelector('.rp-list-entry').focus();
+}
+function confirmListOption(button,live){
+  const radio=button.closest('.rp-list-sheet').querySelector('input:checked');
+  if(!radio)return;
+  if(live){shapeAct(Number(radio.value));return;}
+  const thread=button.closest('.rp-thread');
+  let reply=thread.querySelector('.rp-answer');
+  if(!reply){reply=document.createElement('aside');reply.className='rp-answer';thread.append(reply);}
+  reply.textContent=radio.closest('label').querySelector('span').textContent;
+  toggleListSheet(button,false);
+}
 function replyPreview(t){
   const live=!!t.deliveryPreview, rows=shapeData(t).rows;
   const values=live?j.message?.payload?.template?.parameters:t.examples;
   const display=value=>bx(String(value||'').replace(/\{\{\s*(\w+)\s*\}\}/g,(_,k)=>values?.[k]||'…'));
   const icon='<svg aria-hidden="true" width="19" height="18" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9 2 2 9l7 7v-4c5 0 8 1 11 5 0-7-3-11-11-11z"/></svg>';
   const actions=rows.map((r,i)=>'<button class="rp-action" type="button" '+(live?'onclick="shapeAct('+i+')"':'disabled')+'>'+icon+'<span>'+display(r.label||bt('快捷回复','Quick reply','Resposta rápida'))+'</span></button>').join('');
-  const choices=rows.length<=3?actions:'<details class="rp-choice-list"><summary>'+bt('查看选项','View options','Ver opções')+' ('+rows.length+')</summary>'+actions+'</details>';
+  const shape=shapeData(t);
+  const choices=shape.kind==='list'?listControls(shape,display,live):rows.length<=3?actions:'<details class="rp-choice-list"><summary>'+bt('查看选项','View options','Ver opções')+' ('+rows.length+')</summary>'+actions+'</details>';
   const title=live?bt('收件端效果 · 模拟','Recipient view · simulated','Visão do destinatário · simulação'):bt('模板预览','Template preview','Prévia do modelo');
   const image=t.format.startsWith('image')&&imageSource(t.media)?'<img class="rp-media" alt="'+bt('消息图片','Message image','Imagem da mensagem')+'" src="'+bx(t.media)+'">':'';
   const reply=live&&j.message?.actionResult;
   return '<section class="rp-panel"><h3>'+title+'</h3><div class="rp-chat"><header>'+bx(j.baName||'Phiz')+'<small>'+bt('商业号会话','Business chat','Conversa comercial')+'</small></header><div class="rp-thread"><article class="rp-message">'+image+'<div class="rp-copy">'+(t.header&&!t.format.startsWith('image')?'<strong>'+display(t.header)+'</strong>':'')+'<p>'+display(t.body)+'</p>'+(t.footer?'<small>'+display(t.footer)+'</small>':'')+'</div><div class="rp-actions">'+choices+'</div></article>'+(reply?'<aside class="rp-answer">'+display(reply.label)+'</aside>':'')+'</div></div>'+(reply?'<details><summary>'+bt('模拟回执','Simulated event','Evento simulado')+'</summary><code>'+bx(JSON.stringify(reply))+'</code></details>':'')+'</section>';
 }
-bpreview=t=>shapeData(t).kind==='reply'?replyPreview(t):originalPreview({...t,format:t.format.startsWith('image')?'image':'text'})+shapeView(t,!!t.deliveryPreview);
+bpreview=t=>['reply','list'].includes(shapeData(t).kind)?replyPreview(t):originalPreview({...t,format:t.format.startsWith('image')?'image':'text'})+shapeView(t,!!t.deliveryPreview);

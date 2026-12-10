@@ -25,3 +25,15 @@
 .rp-panel code { overflow-wrap:anywhere; }
 
 .rp-chat .rp-choice-list > summary { padding: 12px; text-align: center; cursor: pointer; color: #00883c; font-weight: 600; border-top: 1px solid #ecece8; }
+.rp-chat:has(.rp-list-entry) { position:relative; }
+.rp-chat:has(.rp-list-sheet:not([hidden])) { min-height:350px; }
+.rp-chat .rp-message:has(.rp-list-entry) { position:static; }
+.rp-chat .rp-message:has(.rp-list-entry)::before { display:none; }
+.rp-chat .rp-list-sheet:not([hidden]) { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; padding:14px; background:white; }
+.rp-list-sheet header,.rp-chat .rp-list-options label { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; }
+.rp-list-sheet header button { border-radius:50%; padding:4px 10px; }
+.rp-list-options { overflow-y:auto; flex:1; }
+.rp-list-options label { border-bottom:1px solid #eee; cursor:pointer; }
+.rp-chat .rp-list-options input { width:16px; height:16px; accent-color:#00883c; }
+.rp-list-sheet .rp-send { background:#00883c; color:white; border-radius:24px; padding:10px; }
+.rp-list-sheet .rp-send:disabled { opacity:.45; }
