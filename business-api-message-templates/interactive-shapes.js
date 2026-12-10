@@ -1,0 +1,119 @@
+/* Interactive template components, shared by authoring, review and recipient tests. */
+const shapeNames = () => ({
+  plain: bt('普通消息','Basic message','Mensagem simples'),
+  reply: bt('快捷回复','Reply buttons','Respostas rápidas'),
+  list: bt('列表消息','List message','Mensagem de lista'),
+  url: bt('打开链接','CTA URL','Abrir link'),
+  carousel: bt('轮播卡片','Carousel','Carrossel'),
+  mini: bt('小程序','Mini App','Mini App')
+});
+const fieldNames = () => ({
+  label: bt('按钮或选项文案','Action label','Texto da ação'),
+  id: bt('回复 ID','Reply ID','ID da resposta'),
+  group: bt('分组名称','Section name','Nome da seção'),
+  image: bt('图片 HTTPS URL','Image HTTPS URL','URL HTTPS da imagem'),
+  text: bt('卡片正文','Card text','Texto do cartão'),
+  url: bt('目标 HTTPS URL','Destination HTTPS URL','URL HTTPS de destino'),
+  app: bt('已授权小程序（演示）','Approved demo app','Mini App autorizado de teste'),
+  path: bt('页面路径及查询参数','Page path and query','Caminho e parâmetros')
+});
+const shapeFields={plain:[],reply:['label','id'],list:['group','label','id'],url:['label','url'],carousel:['image','text','label','url'],mini:['label','app','path']};
+function shapeData(t){
+  if(t.interactive)return t.interactive;
+  const kind=t.format?.includes('reply')?'reply':t.format?.includes('url')?'url':'plain';
+  return {kind,entry:'',rows:kind==='plain'?[]:[{label:t.label||'',url:t.url||'',id:'reply_1'}]};
+}
+function newRow(kind){
+  return Object.fromEntries(shapeFields[kind].map(key=>[key,'']));
+}
+function selectShape(kind){
+  const t=bm.editor;
+  t.interactive={kind,entry:'',rows:kind==='plain'?[]:[newRow(kind)]};
+  t.format=t.format.startsWith('image')?'image':'text';
+  t.label='';t.url='';
+  tfPersist();render();
+}
+function editableShape(){
+  const t=bm.editor;
+  if(!t.interactive){
+    t.interactive=shapeData(t);
+    t.format=t.format.startsWith('image')?'image':'text';
+    t.label='';t.url='';
+  }
+  return t.interactive;
+}
+function shapeValue(index,key,value){
+  const s=editableShape();
+  if(index<0)s.entry=value;
+  else s.rows[index][key]=value;
+  tfPersist();bupdatePreview();
+}
+function changeRows(index,action){
+  const s=editableShape(),r=s.rows;
+  if(action==='add')r.push(newRow(s.kind));
+  if(action==='remove')r.splice(index,1);
+  if(action==='up'&&index>0)[r[index-1],r[index]]=[r[index],r[index-1]];
+  if(action==='down'&&index+1<r.length)[r[index+1],r[index]]=[r[index],r[index+1]];
+  tfPersist();render();
+}
+function shapeEditor(t){
+  const s=shapeData(t),names=shapeNames(),fields=fieldNames();
+  const repeat=['list','carousel','reply'].includes(s.kind);
+  const form=s.rows.map((row,i)=>'<fieldset><legend>'+names[s.kind]+' '+(i+1)+'</legend>'+shapeFields[s.kind].map(key=>{
+    const change="shapeValue("+i+",'"+key+"',this.value)";
+    const input=key==='app'?'<select onchange="'+change+'"><option></option><option '+(row.app==='demo_store'?'selected':'')+'>demo_store</option></select>':'<input value="'+bx(row[key])+'" oninput="'+change+'">';
+    return '<label>'+fields[key]+input+'</label>';
+  }).join('')+(repeat?['up','down','remove'].map((a,k)=>bbutton([bt('上移','Move up','Subir'),bt('下移','Move down','Descer'),bt('移除','Remove','Remover')][k],"changeRows("+i+",'"+a+"')",false,k===0?i===0:k===1?i===s.rows.length-1:false)).join(''):'')+'</fieldset>').join('');
+  return '<label>'+bt('消息形态','Message format','Formato da mensagem')+'<select onchange="selectShape(this.value)">'+Object.entries(names).map(([k,n])=>'<option value="'+k+'" '+(k===s.kind?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+(s.kind==='list'?'<label>'+bt('列表入口文案','List button label','Texto do botão da lista')+'<input value="'+bx(s.entry)+'" oninput="shapeValue(-1,\'entry\',this.value)"></label>':'')+form+(repeat?bbutton(bt('添加一项','Add item','Adicionar item'),"changeRows(0,'add')"):'');
+}
+function validHttps(value){try{return new URL(value).protocol==='https:';}catch{return false;}}
+function shapeError(t){
+  const s=shapeData(t),fields=fieldNames(),ids=new Set(),groups=new Set();
+  if(s.kind==='plain')return '';
+  if(!s.rows.length||s.kind==='list'&&!s.entry.trim())return bt('请补全消息条目和入口。','Complete the items and entry label.','Preencha os itens e o botão de entrada.');
+  for(const [i,row] of s.rows.entries()){
+    for(const k of shapeFields[s.kind]){
+      const val=(row[k]||'').trim();
+      if(!val||(['url','image'].includes(k)&&!validHttps(val))||(k==='id'&&ids.has(val))||(k==='app'&&val!=='demo_store')||(k==='path'&&!/^\/(?!\/)[\w/-]+(?:\?[^\s#]*)?$/.test(val))||(k==='group'&&groups.has(val)&&s.rows[i-1]?.group.trim()!==val))
+        return shapeNames()[s.kind]+' '+(i+1)+' · '+fields[k]+' · '+bt('请检查此项','Check this value','Confira este valor');
+      if(k==='id')ids.add(val);
+      if(k==='group')groups.add(val);
+    }
+  }
+  return '';
+}
+function shapeView(t,live=false){
+  const s=shapeData(t);
+  if(s.kind==='plain')return '';
+  const vals=live?j.message?.payload?.template?.parameters:t.examples;
+  const format=v=>bx(String(v||'').replace(/\{\{\s*(\w+)\s*\}\}/g,(m,k)=>vals?.[k]||m));
+  const rows=s.rows.map((r,i)=>{
+    const target=r.url||[r.app,r.path].filter(Boolean).join('');
+    const click="shapeAct("+i+")";
+    const action=live&&validHttps(r.url)?'<a target="_blank" rel="noopener noreferrer" href="'+bx(r.url)+'" onclick="'+click+'">'+format(r.label)+'</a>':live?bbutton(format(r.label),click):'<strong>'+format(r.label)+'</strong>';
+    return (r.group&&r.group!==s.rows[i-1]?.group?'<h4>'+format(r.group)+'</h4>':'')+'<div style="'+(s.kind==='carousel'?'min-width:75%;scroll-snap-align:start;':'')+'padding:.6rem">'+(validHttps(r.image)?'<img loading="lazy" referrerpolicy="no-referrer" style="max-width:100%" src="'+bx(r.image)+'" alt="">':'')+(r.text?'<p>'+format(r.text)+'</p>':'')+action+'<small style="display:block;overflow-wrap:anywhere">'+bx(target||r.id)+'</small></div>';
+  }).join('');
+  const content=s.kind==='carousel'?'<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory">'+rows+'</div>':s.kind==='list'?'<details '+(live?'':'open')+'><summary>'+bx(s.entry)+'</summary>'+rows+'</details>':rows;
+  const result=live&&j.message.actionResult;
+  const miniTest=live&&s.kind==='mini'?bbutton(bt('模拟目标不可用','Simulate unavailable target','Simular destino indisponível'),'shapeAct(0,true)'):'';
+  const destination=result&&s.kind==='mini'?'<p>'+ (result.error?bt('小程序暂不可用，请稍后重试。','Mini App unavailable. Try again later.','Mini App indisponível. Tente novamente.'):bt('已打开模拟页面','Demo page opened','Página simulada aberta')+' · '+bx(result.selection))+'</p>':'';
+  return '<section><h4>'+shapeNames()[s.kind]+'</h4>'+content+miniTest+destination+(result?'<output>'+bx(JSON.stringify(result))+'</output>':'')+'</section>';
+}
+function shapeAct(index,unavailable=false){
+  const t=jTemplate(),m=j.message;
+  if(!m||m.status!=='delivered'||m.payload.template.id!==t.code||m.payload.template.revision!==t.revision)return;
+  const s=shapeData(t),r=s.rows[index];
+  if(!r||shapeError(t))return;
+  m.actionResult={simulated:true,message_id:m.id,type:s.kind,selection:r.id||r.url||r.app+r.path,label:r.label};
+  if(unavailable&&s.kind==='mini')m.actionResult.error='target_unavailable';
+  jSave();render();
+}
+const originalKeys=ecKeys;
+ecKeys=function(t){const s=shapeData(t);return originalKeys({...t,body:[t.body,...s.rows.flatMap(r=>[r.text,r.label,r.group])].join(' ')});};
+const originalContent=tfContent,originalValidation=bvalidate;
+tfContent=t=>originalContent(t)||shapeError(t);
+bvalidate=t=>originalValidation(t)||shapeError(t);
+const originalReviewDrawer=reviewDrawer;
+reviewDrawer=row=>originalReviewDrawer(row).replace('<div class="rc-copy">','<div class="rc-copy">'+shapeView(row.template));
+const originalPreview=bpreview;
+bpreview=t=>originalPreview({...t,format:t.format.startsWith('image')?'image':'text'})+shapeView(t,!!t.deliveryPreview);
