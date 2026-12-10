@@ -149,4 +149,15 @@ bvalidate=t=>originalValidation(t)||shapeError(t);
 const originalReviewDrawer=reviewDrawer;
 reviewDrawer=row=>originalReviewDrawer(row).replace('<div class="rc-copy">','<div class="rc-copy">'+shapeView(row.template));
 const originalPreview=bpreview;
-bpreview=t=>originalPreview({...t,format:t.format.startsWith('image')?'image':'text'})+shapeView(t,!!t.deliveryPreview);
+function replyPreview(t){
+  const live=!!t.deliveryPreview, rows=shapeData(t).rows;
+  const values=live?j.message?.payload?.template?.parameters:t.examples;
+  const display=value=>bx(String(value||'').replace(/\{\{\s*(\w+)\s*\}\}/g,(_,k)=>values?.[k]||'…'));
+  const icon='<svg aria-hidden="true" width="19" height="18" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9 2 2 9l7 7v-4c5 0 8 1 11 5 0-7-3-11-11-11z"/></svg>';
+  const actions=rows.map((r,i)=>'<button class="rp-action" type="button" '+(live?'onclick="shapeAct('+i+')"':'disabled')+'>'+icon+'<span>'+display(r.label||bt('快捷回复','Quick reply','Resposta rápida'))+'</span></button>').join('');
+  const title=live?bt('收件端效果 · 模拟','Recipient view · simulated','Visão do destinatário · simulação'):bt('模板预览','Template preview','Prévia do modelo');
+  const image=t.format.startsWith('image')&&imageSource(t.media)?'<img class="rp-media" alt="'+bt('消息图片','Message image','Imagem da mensagem')+'" src="'+bx(t.media)+'">':'';
+  const reply=live&&j.message?.actionResult;
+  return '<section class="rp-panel"><h3>'+title+'</h3><div class="rp-chat"><header>'+bx(j.baName||'Phiz')+'<small>'+bt('商业号会话','Business chat','Conversa comercial')+'</small></header><div class="rp-thread"><article class="rp-message">'+image+'<div class="rp-copy">'+(t.header&&!t.format.startsWith('image')?'<strong>'+display(t.header)+'</strong>':'')+'<p>'+display(t.body)+'</p>'+(t.footer?'<small>'+display(t.footer)+'</small>':'')+'</div><div class="rp-actions">'+actions+'</div></article>'+(reply?'<aside class="rp-answer">'+display(reply.label)+'</aside>':'')+'</div></div>'+(reply?'<details><summary>'+bt('模拟回执','Simulated event','Evento simulado')+'</summary><code>'+bx(JSON.stringify(reply))+'</code></details>':'')+'</section>';
+}
+bpreview=t=>shapeData(t).kind==='reply'?replyPreview(t):originalPreview({...t,format:t.format.startsWith('image')?'image':'text'})+shapeView(t,!!t.deliveryPreview);

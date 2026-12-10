@@ -4,3 +4,22 @@
 .tf-editor .detail-panel .tf-choice input,.tf-editor .detail-panel .ta-check input{display:inline-block!important;margin:0 10px 0 0!important;width:auto!important}.tf-editor .detail-panel .tf-choice strong{display:inline}.tf-editor .detail-panel .ta-check{display:flex;align-items:center;gap:8px}
 
 .tf-unavailable{color:#555f63;background:#f1f3f4}.tf-choice.tf-unavailable{border-color:#dce1e4;cursor:not-allowed}.tf-choice.tf-unavailable span{color:#555f63}
+
+/* Recipient preview for interactive reply messages. */
+.rp-panel { padding: 18px; color: #171717; }
+.rp-panel h3 { margin: 0 0 12px; font-size: 15px; }
+.rp-chat { max-width: 392px; margin-inline: auto; border: 1px solid #dedbd6; border-radius: 16px; overflow: hidden; background: white; }
+.rp-chat header { position: static; display: block; padding: 12px 16px; font-size: 15px; font-weight: 650; background: white; }
+.rp-chat header small { display: block; color: #626262; font-size: 12px; font-weight: normal; }
+.rp-thread { padding: 20px 12px 24px 16px; background-color: #f4f0e9; background-image: radial-gradient(#e4ddd1 1px, transparent 1px); background-size: 14px 14px; }
+.rp-message { position: relative; width: min(320px,94%); background: #fff; border-radius: 14px 14px 14px 4px; padding: 4px 4px 0; box-sizing: border-box; }
+.rp-message::before { content: ''; position: absolute; bottom: 0; left: -6px; border-bottom: 10px solid white; border-left: 9px solid transparent; }
+.rp-message .rp-media { display: block; width: 100%; aspect-ratio: 1.38; object-fit: cover; border-radius: 10px; }
+.rp-copy { padding: 10px 9px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.rp-copy p { margin: 0; color: #171717; font-size: 16px; line-height: 1.28; }
+.rp-copy strong { display: block; margin-bottom: 8px; }
+.rp-copy small { display: block; margin-top: 8px; font-size: 12px; color: #686868; }
+.rp-chat button.rp-action { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:42px; margin:0; padding:8px; border:0; border-top:1px solid #ecece8; border-radius:0; background:transparent; color:#00883c; font-size:14px; font-weight:600; opacity:1; overflow-wrap:anywhere; }
+.rp-action svg { flex:none; }
+.rp-answer { margin:12px 0 0 auto; width:fit-content; border-radius:12px; padding:8px 12px; background:#d9f8ce; }
+.rp-panel code { overflow-wrap:anywhere; }
