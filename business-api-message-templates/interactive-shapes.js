@@ -206,7 +206,8 @@ function replyPreview(t){
   const icon='<svg aria-hidden="true" width="19" height="18" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9 2 2 9l7 7v-4c5 0 8 1 11 5 0-7-3-11-11-11z"/></svg>';
   const actions=rows.map((r,i)=>'<button class="rp-action" type="button" '+(live?'onclick="shapeAct('+i+')"':'disabled')+'>'+icon+'<span>'+display(r.label||bt('快捷回复','Quick reply','Resposta rápida'))+'</span></button>').join('');
   const shape=shapeData(t);
-  const choices=shape.kind==='list'?listControls(shape,display,live):rows.length<=3?actions:'<details class="rp-choice-list"><summary>'+bt('查看选项','View options','Ver opções')+' ('+rows.length+')</summary>'+actions+'</details>';
+  const useSelectionPanel=shape.kind==='list'||rows.length>3;
+  const choices=useSelectionPanel?listControls(shape,display,live):actions;
   const title=live?bt('收件端效果 · 模拟','Recipient view · simulated','Visão do destinatário · simulação'):bt('模板预览','Template preview','Prévia do modelo');
   const image=t.format.startsWith('image')&&imageSource(t.media)?'<img class="rp-media" alt="'+bt('消息图片','Message image','Imagem da mensagem')+'" src="'+bx(t.media)+'">':'';
   const reply=live&&j.message?.actionResult;
