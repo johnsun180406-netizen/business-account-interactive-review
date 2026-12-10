@@ -11,13 +11,14 @@ const fieldNames = () => ({
   label: bt('按钮或选项文案','Action label','Texto da ação'),
   id: bt('回复 ID','Reply ID','ID da resposta'),
   group: bt('分组名称','Section name','Nome da seção'),
+  title: bt('卡片标题（可选）','Card title (optional)','Título do cartão (opcional)'),
   image: bt('卡片图片','Card image','Imagem do cartão'),
   text: bt('卡片正文','Card text','Texto do cartão'),
   url: bt('目标 HTTPS URL','Destination HTTPS URL','URL HTTPS de destino'),
   app: bt('已授权小程序（演示）','Approved demo app','Mini App autorizado de teste'),
   path: bt('页面路径及查询参数','Page path and query','Caminho e parâmetros')
 });
-const shapeFields={plain:[],reply:['label','id'],list:['group','label','id'],url:['label','url'],carousel:['image','text','label','url'],mini:['label','app','path']};
+const shapeFields={plain:[],reply:['label','id'],list:['group','label','id'],url:['label','url'],carousel:['image','title','text','label','url'],mini:['label','app','path']};
 function shapeData(t){
   if(t.interactive)return t.interactive;
   const kind=t.format?.includes('reply')?'reply':t.format?.includes('url')?'url':'plain';
@@ -108,7 +109,7 @@ function miniPreview(t){
   const cover=t.format.startsWith('image')&&imageSource(t.media)?'<img class="rp-mini-cover" alt="'+bx(name)+'" src="'+bx(t.media)+'">':'';
   const event=live&&j.message?.actionResult;
   const status=event?(event.error?bt('小程序暂不可用','Mini App unavailable','Mini App indisponível'):bt('已打开模拟页面','Demo page opened','Página simulada aberta')+' · '+bx(event.selection)):'';
-  return '<section class="rp-panel"><h3>'+bt('小程序预览','Mini App preview','Prévia do Mini App')+'</h3><div class="rp-chat"><header>'+bx(j.baName||'Phiz')+'<small>'+bt('商业号会话','Business chat','Conversa comercial')+'</small></header><div class="rp-thread"><article class="rp-message"><div class="rp-mini-head"><span aria-hidden="true">M</span><strong>'+bx(name)+'</strong></div><div class="rp-copy">'+(t.header&&!t.format.startsWith('image')?'<strong>'+display(t.header)+'</strong>':'')+'<p>'+display(t.body)+'</p></div>'+cover+'<div class="rp-mini-meta">♧　Mini App'+(t.footer?' · '+display(t.footer):'')+'</div><button type="button" class="rp-action" '+(live?'onclick="shapeAct(0)"':'disabled')+'><span aria-hidden="true">↗</span>'+display(r.label||bt('打开小程序','Open Mini App','Abrir Mini App'))+'</button></article>'+ (status?'<output>'+status+'</output>':'')+'</div></div>'+(live?bbutton(bt('模拟目标不可用','Simulate unavailable target','Simular destino indisponível'),'shapeAct(0,true)'):'')+'</section>';
+  return '<section class="rp-panel"><h3>'+bt('小程序预览','Mini App preview','Prévia do Mini App')+'</h3><div class="rp-chat"><header>'+bx(j.baName||'Phiz')+'<small>'+bt('商业号会话','Business chat','Conversa comercial')+'</small></header><div class="rp-thread"><article class="rp-message"><div class="rp-mini-head"><span aria-hidden="true">M</span><strong>'+bx(name)+'</strong></div><div class="rp-copy">'+(t.header?'<strong>'+display(t.header)+'</strong>':'')+'<p>'+display(t.body)+'</p></div>'+cover+'<div class="rp-mini-meta">♧　Mini App'+(t.footer?' · '+display(t.footer):'')+'</div><button type="button" class="rp-action" '+(live?'onclick="shapeAct(0)"':'disabled')+'><span aria-hidden="true">↗</span>'+display(r.label||bt('打开小程序','Open Mini App','Abrir Mini App'))+'</button></article>'+ (status?'<output>'+status+'</output>':'')+'</div></div>'+(live?bbutton(bt('模拟目标不可用','Simulate unavailable target','Simular destino indisponível'),'shapeAct(0,true)'):'')+'</section>';
 }
 function shapeEditor(t){
   const s=shapeData(t),names=shapeNames(),fields=fieldNames();
@@ -132,6 +133,7 @@ function shapeError(t){
   if(!s.rows.length||s.kind==='list'&&!s.entry.trim())return bt('请补全消息条目和入口。','Complete the items and entry label.','Preencha os itens e o botão de entrada.');
   for(const [i,row] of s.rows.entries()){
     for(const k of shapeFields[s.kind]){
+      if(k==='title')continue;
       const val=(row[k]||'').trim();
       if(!val||(k==='url'&&!validHttps(val))||(k==='image'&&!imageSource(val))||(k==='id'&&ids.has(val))||(k==='app'&&val!=='demo_store')||(k==='path'&&!/^\/(?!\/)[\w/-]+(?:\?[^\s#]*)?$/.test(val))||(k==='group'&&groups.has(val)&&s.rows[i-1]?.group.trim()!==val))
         return shapeNames()[s.kind]+' '+(i+1)+' · '+fields[k]+' · '+bt('请检查此项','Check this value','Confira este valor');
@@ -168,13 +170,21 @@ function shapeAct(index,unavailable=false){
   jSave();render();
 }
 const originalKeys=ecKeys;
-ecKeys=function(t){const s=shapeData(t);return originalKeys({...t,body:[t.body,...s.rows.flatMap(r=>[r.text,r.label,r.group])].join(' ')});};
+ecKeys=function(t){const s=shapeData(t);return originalKeys({...t,body:[t.body,...s.rows.flatMap(r=>[r.title,r.text,r.label,r.group])].join(' ')});};
 const originalContent=tfContent,originalValidation=bvalidate;
 tfContent=t=>originalContent(t)||shapeError(t);
 bvalidate=t=>originalValidation(t)||shapeError(t);
 const originalReviewDrawer=reviewDrawer;
-reviewDrawer=row=>originalReviewDrawer(row).replace('<div class="rc-copy">','<div class="rc-copy">'+shapeView(row.template));
-const originalPreview=bpreview;
+reviewDrawer=row=>originalReviewDrawer(row).replace('<div class="rc-copy">','<div class="rc-copy">'+shapeView(row.template)+bpreview(row.template));
+function externalAction(row,index,display,live){
+  const label=display(row.label||bt('打开链接','Open link','Abrir link'));
+  const icon='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 4h7v7m0-7-10 10m-1-8H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>';
+  if(!validHttps(row.url))return '<button class="rp-action" disabled>'+icon+label+'</button>';
+  return '<a class="rp-action" href="'+bx(row.url)+'" target="_blank" rel="noopener noreferrer" '+(live?'onclick="shapeAct('+index+')"':'')+'>'+icon+label+'</a>';
+}
+function carouselCards(rows,display,live){
+  return '<div class="rp-carousel" tabindex="0" aria-label="'+shapeNames().carousel+'">'+rows.map((r,i)=>'<article class="rp-message rp-card">'+(imageSource(r.image)?'<img class="rp-media" src="'+bx(r.image)+'" alt="">':'')+'<div class="rp-copy">'+(r.title?'<strong>'+display(r.title)+'</strong>':'')+'<p>'+display(r.text)+'</p></div>'+externalAction(r,i,display,live)+'</article>').join('')+'</div>';
+}
 function listControls(s,display,live){
   const entry=display(s.entry)||bt('查看选项','View options','Ver opções');
   const options=s.rows.map((row,i)=>(row.group!==s.rows[i-1]?.group?'<h4>'+display(row.group)+'</h4>':'')+'<label><span>'+display(row.label||bt('选项','Option','Opção'))+'</span><input type="radio" name="list-option" value="'+i+'" onchange="this.closest(\'.rp-list-sheet\').querySelector(\'.rp-send\').disabled=false"></label>').join('');
@@ -199,7 +209,7 @@ function confirmListOption(button,live){
   reply.textContent=radio.closest('label').querySelector('span').textContent;
   toggleListSheet(button,false);
 }
-function replyPreview(t){
+function messagePreview(t){
   const live=!!t.deliveryPreview, rows=shapeData(t).rows;
   const values=live?j.message?.payload?.template?.parameters:t.examples;
   const display=value=>bx(String(value||'').replace(/\{\{\s*(\w+)\s*\}\}/g,(_,k)=>values?.[k]||'…'));
@@ -207,10 +217,12 @@ function replyPreview(t){
   const actions=rows.map((r,i)=>'<button class="rp-action" type="button" '+(live?'onclick="shapeAct('+i+')"':'disabled')+'>'+icon+'<span>'+display(r.label||bt('快捷回复','Quick reply','Resposta rápida'))+'</span></button>').join('');
   const shape=shapeData(t);
   const useSelectionPanel=shape.kind==='list'||rows.length>3;
-  const choices=useSelectionPanel?listControls(shape,display,live):actions;
+  const choices=shape.kind==='url'?externalAction(rows[0]||{},0,display,live):useSelectionPanel?listControls(shape,display,live):actions;
   const title=live?bt('收件端效果 · 模拟','Recipient view · simulated','Visão do destinatário · simulação'):bt('模板预览','Template preview','Prévia do modelo');
   const image=t.format.startsWith('image')&&imageSource(t.media)?'<img class="rp-media" alt="'+bt('消息图片','Message image','Imagem da mensagem')+'" src="'+bx(t.media)+'">':'';
   const reply=live&&j.message?.actionResult;
-  return '<section class="rp-panel"><h3>'+title+'</h3><div class="rp-chat"><header>'+bx(j.baName||'Phiz')+'<small>'+bt('商业号会话','Business chat','Conversa comercial')+'</small></header><div class="rp-thread"><article class="rp-message">'+image+'<div class="rp-copy">'+(t.header&&!t.format.startsWith('image')?'<strong>'+display(t.header)+'</strong>':'')+'<p>'+display(t.body)+'</p>'+(t.footer?'<small>'+display(t.footer)+'</small>':'')+'</div><div class="rp-actions">'+choices+'</div></article>'+(reply?'<aside class="rp-answer">'+display(reply.label)+'</aside>':'')+'</div></div>'+(reply?'<details><summary>'+bt('模拟回执','Simulated event','Evento simulado')+'</summary><code>'+bx(JSON.stringify(reply))+'</code></details>':'')+'</section>';
+  const bubble='<article class="rp-message">'+image+'<div class="rp-copy">'+(t.header?'<strong>'+display(t.header)+'</strong>':'')+'<p>'+display(t.body)+'</p>'+(t.footer?'<small>'+display(t.footer)+'</small>':'')+'</div><div class="rp-actions">'+(shape.kind==='carousel'?'':choices)+'</div></article>';
+  const message=shape.kind==='carousel'?((t.body||t.header||t.footer||image)?bubble:'')+carouselCards(rows,display,live):bubble;
+  return '<section class="rp-panel"><h3>'+title+'</h3><div class="rp-chat"><header>'+bx(j.baName||'Phiz')+'<small>'+bt('商业号会话','Business chat','Conversa comercial')+'</small></header><div class="rp-thread">'+message+''+(reply&&['reply','list'].includes(shape.kind)?'<aside class="rp-answer">'+display(reply.label)+'</aside>':'')+'</div></div>'+(reply?'<details><summary>'+bt('模拟回执','Simulated event','Evento simulado')+'</summary><code>'+bx(JSON.stringify(reply))+'</code></details>':'')+'</section>';
 }
-bpreview=t=>shapeData(t).kind==='mini'?miniPreview(t):['reply','list'].includes(shapeData(t).kind)?replyPreview(t):originalPreview({...t,format:t.format.startsWith('image')?'image':'text'})+shapeView(t,!!t.deliveryPreview);
+bpreview=t=>shapeData(t).kind==='mini'?miniPreview(t):messagePreview(t);

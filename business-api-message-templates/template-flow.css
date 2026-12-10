@@ -41,3 +41,11 @@
 .rp-mini-head span { display:grid; place-items:center; width:32px; height:32px; background:#713aca; color:white; font-weight:700; border-radius:50%; }
 .rp-mini-cover { display:block; width:100%; aspect-ratio:1.9; object-fit:cover; border-radius:8px; }
 .rp-mini-meta { font-size:12px; padding:7px 9px; color:#666; }
+.rp-chat a.rp-action { display:flex; gap:8px; align-items:center; justify-content:center; padding:10px 8px; min-height:42px; box-sizing:border-box; border-top:1px solid #ecece8; color:#00883c; font-size:14px; font-weight:600; text-decoration:none; }
+.rp-chat a.rp-action:focus-visible { outline:2px solid #00883c; outline-offset:-3px; }
+.rp-carousel { display:flex; align-items:stretch; overflow-x:auto; gap:8px; scroll-snap-type:x mandatory; padding:4px 0; }
+.rp-message + .rp-carousel { margin-top:8px; }
+.rp-carousel .rp-card { display:flex; flex-direction:column; flex:0 0 min(236px,78%); scroll-snap-align:start; border-radius:14px; }
+.rp-card .rp-copy { flex:1; }
+.rp-card .rp-media { aspect-ratio:1.26; }
+.rp-card::before { display:none; }
