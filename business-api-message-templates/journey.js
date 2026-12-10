@@ -61,7 +61,7 @@ const jConsoleRender=render;
 render=function(){jConsoleRender();if(view==='workspace'&&j.baStatus==='APPROVED'){document.querySelectorAll('[data-app-name]').forEach(card=>{if(card.getAttribute('data-app-name')===j.appName){const tag=card.querySelector('.tag');if(tag)tag.textContent=jt('审核通过 · 演示','Approved · demo','Aprovado · demo');}});}};
 const jDetailContent=detailContent;
 detailContent=function(app){let html=jDetailContent(app);if(app?.id===j.appId&&j.baStatus==='APPROVED'){html=html.replaceAll('待应用审核','审核通过 · 演示').replace('待审核','已通过');if(j.security)html=html.replace('待启用','已启用').replace('待配置','已配置').replace('待申请','已授权');}return html;};
-if(!location.hash||['#login','#journey'].includes(location.hash)){view='journey';history.replaceState(null,'','#journey');}
+if(location.hash==='#journey')view='journey';
 render();
 
 
