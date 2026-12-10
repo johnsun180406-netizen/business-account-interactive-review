@@ -37,3 +37,7 @@
 .rp-chat .rp-list-options input { width:16px; height:16px; accent-color:#00883c; }
 .rp-list-sheet .rp-send { background:#00883c; color:white; border-radius:24px; padding:10px; }
 .rp-list-sheet .rp-send:disabled { opacity:.45; }
+.rp-mini-head { display:flex; align-items:center; gap:8px; padding:6px 8px 0; }
+.rp-mini-head span { display:grid; place-items:center; width:32px; height:32px; background:#713aca; color:white; font-weight:700; border-radius:50%; }
+.rp-mini-cover { display:block; width:100%; aspect-ratio:1.9; object-fit:cover; border-radius:8px; }
+.rp-mini-meta { font-size:12px; padding:7px 9px; color:#666; }

@@ -91,13 +91,34 @@ async function uploadTemplateImage(index,file){
   }catch{if(current())tfError(bt('无法读取图片，请重新选择。','Cannot read this image. Choose another file.','Não foi possível ler a imagem. Escolha outro arquivo.'));}
   finally{URL.revokeObjectURL(objectUrl);}
 }
+// Linked destinations supplied by the synthetic merchant account in this prototype.
+function linkedMiniApps(){
+  return j.baId==='BA-DEMO-001'?[{id:'demo_store',name:'Demo Store',path:'/store/home?source=business_message'}]:[];
+}
+function chooseMiniApp(index,id){
+  const app=linkedMiniApps().find(item=>item.id===id),row=editableShape().rows[index];
+  Object.assign(row,{app:app?.id||'',appName:app?.name||'',path:app?.path||''});
+  tfPersist();render();
+}
+function miniPreview(t){
+  const r=shapeData(t).rows[0]||{},live=!!t.deliveryPreview;
+  const values=live?j.message?.payload?.template?.parameters:t.examples;
+  const display=v=>bx(String(v||'').replace(/\{\{\s*(\w+)\s*\}\}/g,(_,k)=>values?.[k]||'…'));
+  const name=r.appName||linkedMiniApps().find(a=>a.id===r.app)?.name||bt('小程序','Mini App','Mini App');
+  const cover=t.format.startsWith('image')&&imageSource(t.media)?'<img class="rp-mini-cover" alt="'+bx(name)+'" src="'+bx(t.media)+'">':'';
+  const event=live&&j.message?.actionResult;
+  const status=event?(event.error?bt('小程序暂不可用','Mini App unavailable','Mini App indisponível'):bt('已打开模拟页面','Demo page opened','Página simulada aberta')+' · '+bx(event.selection)):'';
+  return '<section class="rp-panel"><h3>'+bt('小程序预览','Mini App preview','Prévia do Mini App')+'</h3><div class="rp-chat"><header>'+bx(j.baName||'Phiz')+'<small>'+bt('商业号会话','Business chat','Conversa comercial')+'</small></header><div class="rp-thread"><article class="rp-message"><div class="rp-mini-head"><span aria-hidden="true">M</span><strong>'+bx(name)+'</strong></div><div class="rp-copy">'+(t.header&&!t.format.startsWith('image')?'<strong>'+display(t.header)+'</strong>':'')+'<p>'+display(t.body)+'</p></div>'+cover+'<div class="rp-mini-meta">♧　Mini App'+(t.footer?' · '+display(t.footer):'')+'</div><button type="button" class="rp-action" '+(live?'onclick="shapeAct(0)"':'disabled')+'><span aria-hidden="true">↗</span>'+display(r.label||bt('打开小程序','Open Mini App','Abrir Mini App'))+'</button></article>'+ (status?'<output>'+status+'</output>':'')+'</div></div>'+(live?bbutton(bt('模拟目标不可用','Simulate unavailable target','Simular destino indisponível'),'shapeAct(0,true)'):'')+'</section>';
+}
 function shapeEditor(t){
   const s=shapeData(t),names=shapeNames(),fields=fieldNames();
   const repeat=['list','carousel','reply'].includes(s.kind);
   const form=s.rows.map((row,i)=>'<fieldset><legend>'+names[s.kind]+' '+(i+1)+'</legend>'+shapeFields[s.kind].map(key=>{
     const change="shapeValue("+i+",'"+key+"',this.value)";
     if(key==='image')return imageField(i,row.image);
-    const input=key==='app'?'<select onchange="'+change+'"><option></option><option '+(row.app==='demo_store'?'selected':'')+'>demo_store</option></select>':'<input value="'+bx(row[key])+'" oninput="'+change+'">';
+    if(key==='app')return '<label>'+bt('已关联的小程序','Linked Mini App','Mini App vinculado')+'<select onchange="chooseMiniApp('+i+',this.value)"><option value="">'+bt('请选择','Select','Selecione')+'</option>'+linkedMiniApps().map(a=>'<option value="'+bx(a.id)+'" '+(a.id===row.app&&a.path===row.path?'selected':'')+'>'+bx(a.name)+'</option>').join('')+'</select></label>';
+    if(key==='path')return '<p>'+bt('关联入口','Linked destination','Destino vinculado')+' · <code>'+bx(row.path||'—')+'</code></p>';
+    const input='<input value="'+bx(row[key])+'" oninput="'+change+'">';
     return '<label>'+fields[key]+input+'</label>';
   }).join('')+(repeat?['up','down','remove'].map((a,k)=>bbutton([bt('上移','Move up','Subir'),bt('下移','Move down','Descer'),bt('移除','Remove','Remover')][k],"changeRows("+i+",'"+a+"')",false,k===0?i===0:k===1?i===s.rows.length-1:false)).join(''):'')+'</fieldset>').join('');
   return '<label>'+bt('消息形态','Message format','Formato da mensagem')+'<select onchange="selectShape(this.value)">'+Object.entries(names).map(([k,n])=>'<option value="'+k+'" '+(k===s.kind?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+(s.kind==='list'?'<label>'+bt('列表入口文案','List button label','Texto do botão da lista')+'<input value="'+bx(s.entry)+'" oninput="shapeValue(-1,\'entry\',this.value)"></label>':'')+form+(repeat?bbutton(bt('添加一项','Add item','Adicionar item'),"changeRows(0,'add')",false,s.kind==='reply'&&s.rows.length>=maxQuickReplies)+(s.kind==='reply'?'<small>'+s.rows.length+' / '+maxQuickReplies+' · '+replyLimitMessage()+'</small>':''):'');
@@ -107,6 +128,7 @@ function shapeError(t){
   const s=shapeData(t),fields=fieldNames(),ids=new Set(),groups=new Set();
   if(s.kind==='reply'&&s.rows.length>maxQuickReplies)return replyLimitMessage();
   if(s.kind==='plain')return '';
+  if(s.kind==='mini'&&!linkedMiniApps().some(a=>a.id===s.rows[0]?.app&&a.path===s.rows[0]?.path))return bt('请选择当前商业号已关联的小程序。','Select a Mini App linked to this account.','Selecione um Mini App vinculado a esta conta.');
   if(!s.rows.length||s.kind==='list'&&!s.entry.trim())return bt('请补全消息条目和入口。','Complete the items and entry label.','Preencha os itens e o botão de entrada.');
   for(const [i,row] of s.rows.entries()){
     for(const k of shapeFields[s.kind]){
@@ -190,4 +212,4 @@ function replyPreview(t){
   const reply=live&&j.message?.actionResult;
   return '<section class="rp-panel"><h3>'+title+'</h3><div class="rp-chat"><header>'+bx(j.baName||'Phiz')+'<small>'+bt('商业号会话','Business chat','Conversa comercial')+'</small></header><div class="rp-thread"><article class="rp-message">'+image+'<div class="rp-copy">'+(t.header&&!t.format.startsWith('image')?'<strong>'+display(t.header)+'</strong>':'')+'<p>'+display(t.body)+'</p>'+(t.footer?'<small>'+display(t.footer)+'</small>':'')+'</div><div class="rp-actions">'+choices+'</div></article>'+(reply?'<aside class="rp-answer">'+display(reply.label)+'</aside>':'')+'</div></div>'+(reply?'<details><summary>'+bt('模拟回执','Simulated event','Evento simulado')+'</summary><code>'+bx(JSON.stringify(reply))+'</code></details>':'')+'</section>';
 }
-bpreview=t=>['reply','list'].includes(shapeData(t).kind)?replyPreview(t):originalPreview({...t,format:t.format.startsWith('image')?'image':'text'})+shapeView(t,!!t.deliveryPreview);
+bpreview=t=>shapeData(t).kind==='mini'?miniPreview(t):['reply','list'].includes(shapeData(t).kind)?replyPreview(t):originalPreview({...t,format:t.format.startsWith('image')?'image':'text'})+shapeView(t,!!t.deliveryPreview);
