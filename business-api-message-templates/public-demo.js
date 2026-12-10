@@ -1,5 +1,5 @@
 /* Load the synthetic merchant on the first visit. */
-if (!location.hash) {
+if(lifecycleMode){view='lifecycle';render();}else if (!location.hash) {
   if (!cApp()) {
     j.logged=true;
     j.developer='Demo Developer';
@@ -20,3 +20,5 @@ if (!location.hash) {
   }
   bpMode(true);
 }
+
+if(!lifecycleMode)render();

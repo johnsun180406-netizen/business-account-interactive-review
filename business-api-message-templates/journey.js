@@ -1,5 +1,5 @@
 /* Continuous onboarding proposal. Local demo only; no network calls or real credentials. */
-const JKEY='phiz-business-journey-v1';
+const JKEY=new URLSearchParams(location.search).get('flow')==='onboarding'?'phiz-onboarding-journey-v1':'phiz-business-journey-v1';
 const jNew=()=>({step:0,logged:false,developer:'Demo Developer',org:'Phiz Demo Company',orgStatus:'NONE',appName:'Customer Connect',appId:'',baName:'Phiz Demo',baStatus:'NONE',baId:'BA-DEMO-001',scope:true,ip:'192.0.2.10',token:false,security:false,callback:'https://example.com/phiz/webhook',callbackStatus:'NONE',templateId:null,message:null,events:[],error:'',notice:'',outcome:'delivered',storageError:false});
 let j=jNew();
 try{const saved=JSON.parse(localStorage.getItem(JKEY)||'null');if(saved?.version===1){j={...j,...saved.j,error:'',notice:''};demoApps=saved.apps||[];demoOrganizations=saved.orgs||[];selectedAppId=j.appId;Object.assign(bm,saved.bm||{});}}catch{}

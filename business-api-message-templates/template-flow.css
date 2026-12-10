@@ -49,3 +49,7 @@
 .rp-card .rp-copy { flex:1; }
 .rp-card .rp-media { aspect-ratio:1.26; }
 .rp-card::before { display:none; }
+.lc-entry {display:block;padding:8px 20px;color:#126157;background:white;font-weight:600}
+.lc-main {max-width:1100px;margin:auto;padding:24px 16px}
+.lc-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:20px 0}
+.lc-main label {display:block;margin:.6rem 0}.lc-main form input,.lc-main select {padding:7px;max-width:100%}.lc-main button {margin:3px}.lc-main fieldset {border:0;padding:0}
