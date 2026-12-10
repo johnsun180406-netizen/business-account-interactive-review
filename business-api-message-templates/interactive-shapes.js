@@ -48,8 +48,11 @@ function shapeValue(index,key,value){
   else s.rows[index][key]=value;
   tfPersist();bupdatePreview();
 }
+const maxQuickReplies=10;
+function replyLimitMessage(){return bt('最多可添加 10 个快捷回复','Up to 10 quick replies','Até 10 respostas rápidas');}
 function changeRows(index,action){
   const s=editableShape(),r=s.rows;
+  if(action==='add'&&s.kind==='reply'&&r.length>=maxQuickReplies)return tfError(replyLimitMessage());
   if(action==='add')r.push(newRow(s.kind));
   if(action==='remove')r.splice(index,1);
   if(action==='up'&&index>0)[r[index-1],r[index]]=[r[index],r[index-1]];
@@ -97,11 +100,12 @@ function shapeEditor(t){
     const input=key==='app'?'<select onchange="'+change+'"><option></option><option '+(row.app==='demo_store'?'selected':'')+'>demo_store</option></select>':'<input value="'+bx(row[key])+'" oninput="'+change+'">';
     return '<label>'+fields[key]+input+'</label>';
   }).join('')+(repeat?['up','down','remove'].map((a,k)=>bbutton([bt('上移','Move up','Subir'),bt('下移','Move down','Descer'),bt('移除','Remove','Remover')][k],"changeRows("+i+",'"+a+"')",false,k===0?i===0:k===1?i===s.rows.length-1:false)).join(''):'')+'</fieldset>').join('');
-  return '<label>'+bt('消息形态','Message format','Formato da mensagem')+'<select onchange="selectShape(this.value)">'+Object.entries(names).map(([k,n])=>'<option value="'+k+'" '+(k===s.kind?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+(s.kind==='list'?'<label>'+bt('列表入口文案','List button label','Texto do botão da lista')+'<input value="'+bx(s.entry)+'" oninput="shapeValue(-1,\'entry\',this.value)"></label>':'')+form+(repeat?bbutton(bt('添加一项','Add item','Adicionar item'),"changeRows(0,'add')"):'');
+  return '<label>'+bt('消息形态','Message format','Formato da mensagem')+'<select onchange="selectShape(this.value)">'+Object.entries(names).map(([k,n])=>'<option value="'+k+'" '+(k===s.kind?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+(s.kind==='list'?'<label>'+bt('列表入口文案','List button label','Texto do botão da lista')+'<input value="'+bx(s.entry)+'" oninput="shapeValue(-1,\'entry\',this.value)"></label>':'')+form+(repeat?bbutton(bt('添加一项','Add item','Adicionar item'),"changeRows(0,'add')",false,s.kind==='reply'&&s.rows.length>=maxQuickReplies)+(s.kind==='reply'?'<small>'+s.rows.length+' / '+maxQuickReplies+' · '+replyLimitMessage()+'</small>':''):'');
 }
 function validHttps(value){try{return new URL(value).protocol==='https:';}catch{return false;}}
 function shapeError(t){
   const s=shapeData(t),fields=fieldNames(),ids=new Set(),groups=new Set();
+  if(s.kind==='reply'&&s.rows.length>maxQuickReplies)return replyLimitMessage();
   if(s.kind==='plain')return '';
   if(!s.rows.length||s.kind==='list'&&!s.entry.trim())return bt('请补全消息条目和入口。','Complete the items and entry label.','Preencha os itens e o botão de entrada.');
   for(const [i,row] of s.rows.entries()){
@@ -155,9 +159,10 @@ function replyPreview(t){
   const display=value=>bx(String(value||'').replace(/\{\{\s*(\w+)\s*\}\}/g,(_,k)=>values?.[k]||'…'));
   const icon='<svg aria-hidden="true" width="19" height="18" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9 2 2 9l7 7v-4c5 0 8 1 11 5 0-7-3-11-11-11z"/></svg>';
   const actions=rows.map((r,i)=>'<button class="rp-action" type="button" '+(live?'onclick="shapeAct('+i+')"':'disabled')+'>'+icon+'<span>'+display(r.label||bt('快捷回复','Quick reply','Resposta rápida'))+'</span></button>').join('');
+  const choices=rows.length<=3?actions:'<details class="rp-choice-list"><summary>'+bt('查看选项','View options','Ver opções')+' ('+rows.length+')</summary>'+actions+'</details>';
   const title=live?bt('收件端效果 · 模拟','Recipient view · simulated','Visão do destinatário · simulação'):bt('模板预览','Template preview','Prévia do modelo');
   const image=t.format.startsWith('image')&&imageSource(t.media)?'<img class="rp-media" alt="'+bt('消息图片','Message image','Imagem da mensagem')+'" src="'+bx(t.media)+'">':'';
   const reply=live&&j.message?.actionResult;
-  return '<section class="rp-panel"><h3>'+title+'</h3><div class="rp-chat"><header>'+bx(j.baName||'Phiz')+'<small>'+bt('商业号会话','Business chat','Conversa comercial')+'</small></header><div class="rp-thread"><article class="rp-message">'+image+'<div class="rp-copy">'+(t.header&&!t.format.startsWith('image')?'<strong>'+display(t.header)+'</strong>':'')+'<p>'+display(t.body)+'</p>'+(t.footer?'<small>'+display(t.footer)+'</small>':'')+'</div><div class="rp-actions">'+actions+'</div></article>'+(reply?'<aside class="rp-answer">'+display(reply.label)+'</aside>':'')+'</div></div>'+(reply?'<details><summary>'+bt('模拟回执','Simulated event','Evento simulado')+'</summary><code>'+bx(JSON.stringify(reply))+'</code></details>':'')+'</section>';
+  return '<section class="rp-panel"><h3>'+title+'</h3><div class="rp-chat"><header>'+bx(j.baName||'Phiz')+'<small>'+bt('商业号会话','Business chat','Conversa comercial')+'</small></header><div class="rp-thread"><article class="rp-message">'+image+'<div class="rp-copy">'+(t.header&&!t.format.startsWith('image')?'<strong>'+display(t.header)+'</strong>':'')+'<p>'+display(t.body)+'</p>'+(t.footer?'<small>'+display(t.footer)+'</small>':'')+'</div><div class="rp-actions">'+choices+'</div></article>'+(reply?'<aside class="rp-answer">'+display(reply.label)+'</aside>':'')+'</div></div>'+(reply?'<details><summary>'+bt('模拟回执','Simulated event','Evento simulado')+'</summary><code>'+bx(JSON.stringify(reply))+'</code></details>':'')+'</section>';
 }
 bpreview=t=>shapeData(t).kind==='reply'?replyPreview(t):originalPreview({...t,format:t.format.startsWith('image')?'image':'text'})+shapeView(t,!!t.deliveryPreview);

@@ -23,3 +23,5 @@
 .rp-action svg { flex:none; }
 .rp-answer { margin:12px 0 0 auto; width:fit-content; border-radius:12px; padding:8px 12px; background:#d9f8ce; }
 .rp-panel code { overflow-wrap:anywhere; }
+
+.rp-chat .rp-choice-list > summary { padding: 12px; text-align: center; cursor: pointer; color: #00883c; font-weight: 600; border-top: 1px solid #ecece8; }
