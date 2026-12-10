@@ -11,7 +11,7 @@ const fieldNames = () => ({
   label: bt('按钮或选项文案','Action label','Texto da ação'),
   id: bt('回复 ID','Reply ID','ID da resposta'),
   group: bt('分组名称','Section name','Nome da seção'),
-  image: bt('图片 HTTPS URL','Image HTTPS URL','URL HTTPS da imagem'),
+  image: bt('卡片图片','Card image','Imagem do cartão'),
   text: bt('卡片正文','Card text','Texto do cartão'),
   url: bt('目标 HTTPS URL','Destination HTTPS URL','URL HTTPS de destino'),
   app: bt('已授权小程序（演示）','Approved demo app','Mini App autorizado de teste'),
@@ -56,11 +56,44 @@ function changeRows(index,action){
   if(action==='down'&&index+1<r.length)[r[index+1],r[index]]=[r[index],r[index+1]];
   tfPersist();render();
 }
+function imageSource(value){
+  return validHttps(value)||/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value||'');
+}
+const pendingImages=new WeakMap();
+function imageField(index,value){
+  const chosen=imageSource(value);
+  const title=chosen?bt('更换图片','Replace image','Trocar imagem'):bt('上传图片','Upload image','Enviar imagem');
+  const preview=chosen?'<img alt="'+bt('当前图片','Current image','Imagem atual')+'" style="max-width:100%;height:100px;object-fit:contain" src="'+bx(value)+'">':'<span aria-hidden="true" style="font-size:30px">▧ ↑</span>';
+  return '<label style="display:grid;justify-items:start;gap:8px;border:1px dashed #7c9c96;border-radius:8px;padding:14px">'+preview+'<strong>'+title+'</strong><small>PNG · JPEG · WebP · ≤ 5 MB</small><input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadTemplateImage('+index+',this.files[0])"></label>';
+}
+async function uploadTemplateImage(index,file){
+  if(!file)return;
+  const draft=bm.editor;
+  const row=index<0?draft:editableShape().rows[index];
+  const field=index<0?'media':'image';
+  const token={};pendingImages.set(row,token);
+  const current=()=>bm.editor===draft&&pendingImages.get(row)===token&&(index<0?draft.format.startsWith('image'):draft.interactive?.rows.includes(row));
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880)return tfError(bt('请选择 5 MB 以内的 PNG、JPEG 或 WebP。','Choose a PNG, JPEG or WebP up to 5 MB.','Escolha PNG, JPEG ou WebP de até 5 MB.'));
+  const objectUrl=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=objectUrl;await img.decode();
+    if(!current())return;
+    const canvas=document.createElement('canvas');
+    const ratio=Math.min(1,960/Math.max(img.naturalWidth,img.naturalHeight));
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    const old=row[field];row[field]=canvas.toDataURL('image/webp',0.78);tfPersist();
+    if(j.storageError){row[field]=old;tfPersist();return tfError(bt('浏览器存储空间不足，请使用较小图片。','Browser storage is full. Try a smaller image.','Armazenamento cheio. Tente uma imagem menor.'));}
+    bm.error='';render();
+  }catch{if(current())tfError(bt('无法读取图片，请重新选择。','Cannot read this image. Choose another file.','Não foi possível ler a imagem. Escolha outro arquivo.'));}
+  finally{URL.revokeObjectURL(objectUrl);}
+}
 function shapeEditor(t){
   const s=shapeData(t),names=shapeNames(),fields=fieldNames();
   const repeat=['list','carousel','reply'].includes(s.kind);
   const form=s.rows.map((row,i)=>'<fieldset><legend>'+names[s.kind]+' '+(i+1)+'</legend>'+shapeFields[s.kind].map(key=>{
     const change="shapeValue("+i+",'"+key+"',this.value)";
+    if(key==='image')return imageField(i,row.image);
     const input=key==='app'?'<select onchange="'+change+'"><option></option><option '+(row.app==='demo_store'?'selected':'')+'>demo_store</option></select>':'<input value="'+bx(row[key])+'" oninput="'+change+'">';
     return '<label>'+fields[key]+input+'</label>';
   }).join('')+(repeat?['up','down','remove'].map((a,k)=>bbutton([bt('上移','Move up','Subir'),bt('下移','Move down','Descer'),bt('移除','Remove','Remover')][k],"changeRows("+i+",'"+a+"')",false,k===0?i===0:k===1?i===s.rows.length-1:false)).join(''):'')+'</fieldset>').join('');
@@ -74,7 +107,7 @@ function shapeError(t){
   for(const [i,row] of s.rows.entries()){
     for(const k of shapeFields[s.kind]){
       const val=(row[k]||'').trim();
-      if(!val||(['url','image'].includes(k)&&!validHttps(val))||(k==='id'&&ids.has(val))||(k==='app'&&val!=='demo_store')||(k==='path'&&!/^\/(?!\/)[\w/-]+(?:\?[^\s#]*)?$/.test(val))||(k==='group'&&groups.has(val)&&s.rows[i-1]?.group.trim()!==val))
+      if(!val||(k==='url'&&!validHttps(val))||(k==='image'&&!imageSource(val))||(k==='id'&&ids.has(val))||(k==='app'&&val!=='demo_store')||(k==='path'&&!/^\/(?!\/)[\w/-]+(?:\?[^\s#]*)?$/.test(val))||(k==='group'&&groups.has(val)&&s.rows[i-1]?.group.trim()!==val))
         return shapeNames()[s.kind]+' '+(i+1)+' · '+fields[k]+' · '+bt('请检查此项','Check this value','Confira este valor');
       if(k==='id')ids.add(val);
       if(k==='group')groups.add(val);
@@ -91,7 +124,7 @@ function shapeView(t,live=false){
     const target=r.url||[r.app,r.path].filter(Boolean).join('');
     const click="shapeAct("+i+")";
     const action=live&&validHttps(r.url)?'<a target="_blank" rel="noopener noreferrer" href="'+bx(r.url)+'" onclick="'+click+'">'+format(r.label)+'</a>':live?bbutton(format(r.label),click):'<strong>'+format(r.label)+'</strong>';
-    return (r.group&&r.group!==s.rows[i-1]?.group?'<h4>'+format(r.group)+'</h4>':'')+'<div style="'+(s.kind==='carousel'?'min-width:75%;scroll-snap-align:start;':'')+'padding:.6rem">'+(validHttps(r.image)?'<img loading="lazy" referrerpolicy="no-referrer" style="max-width:100%" src="'+bx(r.image)+'" alt="">':'')+(r.text?'<p>'+format(r.text)+'</p>':'')+action+'<small style="display:block;overflow-wrap:anywhere">'+bx(target||r.id)+'</small></div>';
+    return (r.group&&r.group!==s.rows[i-1]?.group?'<h4>'+format(r.group)+'</h4>':'')+'<div style="'+(s.kind==='carousel'?'min-width:75%;scroll-snap-align:start;':'')+'padding:.6rem">'+(imageSource(r.image)?'<img loading="lazy" referrerpolicy="no-referrer" style="max-width:100%" src="'+bx(r.image)+'" alt="">':'')+(r.text?'<p>'+format(r.text)+'</p>':'')+action+'<small style="display:block;overflow-wrap:anywhere">'+bx(target||r.id)+'</small></div>';
   }).join('');
   const content=s.kind==='carousel'?'<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory">'+rows+'</div>':s.kind==='list'?'<details '+(live?'':'open')+'><summary>'+bx(s.entry)+'</summary>'+rows+'</details>':rows;
   const result=live&&j.message.actionResult;
