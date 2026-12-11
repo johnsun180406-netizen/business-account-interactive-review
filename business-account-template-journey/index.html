@@ -1015,7 +1015,7 @@ function startExample(){
   'pt-BR':['Atualização de entrega','A sua encomenda está a caminho','A encomenda {{order_id}} já foi entregue à transportadora.','Seguir encomenda','Contactar o apoio']
  }[uiLang];
  const code=rows().some(r=>r.code==='parcel_update')?'parcel_update_'+Date.now().toString(36):'parcel_update';
- Object.assign(draft,{name:content[0],code,language:uiLang==='pt-BR'?'pt-PT':uiLang,headerType:'text',header:content[1],body:content[2],buttons:[
+ Object.assign(draft,{category:'UTILITY',shape:'reply',name:content[0],code,language:uiLang==='pt-BR'?'pt-PT':uiLang,headerType:'text',header:content[1],body:content[2],buttons:[
  {type:'QuickReply',id:'track',label:content[3],text:content[3]},
  {type:'QuickReply',id:'support',label:content[4],text:content[4]}],vars:{'body:order_id':{max:32,example:'BR-1048'}}});
  step=1;render();
@@ -1607,7 +1607,8 @@ function triggerHint(scenario,category){
 }
 const legalApp=()=>Boolean(app()?.config&&currentLink());
 const categoryCanSend=c=>c==='MARKETING';
-const categoryCanApply=categoryCanSend;
+const categoryCanApply=c=>Object.hasOwn(applicationScenarios,c);
+const applicationOpenLabel=()=>L('开放申请','Open for applications','Aberto a solicitações');
 const closedCategoryNote=()=>L('该消息用途尚未开放启用，暂不接受申请。','Activation is unavailable for this category. Applications are closed.','Esta finalidade ainda não está disponível para ativação e não aceita solicitações.');
 const scenarioRequests=()=>state.scenarioRequests??=[];
 const scenarioCategory=key=>Object.keys(applicationScenarios).find(category=>applicationScenarios[category].includes(key));
@@ -1826,7 +1827,7 @@ function paintCatalog(){
 }
 function catalogCards(matches=catalogRows()){
  if(!matches.length)return slot(L('未找到模板','No templates found','Nenhum modelo encontrado'),note(L('请调整搜索词或筛选条件。','Try another search term or change the filters.','Altere o termo de busca ou os filtros.')));
- return '<div class="template-cards">'+matches.map(e=>'<article class="panel catalogue-card"><div class="card-tags">'+pill(categoryLabel(e.cat))+' '+pill(formatLabel(libraryFormat(e)))+(categoryCanApply(e.cat)?'':' '+pill(tx('待开放启用')))+'</div><h2>'+esc(e.label[langIndex()])+'</h2>'+note(industryLabel(e)+' · '+tx(e.standard?'标准模板':'样式示例'))+'<div class="toolbar">'+viewButton(tx('查看模板'),"catalogSelection='"+e.id+"';standardSelection=null;render()")+'</div></article>').join('')+'</div>';
+ return '<div class="template-cards">'+matches.map(e=>'<article class="panel catalogue-card"><div class="card-tags">'+pill(categoryLabel(e.cat))+' '+pill(formatLabel(libraryFormat(e)))+' '+pill(applicationOpenLabel(),true)+'</div><h2>'+esc(e.label[langIndex()])+'</h2>'+note(industryLabel(e)+' · '+tx(e.standard?'标准模板':'样式示例'))+'<div class="toolbar">'+viewButton(tx('查看模板'),"catalogSelection='"+e.id+"';standardSelection=null;render()")+'</div></article>').join('')+'</div>';
 }
 const privateTemplateTitle=()=>L('申请商业号专用模板','Request an account template','Solicitar modelo da conta');
 function catalogPage(){
@@ -1852,7 +1853,7 @@ function catalogPage(){
   const canAdjust=active&&(e.optionalFields?.length||bind);
   const setupLabel=bind?L('配置按钮与跳转目标','Configure button destinations','Configurar destinos dos botões'):canAdjust?L('调整已选字段','Adjust selected fields','Ajustar campos selecionados'):current?tx('我的模板'):tx('配置标准模板');
   const configure=e.standard&&!legacy?viewButton(setupLabel,current&&!canAdjust?"showTab('mine')":"startStandardConfiguration('"+e.id+"')",'primary',(allowed||(current&&!canAdjust))?'':'disabled'):'';
-  return '<div class="columns">'+slot(t.name,pill(categoryLabel(e.cat))+' '+pill(formatLabel(libraryFormat(e)))+note(usage)+note(availability)+note(t.language)+'<p>'+esc(tx('审核示例'))+' '+examples+'</p>'+publicFieldInventory(e)+policySummary(policy)+(legacy?note(ruleReviewMessage()):'')+'<div class="toolbar">'+viewButton(back,"catalogSelection='';render()")+configure+apply+'</div>')+'<div class="panel">'+preview(t)+'</div></div>';
+  return '<div class="columns">'+slot(t.name,pill(categoryLabel(e.cat))+' '+pill(formatLabel(libraryFormat(e)))+' '+pill(applicationOpenLabel(),true)+note(usage)+note(availability)+note(t.language)+'<p>'+esc(tx('审核示例'))+' '+examples+'</p>'+publicFieldInventory(e)+policySummary(policy)+(legacy?note(ruleReviewMessage()):'')+'<div class="toolbar">'+viewButton(back,"catalogSelection='';render()")+configure+apply+'</div>')+'<div class="panel">'+preview(t)+'</div></div>';
  }
  return '<div class="library-filter">'+q(tx('搜索名称或编号'),catalogFilters.query,'id="catalogQuery" type="search" oninput="catalogFilters.query=this.value;paintCatalog()"')+
  select(L('用途','Category','Finalidade'),'catalogCategory',[['',tx('全部用途')],...['UTILITY','MARKETING','AUTHENTICATION'].map(v=>[v,categoryLabel(v)])],catalogFilters.cat)+
@@ -2145,7 +2146,7 @@ function privateRequestDetail(r){
 }
 newTemplate=function(){
  if(!legalApp())return;
- const category=catalogFilters.cat||Object.keys(applicationScenarios).find(categoryCanApply),scenario='',industry=catalogFilters.industry||'general';
+ const category=catalogFilters.cat||'MARKETING',scenario='',industry=catalogFilters.industry||'general';
  if(!categoryCanApply(category))return requestError(closedCategoryNote());
  standardSelection=null;
  draft={id:id('tpl'),ba:state.accountId,status:'draft',version:1,code:'',name:'',industry,category,language:sampleLang(),headerType:'none',header:'',asset:null,mediaName:'',body:'',footer:'',buttons:[],vars:{},scenario,shape:category==='AUTHENTICATION'?'otp':'plain',trigger:''};
