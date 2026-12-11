@@ -71,6 +71,7 @@ nav{align-self:start}
 .bubble.tracking-open>:not(.tracking-demo){display:none}.tracking-demo[hidden]{display:none}.tracking-demo{padding:8px 0}.tracking-demo strong{display:block;margin-bottom:8px}
 .tracking-state{margin-top:12px}.tracking-demo h3{margin:0}.tracking-parcels{list-style:none;padding:0}.tracking-parcels li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
 .tracking-parcels button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start}.tracking-events{padding-inline-start:20px}.tracking-events li{padding:4px 0}.tracking-events p{margin:2px 0 8px}.tracking-demo button{margin-block:3px}.tracking-demo input{width:100%;box-sizing:border-box}.tracking-demo .tracking-error{color:#a72222}
+.bubble button.primary{background:var(--accent);color:white;font-weight:700;border-color:var(--accent)}.bubble .tracking-demo form label{display:grid;gap:5px;align-items:start}.bubble .tracking-demo input{min-width:0;width:100%}.bubble.service-open>:not(.service-page){display:none}.service-page[hidden]{display:none}.service-page{white-space:normal}.service-page h3{margin:8px 0 12px}.service-page dl{margin:8px 0}.service-page dl>div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0}.service-page dt{color:var(--muted)}.service-page dd{margin:0;text-align:end}.bubble .svc-row{display:grid;grid-template-columns:1fr auto;text-align:start;gap:4px 8px;padding:10px 4px}.svc-row small{grid-column:1/-1;color:var(--muted)}.service-page .svc-ref{font-family:monospace}
 </style></head><body><header><div class="brand"><button id="navToggle" aria-controls="nav" aria-expanded="false" onclick="toggleNav()">☰</button><i>P</i><span id="brandName"></span></div><div class="language-control"><span id="reviewBadge" class="status"></span><label for="uiLanguage" id="langLabel"></label><select id="uiLanguage" onchange="switchLanguage(this.value)"><option value="zh-CN">中文</option><option value="en-US">English</option><option value="pt-BR">Português (Brasil)</option></select></div></header><main><nav id="nav" aria-label="控制台导航"></nav><section id="root"></section></main>
 <script>let uiLang='zh-CN';
 try{const saved=localStorage.getItem('phiz-template-journey-language');if(['zh-CN','en-US','pt-BR'].includes(saved))uiLang=saved}catch{}
@@ -929,10 +930,10 @@ function relocalize(value){
 
 const key='phiz-ba-template-journey-20261211-v1';
 const accounts=[
- {id:'BA-DEMO-001',name:'PicPay',demoApp:'APP-DEMO-2026',appName:'Retail Connect',templates:['payment_confirmed','invoice_utility']},
- {id:'BA-DEMO-002',name:'Ambar Energia',demoApp:'APP-DEMO-SERVICE',appName:'Ambar Energia Connect',templates:['energy_invoice','energy_maintenance']},
+ {id:'BA-DEMO-001',name:'PicPay',demoApp:'APP-DEMO-2026',appName:'Retail Connect',templates:['picpay_welcome','payment_confirmed','invoice_utility']},
+ {id:'BA-DEMO-002',name:'Ambar Energia',demoApp:'APP-DEMO-SERVICE',appName:'Ambar Energia Connect',templates:['ambar_welcome','energy_invoice','energy_maintenance']},
  {id:'BA-DEMO-003',name:'Anjun Express',demoApp:'APP-DEMO-STORE',appName:'Anjun Express Connect',templates:['logistics_welcome','parcel_utility']},
- {id:'BA-DEMO-004',name:'Eldorado Brasil Celulose',demoApp:'APP-DEMO-CELULOSE',appName:'Eldorado Brasil Celulose Connect',templates:['pulp_pickup','pulp_dispatch']}
+ {id:'BA-DEMO-004',name:'Eldorado Brasil Celulose',demoApp:'APP-DEMO-CELULOSE',appName:'Eldorado Brasil Celulose Connect',templates:['eldorado_welcome','pulp_pickup','pulp_dispatch']}
 ];
 const navExpanded={development:true,governance:false};
 let navOpen=false;
@@ -999,6 +1000,7 @@ function switchLanguage(value){
  const transient=['newApp','callback','reason','sandboxTo'].map(id=>[id,document.getElementById(id)?.value]);
  const openTracking=root.querySelector('.tracking-demo:not([hidden])');
  const openTrackingKey=openTracking?.dataset.trackingKey;
+ const openService=root.querySelector('.service-page:not([hidden])');
  const guideOpen=Boolean(document.querySelector('#apiGuide .panel'));
  const opened=Array.from(root.querySelectorAll('details')).map(el=>el.open);
  uiLang=value;
@@ -1008,6 +1010,7 @@ function switchLanguage(value){
   const panel=[...root.querySelectorAll('.tracking-demo')].find(el=>el.dataset.trackingKey===openTrackingKey);
   if(panel)openTrackingDemo(panel.previousElementSibling,openTracking.flow);
  }
+ if(openService){const panel=[...root.querySelectorAll('.service-page')].find(el=>el.dataset.service===openService.dataset.service);if(panel)openServiceDemo(panel.previousElementSibling,openService.dataset.row)}
  if(guideOpen)apiGuide();
  root.querySelectorAll('details').forEach((el,i)=>el.open=!!opened[i]);
  for(const [id,v] of transient)if(v!==undefined&&document.getElementById(id))document.getElementById(id).value=v;
@@ -1726,7 +1729,36 @@ go=function(next){
  priorNavigate(next);
 };
 
+const welcomeServices={
+ picpay_welcome:{
+  ba:'BA-DEMO-001',industry:'finance',scenario:'transaction',route:'/pages/payments/activity',
+  title:['支付服务欢迎指引','Welcome to payment services','Boas-vindas aos serviços de pagamento'],
+  body:['欢迎使用 PicPay！点击「查看交易记录」，即可核对近期付款的金额、收款方和交易状态。','Welcome to PicPay! Select “View transactions” to check recent payments, recipients and transaction status.','Boas-vindas ao PicPay! Toque em “Ver transações” para conferir pagamentos recentes, destinatários e o status de cada transação.'],
+  action:['查看交易记录','View transactions','Ver transações'],page:['交易记录','Transactions','Transações'],detail:['交易详情','Transaction details','Detalhes da transação'],
+  columns:[['收款方','Recipient','Destinatário'],['支付金额','Amount paid','Valor pago'],['支付时间','Payment time','Data e hora'],['状态','Status','Situação']],
+  rows:[['PP-1048','Café Aurora','R$ 24,90','11/12/2026 · 09:42',['已完成','Completed','Concluída']],['PP-1032','Mercado Central','R$ 86,50','10/12/2026 · 18:16',['已完成','Completed','Concluída']]]
+ },
+ ambar_welcome:{
+  ba:'BA-DEMO-002',industry:'energy',scenario:'transaction',route:'/pages/energy/bills',
+  title:['用电服务欢迎指引','Welcome to electricity services','Boas-vindas aos serviços de energia'],
+  body:['欢迎使用 Ambar Energia 用电服务！点击「查看电费账单」，即可查看本期应付金额、到期日和历史账单。','Welcome to Ambar Energia! Select “View electricity bills” to check the amount due, due date and previous bills.','Boas-vindas à Ambar Energia! Toque em “Ver faturas de energia” para consultar o valor a pagar, o vencimento e as faturas anteriores.'],
+  action:['查看电费账单','View electricity bills','Ver faturas de energia'],page:['电费账单','Electricity bills','Faturas de energia'],detail:['账单详情','Bill details','Detalhes da fatura'],
+  columns:[['计费月份','Billing period','Mês de referência'],['账单金额','Bill amount','Valor da fatura'],['到期日','Due date','Vencimento'],['状态','Status','Situação'],['用电量','Consumption','Consumo']],
+  rows:[['AE-2026-12',['2026 年 12 月','December 2026','Dezembro de 2026'],'R$ 148,90','18/12/2026',['待缴费','Unpaid','Em aberto'],'182 kWh'],['AE-2026-11',['2026 年 11 月','November 2026','Novembro de 2026'],'R$ 136,40','18/11/2026',['已缴费','Paid','Paga'],'167 kWh']]
+ },
+ eldorado_welcome:{
+  ba:'BA-DEMO-004',industry:'manufacturing',scenario:'appointment',route:'/pages/pulp/pickups',
+  title:['纸浆提货服务欢迎指引','Welcome to pulp pickup services','Boas-vindas à retirada de celulose'],
+  body:['欢迎使用 Eldorado Brasil Celulose 提货服务！点击「查看提货预约」，即可核对纸浆批次、到场时间和装货地点。','Welcome to Eldorado Brasil Celulose! Select “View pickup bookings” to check your pulp batch, arrival time and loading location.','Boas-vindas à Eldorado Brasil Celulose! Toque em “Ver agendamentos de retirada” para conferir o lote, o horário de chegada e o local de carregamento.'],
+  action:['查看提货预约','View pickup bookings','Ver agendamentos de retirada'],page:['提货预约','Pickup bookings','Agendamentos de retirada'],detail:['提货预约详情','Pickup details','Detalhes da retirada'],
+  columns:[['纸浆批次','Pulp batch','Lote de celulose'],['预约时间','Pickup time','Horário agendado'],['装货地点','Loading location','Local de carregamento'],['状态','Status','Situação'],['提货数量','Quantity','Quantidade']],
+  rows:[['EL-301','CEL-1218','18/12/2026 · 10:00',['2 号装货区','Loading bay 2','Área de carga 2'],['已确认','Confirmed','Confirmada'],'24 t'],['EL-287','CEL-1208','08/12/2026 · 14:30',['1 号装货区','Loading bay 1','Área de carga 1'],['已提货','Collected','Retirada concluída'],'18 t']]
+ }
+};
 const catalog=[
+ ...Object.entries(welcomeServices).map(([id,s])=>({id,industry:s.industry,scenario:s.scenario,cat:'UTILITY',shape:'mini',standard:true,optionalFields:[],label:s.title,body:s.body,
+  usageLabels:['用户首次进入服务会话时，发送欢迎语和对应的服务入口。','Welcome users on their first visit and provide the relevant service entry.','Na primeira conversa, dê as boas-vindas e apresente o acesso ao serviço.'],
+  destinationRules:[{kind:'mini',label:s.action,scope:s.route,registeredOnly:true}]})),
  {id:'payment_confirmed',industry:'finance',cat:'UTILITY',scenario:'transaction',shape:'plain',standard:true,optionalFields:[],
   usageLabels:['支付成功后通知该笔交易的付款人。','Notify the payer after a successful payment.','Notifique o pagador após a confirmação do pagamento.'],
   label:['支付成功通知','Payment confirmation','Confirmação de pagamento'],
@@ -1915,7 +1947,7 @@ function catalogPage(){
   const canAdjust=active&&(e.optionalFields?.length||bind);
   const setupLabel=bind?L('配置按钮与跳转目标','Configure button destinations','Configurar destinos dos botões'):canAdjust?L('调整已选字段','Adjust selected fields','Ajustar campos selecionados'):current?tx('我的模板'):tx('配置标准模板');
   const configure=e.standard&&!legacy?viewButton(setupLabel,current&&!canAdjust?"showTab('mine')":"startStandardConfiguration('"+e.id+"')",'primary',(allowed||(current&&!canAdjust))?'':'disabled'):'';
-  return '<div class="columns">'+slot(templateTitle(t),pill(categoryLabel(e.cat))+' '+pill(formatLabel(libraryFormat(e)))+' '+pill(applicationOpenLabel(),true)+note(usage)+note(availability)+note(t.language)+'<p>'+esc(tx('审核示例'))+' '+examples+'</p>'+publicFieldInventory(e)+policySummary(policy)+(legacy?note(ruleReviewMessage()):'')+'<div class="toolbar">'+viewButton(back,"catalogSelection='';render()")+configure+apply+'</div>')+'<div class="panel">'+preview(t)+'</div></div>';
+  return '<div class="columns">'+slot(templateTitle(t),pill(categoryLabel(e.cat))+' '+pill(formatLabel(libraryFormat(e)))+' '+pill(applicationOpenLabel(),true)+note(usage)+note(availability)+note(t.language)+'<p>'+esc(tx('审核示例'))+' '+examples+'</p>'+publicFieldInventory(e)+policySummary(policy)+(legacy?note(ruleReviewMessage()):'')+'<div class="toolbar">'+viewButton(back,"catalogSelection='';render()")+configure+apply+'</div>')+'<div class="panel">'+preview(welcomeServices[e.id]?sampleRecord(e,t.language,welcomeServices[e.id].ba):t)+'</div></div>';
  }
  return '<div class="library-filter">'+q(tx('搜索名称或编号'),catalogFilters.query,'id="catalogQuery" type="search" oninput="catalogFilters.query=this.value;paintCatalog()"')+
  select(L('用途','Category','Finalidade'),'catalogCategory',[['',tx('全部用途')],...['UTILITY','MARKETING','AUTHENTICATION'].map(v=>[v,categoryLabel(v)])],catalogFilters.cat)+
@@ -2385,7 +2417,7 @@ function contentEditor(t){
 }
 
 function formatField(prefix,key,label,record){
- if(prefix==='mini'&&key==='route'&&trackingRule(draft))return q(tx(label),record[key]||'','readonly');
+ if(prefix==='mini'&&key==='route'&&registeredMiniRule(draft))return q(tx(label),record[key]||'','readonly');
  return q(tx(label),record[key]||'','oninput="editFormat(\''+prefix+'\',\''+key+'\',this.value)"');
 }
 function editFormat(path,key,value){
@@ -2460,7 +2492,7 @@ validate=function(t,n){
  }
  if(t.mini){
   if(!boundMiniApps(t.ba).includes(t.mini.appId))return miniBindingMessage();
-  const rule=trackingRule(t);
+  const rule=registeredMiniRule(t);
   if(rule){const result=bindingResult(rule,{appId:t.mini.appId,target:t.mini.route},t.ba);if(result.error)return result.error}
   const field=[['label','按钮文案'],['appId','目标小程序 ID'],['route','目标页面路径']].find(([k])=>!fixedString(t.mini[k])||(k==='route'&&!t.mini.route.startsWith('/')));
   if(field)return L('请检查小程序字段 ','Check Mini App field ','Confira o campo do Mini App ')+tx(field[1]);
@@ -2646,6 +2678,25 @@ function closeTrackingDemo(button){
  const panel=button.closest('.tracking-demo');
  delete panel.flow;panel.replaceChildren();panel.hidden=true;panel.closest('.bubble').classList.remove('tracking-open');panel.previousElementSibling.focus();
 }
+function openServiceDemo(button,rowId=''){
+ const panel=button.nextElementSibling,s=welcomeServices[panel.dataset.service],idx=langIndex();
+ const local=value=>Array.isArray(value)?value[idx]:value;
+ const row=s.rows.find(item=>item[0]===rowId);
+ panel.dataset.row=row?.[0]||'';panel.hidden=false;
+ button.closest('.bubble').classList.add('service-open');
+ const merchant=accounts.find(a=>a.id===s.ba).name;
+ const content=row?'<p class="svc-ref">'+esc(row[0])+'</p><dl>'+s.columns.map((col,i)=>'<div><dt>'+esc(local(col))+'</dt><dd>'+esc(local(row[i+1]))+'</dd></div>').join('')+'</dl>'+
+  '<button data-back>'+esc(L('返回列表','Back to list','Voltar à lista'))+'</button>':
+  s.rows.map(item=>'<button class="svc-row" data-row="'+esc(item[0])+'"><b>'+esc(local(item[1]))+'</b><span>'+esc(local(item[2]))+' ›</span><small>'+esc(item[0])+' · '+esc(local(item[4]))+'</small></button>').join('');
+ panel.innerHTML='<small>'+esc(merchant)+' · '+esc(L('服务页示例','Service preview','Prévia do serviço'))+'</small><h3 tabindex="-1">'+esc(local(row?s.detail:s.page))+'</h3>'+content+
+  '<button data-close>'+esc(L('返回消息','Back to message','Voltar à mensagem'))+'</button>';
+ panel.onclick=event=>{
+  const target=event.target.closest('button');if(!target)return;
+  if(target.hasAttribute('data-close')){panel.hidden=true;button.closest('.bubble').classList.remove('service-open');button.focus()}
+  else openServiceDemo(button,target.dataset.row||'');
+ };
+ panel.querySelector('h3').focus();
+}
 function demoAction(button){
  const line=button.closest('.chat').querySelector('output');
  line.textContent=button.dataset.result;
@@ -2750,12 +2801,17 @@ preview=function(t){
   if(t.cards.length>1)controls+='<div class="carousel-nav">'+viewButton(L('上一张','Previous card','Cartão anterior'),"this.parentElement.previousElementSibling.scrollBy({left:-225,behavior:'smooth'})")+viewButton(L('下一张','Next card','Próximo cartão'),"this.parentElement.previousElementSibling.scrollBy({left:225,behavior:'smooth'})")+'</div>';
  }
  if(t.mini){
-  const rule=trackingRule(t),bound=boundMiniApps(t.ba).includes(t.mini.appId)&&t.mini.route;
+  const service=welcomeServices[t.sourceId];
+  const rule=registeredMiniRule(t),bound=boundMiniApps(t.ba).includes(t.mini.appId)&&t.mini.route;
   if(rule&&bound&&!bindingResult(rule,{appId:t.mini.appId,target:t.mini.route},t.ba).error){
+   if(service){
+    controls='<button type="button" onclick="openServiceDemo(this)">'+esc(t.mini.label)+'</button><section class="service-page" data-service="'+esc(t.sourceId)+'" hidden></section>';
+   }else{
    const key=t.ba+'|'+t.mini.appId;
    trackingSetting=trackingStateControl(key);
    controls='<button type="button" onclick="openTrackingDemo(this)">'+esc(t.mini.label)+'</button>'+
     '<section class="tracking-demo" data-tracking-key="'+esc(key)+'" data-app-id="'+esc(t.mini.appId)+'" hidden></section>';
+   }
   }else controls=action(t.mini.label||tx('小程序'),!rule&&bound?t.mini.appId+' · '+t.mini.route+(t.mini.params?'?'+t.mini.params:''):'');
  }
  if(hasCopyCode(t)){
@@ -2897,10 +2953,10 @@ const ruleKindLabel=kind=>({web:L('打开网页','Open webpage','Abrir página w
 const ruleReviewMessage=()=>L('此模板缺少按钮规则。可通过「申请此模板」配置商业号专用版本。','Button rules are missing. Choose Request this template to configure an account version.','Faltam regras dos botões. Selecione Solicitar este modelo para configurar uma versão da conta.');
 const needsRuleReview=e=>!!(e?.publicContribution&&ruleKinds[e.shape]&&!e.policy&&e.shape!=='otp');
 const merchantDestinations={
- 'BA-DEMO-001':{origin:'https://shop.starbridge.example',miniApps:{'starbridge.shop':['/pages/events/detail','/pages/logistics/shipments']}},
- 'BA-DEMO-002':{origin:'https://service.starbridge.example',miniApps:{'starbridge.service':['/pages/events/service','/pages/logistics/shipments']}},
+ 'BA-DEMO-001':{origin:'https://shop.starbridge.example',miniApps:{'starbridge.shop':['/pages/events/detail','/pages/logistics/shipments','/pages/payments/activity']}},
+ 'BA-DEMO-002':{origin:'https://service.starbridge.example',miniApps:{'starbridge.service':['/pages/events/service','/pages/logistics/shipments','/pages/energy/bills']}},
  'BA-DEMO-003':{origin:'https://anjun.example',miniApps:{'anjun.express.demo':['/pages/logistics/shipments']}},
- 'BA-DEMO-004':{origin:'https://eldorado.example',miniApps:{}}
+ 'BA-DEMO-004':{origin:'https://eldorado.example',miniApps:{'eldorado.celulose.demo':['/pages/pulp/pickups']}}
 };
 const boundMiniApps=ba=>Object.keys(merchantDestinations[ba]?.miniApps||{});
 function registeredMiniPath(ba,appId,rule){
@@ -2963,7 +3019,7 @@ function bindingResult(rule,b={},ba){
   if(!raw.startsWith(asset.origin+'/'))return fail(L('请使用当前商业号已关联的 HTTPS 域名。','Use this account’s linked HTTPS domain.','Use o domínio HTTPS vinculado a esta conta.'));
   local=raw.slice(asset.origin.length);
  }else if(!boundMiniApps(ba).includes(b.appId))return fail(miniBindingMessage());
- if(rule.registeredOnly&&!merchantDestinations[ba]?.miniApps[b.appId]?.includes(local.split('?')[0]))return fail(L('请选择已绑定小程序的查件页面。','Use the registered tracking page of the linked Mini App.','Use a página de rastreamento cadastrada no Mini App vinculado.'));
+ if(rule.registeredOnly&&!merchantDestinations[ba]?.miniApps[b.appId]?.includes(local.split('?')[0]))return fail(L('请选择已绑定小程序的服务页面。','Use a registered service page of the linked Mini App.','Use uma página de serviço cadastrada no Mini App vinculado.'));
  const path=local.split('?')[0],scope=rule.scope.replace(/\/$/,'');
  if(!validRulePath(rule.scope)||!validRulePath(path)||!(path===scope||path.startsWith(scope+'/'))||/[\s\\#\u0000-\u001f]/.test(local))return fail(L('目标须位于获批目录内。','The destination must be inside the approved directory.','O destino deve estar no diretório aprovado.'));
  return {target:rule.kind==='web'?asset.origin+local:b.appId+' · '+local,local,error:''};
@@ -3023,7 +3079,7 @@ function targetPreview(t){
 function hasForeignMini(t){
  return (t.mini&&!boundMiniApps(t.ba).includes(t.mini.appId))||t.cards?.some(c=>c.kind==='mini'&&!boundMiniApps(t.ba).includes(c.appId));
 }
-function trackingRule(t){return catalog.find(e=>e.id===t.sourceId)?.destinationRules?.find(r=>r.kind==='mini'&&r.registeredOnly)}
+function registeredMiniRule(t){return catalog.find(e=>e.id===t.sourceId)?.destinationRules?.find(r=>r.kind==='mini'&&r.registeredOnly)}
 function standardActionError(t){
  if(hasForeignMini(t))return miniBindingMessage();
  if(!t.standardApproval)return '';
@@ -3098,7 +3154,7 @@ window.addEventListener('storage',event=>{
 });
 rebuildPublicLibrary();
 function installAccountExamples(){
- if(state.accountExamplesVersion===1)return;
+ if(state.accountExamplesVersion>=2)return;
  for(const account of accounts){
   let a=state.apps.find(a=>a.id===account.demoApp);
   if(!a){
@@ -3121,7 +3177,7 @@ function installAccountExamples(){
    state.records.push(record);
   }
  }
- state.accountExamplesVersion=1;
+ state.accountExamplesVersion=2;
  state.accountId=linked()[0]?.ba||'';
  save();
 }
