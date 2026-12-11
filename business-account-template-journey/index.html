@@ -1250,15 +1250,19 @@ function validate(t,n){
  for(const c of components(t))for(const p of c.parameters){
    if(p.type!=='text')continue;
    const v=t.vars[c.type+':'+p.parameter_name];
-   if(!v?.example?.trim()||!Number.isInteger(v.max)||v.max<1||v.example.length>v.max)return ui("为每个文本变量填写审核示例，并确保长度符合约束。");
+   const key=c.type+':'+p.parameter_name;
+   if(!v?.example?.trim())return key+' · '+exampleSummary('');
+   const max=v.max??p.maxLength;
+   if(!Number.isInteger(max)||max<1||v.example.length>max)return key+' · '+ui("为每个文本变量填写审核示例，并确保长度符合约束。");
    const allowed=allowedValues(v);
-   if(allowed.length&&(!allowed.includes(v.example)||allowed.some(value=>value.length>v.max)))return ui("审核示例须命中允许值，且每个允许值均须符合长度约束。");
+   if(allowed.length&&(!allowed.includes(v.example)||allowed.some(value=>value.length>max)))return key+' · '+ui("审核示例须命中允许值，且每个允许值均须符合长度约束。");
  }
  return '';
 }
 function requestError(msg){feedback=msg;const e=document.querySelector('#feedback');e.textContent=msg;e.className='error';e.focus()}
 function nextStep(n){
  if(n>step){const msg=validate(draft,step);if(msg){requestError(msg);return}}
+ if(n===3&&!components(draft).some(c=>c.parameters.length))n=step<3?4:2;
  feedback='';step=n;render();
 }
 function persistTemplate(submit){
@@ -1305,17 +1309,35 @@ function editor(){
  const t=draft,edit=['draft','rejected'].includes(t.status);let form='';
  if(step===1)form=field(ui("模板名称"),'name','maxlength="80"')+field(ui("模板编号 code"),'code',(t.version>1?'readonly ':''))+select(ui("模板语言 language.code"),'language',[['zh-CN',ui("中文 · zh-CN")],['en-US','English · en-US'],['pt-PT','Português (Portugal) · pt-PT']],t.language)+("<label>" + ui("模板分类") + "<select id=\"category\">")+option('UTILITY',ui("UTILITY · 交易与服务通知"),t.category)+option('MARKETING',ui("MARKETING · 配置评审"),t.category)+("<option disabled>" + ui("AUTHENTICATION · 暂未开放") + "</option></select></label><p class=\"muted\">" + ui("语言码按附件列举值提供。Marketing 可评审模板结构，附件当前发送支持范围为 USER_REPLY 与 UTILITY。") + "</p>");
  if(step===2)form=contentEditor(t);
- if(step===3){
-   form=("<h3>" + ui("参数声明与审核示例") + "</h3>")+components(t).flatMap(c=>c.parameters.map(p=>{
-     const k=c.type+':'+p.parameter_name;
-     if(p.type!=='text')return '<p>'+esc(k)+' · '+p.type+(ui(" · MEDIA_REF · 必填") + "</p>");
-     return '<fieldset><legend>'+esc(k)+(ui(" · text · 必填") + "</legend>")+q(ui("最大长度"),t.vars[k]?.max||64,'type="number" min="1" oninput="setVariable(\''+k+'\',\'max\',Number(this.value))"')+q(ui("允许值（可选，逗号分隔）"),t.vars[k]?.allowed,'oninput="setVariable(\''+k+'\',\'allowed\',this.value)"')+q(ui("审核示例"),t.vars[k]?.example,'oninput="setVariable(\''+k+'\',\'example\',this.value)"')+'</fieldset>';
-   })).join('')+("<p class=\"muted\">" + ui("发送时传实际值。审核示例用于预览。") + "</p>");
- }
+ if(step===3)form=parameterExamples(t);
  if(step===4)form=("<h2>" + ui("核对模板") + "</h2><dl class=\"review-summary\"><dt>" + ui("模板名称") + "</dt><dd>")+esc(t.name)+("</dd><dt>" + ui("模板编号") + "</dt><dd>")+esc(t.code)+("</dd><dt>" + ui("分类 / 语言") + "</dt><dd>")+esc(t.category)+' · '+esc(t.language)+("</dd><dt>" + ui("商业号") + "</dt><dd>")+esc(t.ba)+("</dd></dl><details><summary>" + ui("模板详情格式") + "</summary><p><code>" + "GET ")+path+'/'+esc(t.code)+'?language='+esc(t.language)+'</code></p><pre>'+json(t.snapshot||detail(t))+("</pre></details><details><summary>" + ui("发送请求示例") + "</summary>")+(t.category==='MARKETING'?("<p class=\"notice\">" + ui("当前附件未确认 Marketing 可发送，以下仅展示请求结构。") + "</p>"):("<p class=\"muted\">" + ui("模板已启用且满足对应发送资格、用户授权后调用。以下为参数示例。") + "</p>"))+sendFields(t)+'<pre id="sendJson">'+json(sendExample(t))+'</pre></details>';
- return '<h1>'+(!edit?ui("模板详情"):privateTemplateTitle())+'</h1><p class="muted">'+esc(account()?.name)+' · '+esc(t.ba)+' · v'+t.version+' · '+getStatuses()[t.status]+'</p>'+(edit?'<div class="step">'+[ui("基本信息"),ui("配置内容"),ui("参数示例"),ui("核对送审")].map((s,i)=>btn((i+1)+'. '+s,'nextStep('+(i+1)+')',i+1===step?'on':'',i+1>step?'disabled':'aria-current="'+(i+1===step?'step':'false')+'"')).join('')+'</div>':'')+'<div class="columns"><div class="panel">'+form+'<div class="toolbar">'+btn(ui("返回模板列表"),"go('templates')")+(edit?(step>1?btn(ui("上一步"),'nextStep('+(step-1)+')'):'')+btn(ui("保存草稿"),'persistTemplate(false)')+(step<4?btn(ui("下一步"),'nextStep('+(step+1)+')','primary'):btn(ui("提交审核"),'persistTemplate(true)','primary')):'')+'</div></div><div id="preview" class="panel">'+preview(t)+'</div></div>';
+ return '<h1>'+(!edit?ui("模板详情"):privateTemplateTitle())+'</h1><p class="muted">'+esc(account()?.name)+' · '+esc(t.ba)+' · v'+t.version+' · '+getStatuses()[t.status]+'</p>'+(edit?'<div class="step">'+[ui("基本信息"),ui("配置内容"),ui("参数示例"),ui("核对送审")].map((s,i)=>btn((i+1)+'. '+s,'nextStep('+(i+1)+')',i+1===step?'on':'',i+1>step||(i===2&&!components(t).some(c=>c.parameters.length))?'disabled':'aria-current="'+(i+1===step?'step':'false')+'"')).join('')+'</div>':'')+'<div class="columns"><div class="panel">'+form+'<div class="toolbar">'+btn(ui("返回模板列表"),"go('templates')")+(edit?(step>1?btn(ui("上一步"),'nextStep('+(step-1)+')'):'')+btn(ui("保存草稿"),'persistTemplate(false)')+(step<4?btn(ui("下一步"),'nextStep('+(step+1)+')','primary'):btn(ui("提交审核"),'persistTemplate(true)','primary')):'')+'</div></div><div id="preview" class="panel">'+preview(t)+'</div></div>';
 }
-function setVariable(k,name,value){const v=draft.vars[k]??={max:64,example:''};v[name]=value;refreshPreview()}
+function exampleSummary(value){
+ return value?.trim()?ui('审核示例')+' · '+value:L('请补充审核示例','Add a review example','Informe um exemplo para análise');
+}
+function parameterExamples(t){
+ const fields=components(t).flatMap(c=>c.parameters.map(p=>{
+  const key=c.type+':'+p.parameter_name;
+  const type=p.type==='text'?L('文本','Text','Texto'):p.type;
+  const required=L('发送时必填','Required when sending','Obrigatório no envio');
+  const legend='<legend><code>'+esc(key)+'</code> · '+esc(type)+' · '+esc(required)+'</legend>';
+  if(p.type!=='text')return '<fieldset>'+legend+note(L('发送时提供已上传媒体的 ID。','Supply the uploaded media ID when sending.','Informe o ID da mídia enviada no envio da mensagem.'))+'</fieldset>';
+  const v=t.vars[key]||{};
+  const attrs=name=>'data-var-key="'+esc(key)+'" data-field="'+name+'" oninput="updateParameterExample(this)"';
+  const example='<details class="param-example" '+(v.example?.trim()?'':'open')+'><summary>'+esc(exampleSummary(v.example))+'</summary>'+q(ui('审核示例'),v.example,'required '+attrs('example'))+'</details>';
+  const limits='<details class="param-limits"><summary>'+esc(L('发送约束','Send constraints','Restrições de envio'))+'</summary>'+q(ui('最大长度'),v.max??p.maxLength,'type="number" min="1" '+attrs('max'))+q(ui('允许值（可选，逗号分隔）'),v.allowed,attrs('allowed'))+'</details>';
+  return '<fieldset>'+legend+example+limits+'</fieldset>';
+ }));
+ return '<h3>'+esc(ui('参数示例'))+'</h3>'+note(L('示例用于审核和预览。发送时按变量名传入实际值。','Examples are for review and preview. Supply actual values by variable name when sending.','Os exemplos servem para análise e prévia. No envio, informe os valores reais pelo nome da variável.'))+fields.join('');
+}
+function updateParameterExample(input){
+ const key=input.dataset.varKey,name=input.dataset.field;
+ const v=draft.vars[key]??={max:64,example:''};
+ v[name]=name==='max'?Number(input.value):input.value;
+ if(name==='example')input.closest('details').querySelector('summary').textContent=exampleSummary(input.value);
+ refreshPreview();
+}
 function sendFields(t){
  return components(t).flatMap(c=>c.parameters.map(p=>{
    const k=c.type+':'+p.parameter_name;
