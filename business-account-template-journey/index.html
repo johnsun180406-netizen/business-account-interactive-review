@@ -69,6 +69,7 @@ nav{align-self:start}
 .chat .choice-sheet{bottom:18px;max-height:75%;overflow:auto}
 .mine-toolbar .request-template{background:#ffd65a;border-color:#c58d13;color:#30230a;font-weight:700}.mine-toolbar .request-template:hover{background:#ffca30}.mine-toolbar .request-template:focus-visible{outline:3px solid #805900;outline-offset:3px}
 .bubble.tracking-open>:not(.tracking-demo){display:none}.tracking-demo[hidden]{display:none}.tracking-demo{padding:8px 0}.tracking-demo strong{display:block;margin-bottom:8px}
+.tracking-state{margin-top:12px}.tracking-demo h3{margin:0}.tracking-parcels{list-style:none;padding:0}.tracking-parcels li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
 </style></head><body><header><div class="brand"><button id="navToggle" aria-controls="nav" aria-expanded="false" onclick="toggleNav()">☰</button><i>P</i><span id="brandName"></span></div><div class="language-control"><span id="reviewBadge" class="status"></span><label for="uiLanguage" id="langLabel"></label><select id="uiLanguage" onchange="switchLanguage(this.value)"><option value="zh-CN">中文</option><option value="en-US">English</option><option value="pt-BR">Português (Brasil)</option></select></div></header><main><nav id="nav" aria-label="控制台导航"></nav><section id="root"></section></main>
 <script>let uiLang='zh-CN';
 try{const saved=localStorage.getItem('phiz-template-journey-language');if(['zh-CN','en-US','pt-BR'].includes(saved))uiLang=saved}catch{}
@@ -990,11 +991,16 @@ function save(){try{
 function switchLanguage(value){
  if(!['zh-CN','en-US','pt-BR'].includes(value))return;
  const transient=['newApp','callback','reason','sandboxTo'].map(id=>[id,document.getElementById(id)?.value]);
+ const openTrackingKey=root.querySelector('.tracking-demo:not([hidden])')?.dataset.trackingKey;
  const guideOpen=Boolean(document.querySelector('#apiGuide .panel'));
  const opened=Array.from(root.querySelectorAll('details')).map(el=>el.open);
  uiLang=value;
  try{localStorage.setItem('phiz-template-journey-language',value)}catch{}
  render();
+ if(openTrackingKey){
+  const panel=[...root.querySelectorAll('.tracking-demo')].find(el=>el.dataset.trackingKey===openTrackingKey);
+  if(panel)openTrackingDemo(panel.previousElementSibling);
+ }
  if(guideOpen)apiGuide();
  root.querySelectorAll('details').forEach((el,i)=>el.open=!!opened[i]);
  for(const [id,v] of transient)if(v!==undefined&&document.getElementById(id))document.getElementById(id).value=v;
@@ -2480,9 +2486,42 @@ editor=function(){
  if(!edit)result=result.replace('<h1>'+tx('模板详情')+'</h1>','<h1>'+tx('模板详情')+'</h1><p>'+pill(tx(t.standardApproval?'标准模板':'已通过'),true)+' '+versionAvailability(t)+'</p>');
  return result.replaceAll("go('templates')","showTab('"+templateTab+"')");
 };
+const trackingPhoneStates=new Map();
+const trackingPhoneState=key=>trackingPhoneStates.get(key)||'linked';
+function trackingStateControl(key){
+ const state=trackingPhoneState(key);
+ return '<label class="tracking-state">'+esc(L('预览条件 · 收件人手机号','Preview setting · Recipient phone','Condição da prévia · Celular do destinatário'))+
+  '<select data-tracking-state="'+esc(key)+'" onchange="setTrackingPhoneState(this.dataset.trackingState,this.value)">'+
+  option('linked',L('已绑定','Linked','Vinculado'),state)+option('unlinked',L('未绑定','Not linked','Não vinculado'),state)+'</select></label>';
+}
+function renderTrackingPanel(panel){
+ const linked=trackingPhoneState(panel.dataset.trackingKey)==='linked';
+ const title=linked?L('我的快递','My parcels','Minhas encomendas'):L('绑定手机号查快递','Link your number to track parcels','Vincule seu celular para rastrear encomendas');
+ const content=linked?'<ul class="tracking-parcels">'+[
+  ['BR-1048',L('派送中','Out for delivery','Saiu para entrega')],
+  ['BR-1026',L('已签收','Delivered','Entregue')]
+ ].map(([number,status])=>'<li><b>'+esc(number)+'</b><span>'+esc(status)+'</span></li>').join('')+'</ul>':
+  '<p>'+esc(L('绑定寄件或收件时预留的手机号，即可查看该号码关联的快递。','Link the number you provided when sending or receiving parcels to see the shipments associated with it.','Vincule o celular informado ao enviar ou receber encomendas para consultar os envios associados a ele.'))+'</p>'+
+  note(L('示例手机号','Sample phone number','Número de exemplo')+' · •••• 4826')+
+  viewButton(L('使用示例号码绑定','Link sample number','Vincular número de exemplo'),"setTrackingPhoneState(this.closest('.tracking-demo').dataset.trackingKey,'linked')",'primary');
+ panel.innerHTML='<h3 tabindex="-1">'+esc(title)+'</h3>'+note(L('小程序页面预览','Mini App page preview','Prévia da página do Mini App')+' · '+panel.dataset.appId)+content+
+  viewButton(L('返回消息','Back to message','Voltar à mensagem'),'closeTrackingDemo(this)');
+}
+function setTrackingPhoneState(key,state){
+ if(!['linked','unlinked'].includes(state))return;
+ trackingPhoneStates.set(key,state);
+ document.querySelectorAll('[data-tracking-state]').forEach(el=>{if(el.dataset.trackingState===key)el.value=state});
+ for(const panel of document.querySelectorAll('.tracking-demo:not([hidden])')){
+  if(panel.dataset.trackingKey!==key)continue;
+  const focused=panel.contains(document.activeElement);
+  renderTrackingPanel(panel);
+  if(focused)panel.querySelector('h3').focus();
+ }
+}
 function openTrackingDemo(button){
  const bubble=button.closest('.bubble'),panel=button.nextElementSibling;
- panel.hidden=false;bubble.classList.add('tracking-open');panel.querySelector('button').focus();
+ renderTrackingPanel(panel);
+ panel.hidden=false;bubble.classList.add('tracking-open');panel.querySelector('h3').focus();
 }
 function closeTrackingDemo(button){
  const panel=button.closest('.tracking-demo');
@@ -2581,7 +2620,7 @@ preview=function(t){
  result=result.replace(/<a href="([^"]*)" target="_blank" rel="noopener noreferrer">([\s\S]*?)<\/a>/g,
   (_,url,label)=>'<button type="button" onclick="demoAction(this)" data-result="'+url+'">'+label+'</button>');
  const action=(label,value)=>'<button type="button" '+(value?'onclick="demoAction(this)" data-result="'+esc(value)+'"':'disabled')+'>'+esc(label)+'</button>';
- let controls='';
+ let controls='',trackingSetting='';
  if(t.grouped){
   const list=t.grouped;
   controls='<button type="button" aria-haspopup="dialog" aria-expanded="false" onclick="openChoices(this)">'+esc(list.label||tx('列表消息'))+'</button>'+
@@ -2594,18 +2633,17 @@ preview=function(t){
  if(t.mini){
   const rule=trackingRule(t),bound=boundMiniApps(t.ba).includes(t.mini.appId)&&t.mini.route;
   if(rule&&bound&&!bindingResult(rule,{appId:t.mini.appId,target:t.mini.route},t.ba).error){
+   const key=t.ba+'|'+t.mini.appId;
+   trackingSetting=trackingStateControl(key);
    controls='<button type="button" onclick="openTrackingDemo(this)">'+esc(t.mini.label)+'</button>'+
-    '<section class="tracking-demo" hidden><strong>'+esc(L('我的快递','My parcels','Minhas encomendas'))+'</strong>'+
-    note(L('小程序页面预览','Mini App page preview','Prévia da página do Mini App')+' · '+t.mini.appId)+
-    '<p>'+esc(L('示例运单 BR-1048 · 派送中','Sample parcel BR-1048 · Out for delivery','Encomenda de exemplo BR-1048 · Saiu para entrega'))+'</p>'+
-    viewButton(L('返回消息','Back to message','Voltar à mensagem'),'closeTrackingDemo(this)')+'</section>';
+    '<section class="tracking-demo" data-tracking-key="'+esc(key)+'" data-app-id="'+esc(t.mini.appId)+'" hidden></section>';
   }else controls=action(t.mini.label||tx('小程序'),!rule&&bound?t.mini.appId+' · '+t.mini.route+(t.mini.params?'?'+t.mini.params:''):'');
  }
  if(hasCopyCode(t)){
   const code=declaresCode(t)?t.vars['body:code']?.example||'':'';
   controls+='<button type="button" onclick="copyDemoCode(this)" data-code="'+esc(code)+'" '+(/^\d{6}$/.test(code)?'':'disabled')+'>'+esc(t.actionPolicy?.rules.find(r=>r.kind==='copy')?.label||tx('复制验证码'))+'</button>';
  }
- return result.replace('</div><output aria-live="polite">',controls+'</div><output aria-live="polite">')+targetPreview(t);
+ return result.replace('</div><output aria-live="polite">',controls+'</div><output aria-live="polite">')+trackingSetting+targetPreview(t);
 };
 
 
