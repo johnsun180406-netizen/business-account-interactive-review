@@ -67,6 +67,7 @@ nav{align-self:start}
 .chat>.thread{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;background-color:#f4f1ea}
 .chat>.chat-head{min-width:0;padding:8px 12px}.chat-head>div{min-width:0;overflow-wrap:anywhere}
 .chat .choice-sheet{bottom:18px;max-height:75%;overflow:auto}
+.mine-toolbar .request-template{background:#ffd65a;border-color:#c58d13;color:#30230a;font-weight:700}.mine-toolbar .request-template:hover{background:#ffca30}.mine-toolbar .request-template:focus-visible{outline:3px solid #805900;outline-offset:3px}
 </style></head><body><header><div class="brand"><button id="navToggle" aria-controls="nav" aria-expanded="false" onclick="toggleNav()">☰</button><i>P</i><span id="brandName"></span></div><div class="language-control"><span id="reviewBadge" class="status"></span><label for="uiLanguage" id="langLabel"></label><select id="uiLanguage" onchange="switchLanguage(this.value)"><option value="zh-CN">中文</option><option value="en-US">English</option><option value="pt-BR">Português (Brasil)</option></select></div></header><main><nav id="nav" aria-label="控制台导航"></nav><section id="root"></section></main>
 <script>let uiLang='zh-CN';
 try{const saved=localStorage.getItem('phiz-template-journey-language');if(['zh-CN','en-US','pt-BR'].includes(saved))uiLang=saved}catch{}
@@ -1300,7 +1301,7 @@ function nextStep(n){
 }
 const field=(label,key,attrs='')=>q(label,key==='name'?templateTitle(draft):draft[key],attrs+' oninput="setField(\''+key+'\',this.value)"');
 const area=(label,key)=>'<label>'+label+'<textarea oninput="setField(\''+key+'\',this.value)">'+esc(draft[key])+'</textarea></label>';
-function setField(key,value){draft[key]=value;refreshPreview()}
+function setField(key,value){if(['body','footer','header'].includes(key))markPreviewEdit(key);draft[key]=value;refreshPreview()}
 function headerChange(){draft.headerType=document.querySelector('#headerType').value;render()}
 async function uploadImage(input){
  const t=draft,file=input.files[0];
@@ -1322,7 +1323,7 @@ function actionField(label,i,key,opt=-1){
  const hintId='link-id-hint-'+i;
  return q(label,row[key],handler+placeholder+' aria-describedby="'+hintId+'"')+'<small id="'+hintId+'">'+esc(L('动作 ID 在同一模板内必须唯一。','Action IDs must be unique within a template.','O ID da ação deve ser único dentro do modelo.'))+'</small>';
 }
-function changeAction(i,opt,key,value){const b=draft.buttons[i];(opt<0?b:b.options[opt])[key]=value;refreshPreview()}
+function changeAction(i,opt,key,value){const b=draft.buttons[i];markPreviewEdit('buttons.'+i+(opt<0?'':'.options.'+opt)+'.'+key);(opt<0?b:b.options[opt])[key]=value;refreshPreview()}
 function moveAction(i,delta){const rows=draft.buttons;[rows[i],rows[i+delta]]=[rows[i+delta],rows[i]];render()}
 function addAction(type){if(draft.shape==='otp')return;const list=type==='List';if(list)type='Submit';draft.buttons.push({type,id:'',label:'',text:'',url:'',options:list?[{id:'',label:''},{id:'',label:''}]:[]});render()}
 function actionsForm(){
@@ -1357,6 +1358,7 @@ function parameterExamples(t){
 function updateParameterExample(input){
  const key=input.dataset.varKey,name=input.dataset.field;
  const v=draft.vars[key]??={max:64,example:''};
+ if(name==='example')markPreviewEdit('vars.'+key+'.example');
  v[name]=name==='max'?Number(input.value):input.value;
  if(name==='example')input.closest('details').querySelector('summary').textContent=exampleSummary(input.value);
  refreshPreview();
@@ -1777,10 +1779,10 @@ function templateTitle(item){
 const sampleLang=()=>uiLang==='pt-BR'?'pt-PT':uiLang;
 const act=(label,id)=>({type:'QuickReply',id,label,text:label});
 const linkAct=(label,id,url)=>({type:'Link',id,label,url});
-function sampleRecord(e){
- const lg=({'zh-CN':0,'en-US':1,'pt-PT':2})[e.language]??langIndex();
+function sampleRecord(e,language=e.language||sampleLang()){
+ const lg=languageIndex(language);
  const L=(...values)=>values[lg];
- const t={id:id('tpl'),ba:state.accountId,status:'draft',version:1,code:e.id,name:e.label[lg],category:e.cat,language:sampleLang(),
+ const t={id:id('tpl'),ba:state.accountId,status:'draft',version:1,code:e.id,name:e.label[lg],category:e.cat,language,sampleLanguage:language,
   headerType:'none',header:'',asset:null,mediaName:'',body:e.body?.[lg]||'',footer:'',buttons:[],vars:{},
   industry:industryOf(e),scenario:e.scenario,shape:e.shape,trigger:e.description||triggerExamples[e.scenario]?.[lg]||'',sourceId:e.id};
  const token=tokens(t.body)[0];
@@ -1789,7 +1791,6 @@ function sampleRecord(e){
  if(e.shape==='reply')t.buttons=e.cat==='UTILITY'
   ?[act(L('查询进度','Track order','Rastrear pedido'),'track'),act(L('联系客服','Contact support','Falar com o suporte'),'support')]
   :[act(L('参加活动','Join event','Participar do evento'),'join'),act(L('暂不参加','Not attending','Não vou participar'),'decline')];
- if(e.language)t.language=e.language;
  if(e.shape==='otp')configureOtp(t);
  for(const field of e.requiredFields||[])if(field.example)t.vars['body:'+field.key]={max:80,example:field.example[lg]};
  if(e.shape==='url'){
@@ -2090,7 +2091,7 @@ function templateTable(){
  const toolbar='<div class="mine-toolbar"><form class="mine-filters" onsubmit="queryMine(event)">'+
   filterSelect(tx('应用'),'mineApp',appLabels,mineInputs.app)+filterSelect(tx('商业号'),'mineBa',baLabels,mineInputs.ba)+
   filterSelect(tx('审核状态'),'myReview',reviews,mineInputs.review)+filterSelect(tx('可用状态'),'myAvailability',uses,mineInputs.availability)+
-  '<button type="submit" class="primary">'+esc(L('查询','Search','Consultar'))+'</button></form>'+viewButton(L('申请新模板','Request a new template','Solicitar novo modelo'),'openMineLibrary()')+'</div>';
+  '<button type="submit" class="primary">'+esc(L('查询','Search','Consultar'))+'</button></form>'+viewButton(L('申请新模板','Request a new template','Solicitar novo modelo'),'openMineLibrary()','primary request-template')+'</div>';
  const items=[];
  for(const r of records){
   const appOwner=owners.get(r.ba);
@@ -2308,7 +2309,7 @@ function insertBodyVariable(event){
   body.value+=(body.value&&!body.value.endsWith('\n')?'\n':'')+label+(draft.language==='zh-CN'?'：':': ')+token;
  }else body.setRangeText(token,body.selectionStart,body.selectionEnd,'end');
  const parameter=draft.vars['body:'+key]??={max:64};
- parameter.example=example;setField('body',body.value);
+ markPreviewEdit('vars.body:'+key+'.example');parameter.example=example;setField('body',body.value);
  form.closest('dialog').close();body.focus();
 }
 function contentEditor(t){
@@ -2338,6 +2339,7 @@ function formatField(prefix,key,label,record){
 function editFormat(path,key,value){
  if(key==='appId'&&value&&!boundMiniApps(draft.ba).includes(value))return;
  const object=path.split('.').reduce((obj,field)=>obj[field],draft);
+ markPreviewEdit(path+'.'+key);
  object[key]=value;
  if(key==='appId'){
   object.route='';if('params' in object)object.params='';
@@ -2478,7 +2480,7 @@ async function copyDemoCode(button){
  }
 }
 function draftPreviewSample(t){
- if(t!==draft||t.layout||t.status!=='draft'||step!==1||t.shape==='otp')return null;
+ if(t!==draft||t.sourceId||t.layout||t.status!=='draft'||step!==1||t.shape==='otp')return null;
  const configured={
   reply:()=>t.buttons.some(b=>b.type==='QuickReply'&&b.label.trim()&&b.text.trim()),
   url:()=>t.buttons.some(b=>b.type==='Link'&&b.label.trim()&&https(b.url)),
@@ -2511,9 +2513,47 @@ function draftPreviewSample(t){
   headerType:t.headerType==='none'?sample.headerType:t.headerType,header:t.header,mediaName:t.mediaName||sample.mediaName,asset:t.asset,footer:t.footer,
   ...(fallbackActions?{}:{buttons:t.buttons,grouped:t.grouped,cards:t.cards,mini:t.mini})};
 }
+function markPreviewEdit(path){
+ if(draft?.sourceId)(draft.previewEdits??={})[path]=true;
+}
+function localizedPreview(t){
+ const entry=catalog.find(e=>e.id===t.sourceId);
+ if(!entry)return t;
+ const language=t.sampleLanguage||t.language,targetLanguage=sampleLang();
+ if(language===targetLanguage&&t.language===targetLanguage)return t;
+ const before=sampleRecord(entry,language),after=sampleRecord(entry,targetLanguage);
+ // Recreate only the optional lines actually included in this version.
+ for(const f of entry.optionalFields||[]){
+  if(!t.vars['body:'+f.key]||!tokens(t.body).includes(f.key))continue;
+  for(const sample of [before,after]){
+   const i=languageIndex(sample.language);
+   sample.body+='\n'+f.label[i]+(i===0?'：':': ')+'{{'+f.key+'}}';
+   sample.vars['body:'+f.key]={example:f.example[i]};
+  }
+ }
+ function translate(value,original,localized,path){
+  if(t.previewEdits?.[path]||original==null||localized==null)return value;
+  if(typeof value==='string')return value===original&&typeof localized==='string'?localized:value;
+  if(Array.isArray(value)&&Array.isArray(original)&&Array.isArray(localized)){
+   return value.map((v,i)=>{
+    const j=v?.id?original.findIndex(x=>x.id===v.id):i;
+    return translate(v,original[j],localized[j],path+'.'+i);
+   });
+  }
+  if(!value||typeof value!=='object'||typeof original!=='object')return value;
+  const copy={...value};
+  for(const key of Object.keys(original))if(Object.hasOwn(copy,key))copy[key]=translate(copy[key],original[key],localized[key],path+'.'+key);
+  return copy;
+ }
+ const result={...t};
+ for(const part of ['body','footer','header','buttons','grouped','cards','mini','actionPolicy','vars']){
+  if(t[part]!=null)result[part]=translate(t[part],before[part],after[part],part);
+ }
+ return result;
+}
 preview=function(t){
  const sample=draftPreviewSample(t);
- if(sample)t=sample;
+ t=sample||localizedPreview(t);
  let result=priorPreview(t);
  if(sample)result=result.replace('</h2>','</h2>'+note(L('模拟示例 · 填写内容后实时更新','Example preview · updates as you fill in the form','Prévia de exemplo · atualiza durante o preenchimento')));
  result=result.replace(/<a href="([^"]*)" target="_blank" rel="noopener noreferrer">([\s\S]*?)<\/a>/g,
@@ -2532,7 +2572,7 @@ preview=function(t){
  if(t.mini)controls=action(t.mini.label||tx('小程序'),boundMiniApps(t.ba).includes(t.mini.appId)&&t.mini.route?t.mini.appId+' · '+t.mini.route+(t.mini.params?'?'+t.mini.params:''):'');
  if(hasCopyCode(t)){
   const code=declaresCode(t)?t.vars['body:code']?.example||'':'';
-  controls+='<button type="button" onclick="copyDemoCode(this)" data-code="'+esc(code)+'" '+(/^\d{6}$/.test(code)?'':'disabled')+'>'+esc(copyCodeLabel(t))+'</button>';
+  controls+='<button type="button" onclick="copyDemoCode(this)" data-code="'+esc(code)+'" '+(/^\d{6}$/.test(code)?'':'disabled')+'>'+esc(t.actionPolicy?.rules.find(r=>r.kind==='copy')?.label||tx('复制验证码'))+'</button>';
  }
  return result.replace('</div><output aria-live="polite">',controls+'</div><output aria-live="polite">')+targetPreview(t);
 };
@@ -2612,7 +2652,10 @@ function sandboxPage(){
  })).join('');
  const displayed=structuredClone(t);
  if(m?.status==='delivered'){
-  for(const [k,v] of Object.entries(m.values))if(displayed.vars[k])displayed.vars[k].example=v;
+  for(const [k,v] of Object.entries(m.values))if(displayed.vars[k]){
+   displayed.vars[k].example=v;
+   (displayed.previewEdits??={})['vars.'+k+'.example']=true;
+  }
  }
  return '<div class="columns">'+slot(tx('沙箱试发'),pill(tx('演示环境'))+note(templateTitle(t)+' · '+t.language+' · v'+t.version)+note(industryTitle()+' · '+industryLabel(t))+
   (m?messageReceipt(m):'<form onsubmit="testAccepted(event)">'+q(tx('收件人'),'sandbox-user-01','id="sandboxTo" required')+fields+
