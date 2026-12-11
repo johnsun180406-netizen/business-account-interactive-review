@@ -1630,7 +1630,6 @@ function usageComparison(u){
  const label=u.base.kind==='template'?L('原模板描述','Previous template description','Descrição anterior do modelo'):L('历史审核原文','Previously reviewed text','Texto analisado anteriormente');
  return '<fieldset><legend>'+esc(L('模板描述有修改','Template description changed','Descrição do modelo alterada'))+'</legend><strong>'+esc(label)+'</strong>'+display(before)+'<strong>'+esc(L('本次申请','This request','Esta solicitação'))+'</strong>'+display(after)+'</fieldset>';
 }
-let expandedMessageId='';
 const sandboxMessages=()=>state.sandboxMessages??=[];
 let catalogFilters={query:'',cat:'',shape:'',industry:''};
 
@@ -1934,7 +1933,6 @@ function saveTemplateUse(ba){
  if(previous===undefined)delete caps[ba];else caps[ba]=previous;
  return false;
 }
-const messageLogTitle=()=>L('沙箱发送记录','Sandbox send history','Histórico de envios de teste');
 toggleCapability=function(ba){
  if(linked().find(x=>x.ba===ba)?.enabled)priorCap(ba);
 };
@@ -1959,7 +1957,7 @@ function reviewChanges(r){
 function merchantReviewResult(id){
  const r=appRecords().find(q=>q.id===id&&linked().some(l=>l.ba===q.ba));
  if(!r)return;
- state.accountId=r.ba;go('templates');requestReview='';showTab('requests');showRequest(id);
+ state.accountId=r.ba;go('templates');showRequest(id);
 }
 function reviewCard(r){
  const record=state.records.find(t=>t.id===r.versionId);
@@ -2040,19 +2038,6 @@ function versionAvailability(r){
 function filterSelect(label,id,labels,value){
  return select(label,id,[['',L('全部','All','Todos')],...Object.entries(labels)],value);
 }
-function myScope(){
- const choices=state.links.flatMap(link=>{
-  const ba=accounts.find(a=>a.id===link.ba);
-  return ba&&state.apps.some(a=>a.id===link.app)?[[link.ba,ba.name+' · '+link.ba]]:[];
- });
- if(!state.accountId)choices.unshift(['','—']);
- return '<div class="grid">'+select(tx('当前应用'),'appScope',[['',tx('选择应用')],...state.apps.map(a=>[a.id,a.name+' · '+a.id])],state.appId)+select(tx('当前商业号'),'myAccountScope',choices,state.accountId)+'</div>';
-}
-function switchMyAccount(ba){
- const link=state.links.find(l=>l.ba===ba);
- if(!link)return;
- document.getElementById('appScope').value=link.app;scopeChange();
-}
 function templateTable(){
  const reviews=reviewLabels(),uses=availabilityLabels();
  const apps=new Map(state.apps.filter(a=>a.config).map(a=>[a.id,a]));
@@ -2079,11 +2064,11 @@ function templateTable(){
   let actions='';
   const rowButton=(label,action,cls='')=>viewButton(label,"if(mineScope('"+r.ba+"')){"+action+"}",cls);
   if(review!=='approved'){
-   actions=req?rowButton(tx('查看详情'),"showTab('requests');requestSelection='"+req.id+"';render()"):rowButton(tx('查看详情'),"openTemplate('"+r.id+"')");
+   actions=req?rowButton(tx('查看详情'),"showRequest('"+req.id+"')"):rowButton(tx('查看详情'),"openTemplate('"+r.id+"')");
   }else{
    const busy=requests.some(q=>q.status==='pending'&&sameTemplate(q,r));
    const current=records.find(x=>sameTemplate(x,r)&&x.status==='active'),newer=records.some(x=>approved(x)&&sameTemplate(x,r)&&x.version>r.version);
-   actions=rowButton(tx('查看详情'),"openTemplate('"+r.id+"')");
+   actions=rowButton(tx('查看详情'),req?"showRequest('"+req.id+"')":"openTemplate('"+r.id+"')");
    if(blocked&&r.standardApproval)actions+=rowButton(tx('查看模板'),"showTab('library');catalogSelection='"+r.sourceId+"';render()");
    if(r.status==='active'){
     if(!blocked&&categoryCanSend(r.category))actions+=rowButton(tx('沙箱试发'),"startSandbox('"+r.id+"')");
@@ -2105,10 +2090,8 @@ function templateTable(){
  const empty='<tr><td colspan="'+headers.length+'">'+esc(L('没有符合条件的模板。','No matching templates.','Nenhum modelo encontrado.'))+'</td></tr>';
  return '<section class="panel">'+toolbar+'<div class="scroll"><table class="mine-results"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+(shown.map(x=>x.html).join('')||empty)+'</tbody></table></div>'+minePager(items.length,pages)+'</section>';
 }
-let requestReview='';
 const returnedRequest=r=>r&&['more','rejected'].includes(r.status);
 const retryLabel=()=>L('修改并重新提交','Edit and resubmit','Editar e reenviar');
-const publicAccountRequests=()=>publicRequests().filter(r=>r.app===state.appId&&r.ba===state.accountId);
 function showRequest(id){requestSelection=id;render()}
 function reasonNote(r){
  return returnedRequest(r)&&r.reason?'<p class="notice"><strong>'+esc(tx('处理意见'))+'</strong> · '+esc(r.reason)+'</p>':'';
@@ -2119,36 +2102,6 @@ function latestPrivateReturn(r){
 function privateRetry(r){
  return latestPrivateReturn(r)?viewButton(retryLabel(),"startRevision('"+r.versionId+"','"+r.id+"')"):'';
 }
-function requestPage(){
- const privateList=currentRequests(),publicList=publicAccountRequests();
- const activationList=openStates().filter(r=>r.app===state.appId&&r.ba===state.accountId);
- const selectedPrivate=privateList.find(r=>r.id===requestSelection);
- if(selectedPrivate&&rows().some(t=>t.id===selectedPrivate.versionId))return privateRequestDetail(selectedPrivate);
- const published=publicList.find(r=>r.id===requestSelection);
- if(published)return '<div class="columns">'+slot(publicTitle(published.kind),pill(publicStatus(published.status),published.status==='published')+publicRequestSummary(published)+reasonNote(published)+
-  (published.previous?viewButton(tx('上一条申请'),"showRequest('"+published.previous+"')"):'')+'<div class="toolbar">'+viewButton(tx('申请记录'),"showRequest('')")+(published.status==='published'&&legalApp()?viewButton(tx('查看模板'),"showTab('library');catalogSelection='"+published.entryId+"';render()"):'')+'</div>')+slot(tx('收件端预览'),publicPreview(published))+'</div>';
- const entries=[];
- const detail=r=>viewButton(tx('查看详情'),"showRequest('"+r.id+"')");
- const add=(r,kind,title,actions)=>{
-  const status=r.status==='published'?'approved':r.status;
-  if(!requestReview||status===requestReview)entries.push({r,kind,title,status,actions});
- };
- for(const r of privateList)add(r,L('专用模板','Account template','Modelo da conta'),r.name,detail(r)+privateRetry(r));
- for(const r of publicList)add(r,publicTitle(r.kind),r.name,detail(r));
- for(const r of activationList){
-  if(r.status==='approved')add(r,tx('开通申请'),r.businessScope||r.context||tx('开通申请'),'');
- }
- const labels=reviewLabels();
- const filter=filterSelect(tx('审核状态'),'requestReview',labels,requestReview);
- const toolbar='<div class="mine-toolbar"><div class="mine-filters">'+filter+'</div></div>';
- const empty=requestReview?L('没有符合该审核状态的申请。','No requests match this review status.','Nenhuma solicitação com este status.'):L('当前商业号还没有申请记录。','This account has no requests yet.','Esta conta ainda não tem solicitações.');
- if(!entries.length)return '<section class="panel">'+toolbar+note(empty)+(requestReview?viewButton(L('清除状态筛选','Clear status filter','Limpar filtro de status'),"requestReview='';render()"):'')+'</section>';
- entries.reverse().sort((a,b)=>(b.r.at||'').localeCompare(a.r.at||''));
- const headers=[tx('模板'),L('申请类型','Request type','Tipo de solicitação'),industryTitle(),tx('请求编号'),tx('版本'),tx('审核状态'),tx('处理意见'),tx('提交时间'),tx('操作')];
- const table=entries.map(({r,kind,title,status,actions})=>'<tr><td>'+esc(title)+(r.language?'<br>'+esc(r.language):'')+'</td><td>'+esc(kind)+'</td><td>'+esc(r.businessScope||kind===tx('开通申请')?'—':industryLabel(r))+'</td><td><code>'+esc(r.id)+'</code></td><td>'+esc(r.version?'v'+r.version:'—')+'</td><td>'+pill(r.status==='published'?publicStatus(r.status):labels[status],status==='approved')+'</td><td class="review-reason">'+esc(r.reason||'—')+'</td><td>'+esc(r.at?timeLabel(r.at):'—')+'</td><td><div class="toolbar row-actions">'+actions+'</div></td></tr>').join('');
- return '<section class="panel">'+toolbar+'<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+table+'</tbody></table></div></section>';
-}
-
 function privateRequestDetail(r){
   const record=rows().find(x=>x.id===r.versionId);
   if(!record)return '';
@@ -2159,7 +2112,7 @@ function privateRequestDetail(r){
   return '<div class="columns">'+slot(tx('申请详情'),'<p><strong>'+esc(r.name)+'</strong> '+pill(statusForRequest(r.status),r.status==='approved')+'</p>'+
    '<dl class="review-summary"><dt>'+esc(tx('请求编号'))+'</dt><dd><code>'+esc(r.id)+'</code></dd><dt>'+esc(tx('模板编号'))+'</dt><dd>'+esc(r.code)+' · '+esc(r.language)+' · v'+r.version+'</dd><dt>'+esc(industryTitle())+'</dt><dd>'+esc(industryLabel(record))+'</dd><dt>'+esc(tx('提交时间'))+'</dt><dd>'+esc(timeLabel(r.at))+'</dd>'+(active?'<dt>'+esc(tx('已有生效版本'))+'</dt><dd>v'+active.version+'</dd>':'')+
    (r.previous?'<dt>'+esc(tx('上一条申请'))+'</dt><dd>'+viewButton(r.previous,"requestSelection='"+r.previous+"';render()")+'</dd>':'')+(follow?'<dt>'+esc(L('后续申请','Following request','Solicitação seguinte'))+'</dt><dd>'+viewButton(follow.id,"showRequest('"+follow.id+"')")+'</dd>':'')+'</dl>'+usageComparison(r.snapshot?.usage)+decisionInfo(r)+(!r.decidedAt?reasonNote(r):'')+(r.status==='approved'?versionAvailability(record):'')+
-   '<div class="toolbar">'+viewButton(tx('申请记录'),"requestSelection='';render()")+privateRetry(r)+reviewDemo+(canEnable?viewButton(tx('启用'),"activateTemplate('"+record.id+"')",'primary'):'')+(r.status==='approved'?viewButton(tx('我的模板'),"showTab('mine')"):'')+'</div>')+
+   '<div class="toolbar">'+viewButton(tx('我的模板'),"showTab('mine')")+privateRetry(r)+reviewDemo+(canEnable?viewButton(tx('启用'),"activateTemplate('"+record.id+"')",'primary'):'')+(r.status==='approved'?viewButton(tx('模板详情'),"openTemplate('"+record.id+"')"):'')+'</div>')+
    '<div class="panel">'+preview(record)+'</div></div>';
 }
 newTemplate=function(){
@@ -2204,9 +2157,11 @@ templatesPage=function(){
  const current='<div class="workspace-crumb">'+esc(tx('应用与开发'))+' / '+esc(tx('商业号'))+'</div>';
  if(draft&&legalApp())return current+reasonNote(currentRequests().find(r=>r.id===draft.previous))+editor();
  if(testRecord&&legalApp())return current+sandboxPage();
+ const selected=requestSelection&&legalApp()&&currentRequests().find(r=>r.id===requestSelection);
+ if(selected)return current+privateRequestDetail(selected);
  return current+'<div class="workspace-heading"><div><h1>'+esc(tx('消息模板'))+'</h1>'+note(L('在当前商业号内选用、申请和维护模板。','Choose, request and manage templates for this business account.','Selecione, solicite e gerencie modelos desta conta comercial.'))+'</div>' + '</div>'+
- (templateTab==='mine'&&legalApp()?'':templateTab==='requests'?myScope():scoped(true))+(legalApp()?'<nav class="template-tabs" aria-label="'+esc(tx('消息模板'))+'">'+[['mine',tx('我的模板')],['library',tx('模板库')],['requests',tx('申请记录')],['messages',messageLogTitle()]].map(([key,label])=>viewButton(label,"showTab('"+key+"')",'',templateTab===key?'aria-current="page"':'')).join('')+'</nav>'+
- ({mine:templateTable,library:catalogPage,requests:requestPage,messages:messageLogPage}[templateTab])():catalogSelection?catalogPage():'<div class="workspace-setup">'+setupGuidance()+'</div><section><h2>'+esc(tx('消息样例'))+'</h2>'+catalogCards(catalog.filter(e=>e.featured))+'</section>');
+ (templateTab==='mine'&&legalApp()?'':scoped(true))+(legalApp()?'<nav class="template-tabs" aria-label="'+esc(tx('消息模板'))+'">'+[['mine',tx('我的模板')],['library',tx('模板库')]].map(([key,label])=>viewButton(label,"showTab('"+key+"')",'',templateTab===key?'aria-current="page"':'')).join('')+'</nav>'+
+ (templateTab==='library'?catalogPage():templateTable()):catalogSelection?catalogPage():'<div class="workspace-setup">'+setupGuidance()+'</div><section><h2>'+esc(tx('消息样例'))+'</h2>'+catalogCards(catalog.filter(e=>e.featured))+'</section>');
 };
 
 
@@ -2433,7 +2388,7 @@ function submitApplication(){
  const value={...structuredClone(draft),status:'pending',snapshot};
  state.records.push(value);inbox().push(request);
  if(!saveTemplateUse(draft.ba)){state.records.pop();inbox().pop();requestError(feedback);return}
- requestReview='pending';showTab('requests');requestSelection=request.id;notice=tx('模板申请已受理');render();
+ showTab('mine');requestSelection=request.id;notice=tx('模板申请已受理');render();
 }
 
 editor=function(){
@@ -2590,7 +2545,6 @@ function simulateMessage(id,next){
  }else if(next==='action'&&m.status==='delivered'&&!m.action&&(t.buttons.length||extended(t))){m.action=true}
  else return;
  if(!save()){sandboxMessages()[sandboxMessages().indexOf(m)]=previous;return requestError(feedback)}
- expandedMessageId=m.id;
  feedback='';render();
 }
 function messageControls(m){
@@ -2608,14 +2562,9 @@ function messageReceipt(m){
   (rev?note(statusForRequest('revoked')+' · '+timeLabel(rev.at)+' · '+rev.reason):'')+
   (m.action?note(L('已模拟收到互动回执','Interaction receipt received','Retorno de interação recebido')):'')+'<div class="toolbar">'+messageControls(m)+'</div>';
 }
-function messageLogPage(){
- const list=scopedMessages().slice().reverse();
- return slot(messageLogTitle(),list.length?list.map(m=>'<details '+(expandedMessageId===m.id?'open':'')+'><summary>'+esc(m.name+' · v'+m.version+' · '+industryLabel(m)+' · '+messageStatus(m.status)+' · '+m.id)+'</summary>'+messageReceipt(m)+'</details>').join(''):
-  note(L('从已启用模板发起沙箱试发后，可在这里跟踪每条消息。','Send a sandbox message from an active template to track it here.','Envie uma mensagem de teste de um modelo ativo para acompanhá-la aqui.')));
-}
 function sandboxPage(){
  const t=rows().find(r=>r.id===testRecord),m=scopedMessages().find(m=>m.id===testSession&&m.templateId===testRecord);
- if(!t||(!m&&t.status!=='active'))return slot(tx('沙箱试发'),note(tx('已停用'))+viewButton(messageLogTitle(),"showTab('messages')")+viewButton(tx('我的模板'),"showTab('mine')"));
+ if(!t||(!m&&t.status!=='active'))return slot(tx('沙箱试发'),note(tx('已停用'))+viewButton(tx('我的模板'),"showTab('mine')"));
  const fields=components(t).flatMap(c=>c.parameters.map(p=>{
   const key=c.type+':'+p.parameter_name;
   return q(esc(key),testInputs[key]||'','oninput="testInputs[\''+key+'\']=this.value"');
@@ -2637,8 +2586,7 @@ accountsPage=function(){
 };
 const oldScopeChange=scopeChange, oldBaChange=baChange;
 function resetWorkspaceScope(){
- myFilters=emptyMineFilters();mineInputs={...myFilters};minePage=1;requestReview='';
- expandedMessageId='';
+ myFilters=emptyMineFilters();mineInputs={...myFilters};minePage=1;
  openForm=false;
  catalogSelection='';
  standardSelection=null;
@@ -2660,8 +2608,6 @@ render=function(){
   linkBa:e=>{accountLinkForm.ba=e.target.value;render()},
   catalogIndustry:e=>{catalogFilters.industry=e.target.value;paintCatalog()},
   applicationIndustry:e=>{if(Object.hasOwn(industries,e.target.value))draft.industry=e.target.value},
-  myAccountScope:e=>switchMyAccount(e.target.value),
-  requestReview:e=>{requestReview=e.target.value;render()},
   mineApp:e=>{mineInputs.app=e.target.value},mineBa:e=>{mineInputs.ba=e.target.value},
   myReview:e=>{mineInputs.review=e.target.value},myAvailability:e=>{mineInputs.availability=e.target.value},
   applicationCategory:e=>changeApplicationCategory(e.target.value)
