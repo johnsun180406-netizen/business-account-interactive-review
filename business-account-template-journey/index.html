@@ -1517,7 +1517,7 @@ const industries={
  education:['教育培训','Education and training','Educação e treinamento'],
  services:['生活服务','Consumer services','Serviços ao consumidor']
 };
-const industryTitle=()=>L('行业大类','Industry','Setor');
+const industryTitle=()=>L('所属行业','Industry','Setor');
 const industryChoices=()=>Object.entries(industries).map(([key,labels])=>[key,labels[langIndex()]]);
 function industryOf(r){
  const direct=r?.industry||r?.snapshot?.industry;
