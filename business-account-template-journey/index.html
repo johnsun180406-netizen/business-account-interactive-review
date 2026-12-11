@@ -15,8 +15,12 @@ main{grid-template-columns:clamp(165px,13vw,235px) minmax(0,1fr);gap:clamp(16px,
 @media(max-width:740px){.columns{display:block}.language-control label{display:none}main{padding:16px}.brand{font-size:15px}body>header{padding:10px}.step{gap:5px}.step button{padding:6px 8px}}
 nav{align-self:start}
 #nav{position:sticky;top:16px;display:grid;gap:3px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;max-height:calc(100vh - 32px);overflow:auto}
-#nav button{width:100%;padding:9px 10px;min-height:38px;display:flex;align-items:center;gap:9px;text-align:start;font-size:14px;border:0;border-radius:6px;background:transparent;color:var(--ink);overflow-wrap:anywhere}
-#nav button[aria-current=page]{background:#dfefe8;color:#135a43;font-weight:650}#nav button:hover{background:#edf5f1}
+#nav button,#nav summary{width:100%;padding:9px 10px;min-height:38px;display:flex;align-items:center;gap:9px;text-align:start;font-size:14px;border:0;border-radius:6px;background:transparent;color:var(--ink);overflow-wrap:anywhere}
+#nav button:disabled{color:var(--muted);opacity:.72;cursor:default}#nav summary{cursor:pointer;list-style:none;font-weight:600}#nav summary::-webkit-details-marker{display:none}
+#nav summary::after{content:'›';margin-inline-start:auto}#nav details[open]>summary::after{transform:rotate(90deg)}
+#nav details{margin:0}#nav .nav-children{margin:2px 0 4px 14px;padding-left:7px;border-left:1px solid var(--line)}
+#nav button[aria-current=page]{background:#dfefe8;color:#135a43;font-weight:650}#nav button:not(:disabled):hover,#nav summary:hover{background:#edf5f1}
+#nav .nav-account{padding:3px 8px 3px 12px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 #navToggle{display:none}
 @media(max-width:920px){#navToggle{display:inline-flex}#nav{display:none}#nav.open{position:fixed;display:grid;top:62px;left:8px;width:min(270px,82vw);z-index:10;max-height:calc(100dvh - 76px);box-shadow:0 8px 28px #213a302b}}
 @media(max-width:740px){#reviewBadge{display:none}}
@@ -913,17 +917,27 @@ function relocalize(value){if(!value)return '';const key=Object.hasOwn(translati
 
 const key='phiz-ba-template-journey-20261211-v1';
 const accounts=[{id:'BA-DEMO-001',name:'PicPay'},{id:'BA-DEMO-002',get name(){return ui("星桥服务")}},{id:'BA-DEMO-003',get name(){return L('星桥门店','Starbridge Store','Loja Starbridge')}}];
+const navExpanded={development:true,governance:false};
 let navOpen=false;
 function toggleNav(){
  navOpen=!navOpen;
  document.getElementById('nav').classList.toggle('open',navOpen);
  document.getElementById('navToggle').setAttribute('aria-expanded',String(navOpen));
 }
+function navItem(key,label){
+ const current=page===key;
+ return btn(esc(ui(label)),key?"go('"+key+"')":'','',key?(current?'aria-current="page"':''):'disabled title="'+esc(ui('本次演示范围外'))+'"');
+}
+function navSection(key,label,children){
+ return '<details data-group="'+key+'" '+(navExpanded[key]?'open':'')+'><summary>'+esc(ui(label))+'</summary><div class="nav-children">'+children+'</div></details>';
+}
 function renderNav(){
  const el=document.getElementById('nav');
- const section=page==='webhook'?'apps':page;
- const items=[['apps','应用管理'],['accounts','商业号'],['templates','消息模板'],['admin','后台关联与模板审核']];
- el.innerHTML=items.map(([key,label])=>btn(esc(ui(label)),"go('"+key+"')",'',section===key?'aria-current="page"':'')).join('');
+ const accountTemplates=page==='templates'||Boolean(currentLink());
+ const accountContext=accountTemplates?'<div class="nav-children">'+(currentLink()?'<div class="nav-account">'+esc(account()?.name)+' · '+esc(state.accountId)+'</div>':'')+navItem('templates','消息模板')+'</div>':'';
+ const development=navItem('apps','应用管理')+navItem(null,'密钥与证书')+navItem(null,'Scope 与 API')+navItem('webhook','Webhook 配置')+navItem('accounts','商业号')+accountContext;
+ el.innerHTML=navItem(null,'控制台')+navItem(null,'成员管理')+navSection('development','应用与开发',development)+navSection('governance','安全与治理',navItem('admin','后台关联与模板审核'))+navItem(null,'数据与通知')+navItem(null,'个人中心');
+ el.querySelectorAll('details').forEach(group=>group.ontoggle=()=>{if(group.isConnected)navExpanded[group.dataset.group]=group.open});
  el.classList.toggle('open',navOpen);
  const toggle=document.getElementById('navToggle');
  toggle.setAttribute('aria-label',ui('控制台导航'));toggle.setAttribute('aria-expanded',String(navOpen));
@@ -975,7 +989,7 @@ function switchLanguage(value){
  root.querySelectorAll('details').forEach((el,i)=>el.open=!!opened[i]);
  for(const [id,v] of transient)if(v!==undefined&&document.getElementById(id))document.getElementById(id).value=v;
 }
-function go(next){page=next;navOpen=false;draft=null;feedback='';notice='';reviewId='';render()}
+function go(next){page=next;navOpen=false;navExpanded[next==='admin'?'governance':'development']=true;draft=null;feedback='';notice='';reviewId='';render()}
 function scopeChange(){
  state.appId=document.querySelector('#appScope').value;
  state.accountId=linked()[0]?.ba||'';draft=null;reviewId='';save();render();
