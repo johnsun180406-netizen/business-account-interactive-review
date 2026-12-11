@@ -75,6 +75,7 @@ nav{align-self:start}
 .publish-welcome{margin-top:10px}.recipient-reply{width:fit-content;max-width:85%;margin:12px 0 12px auto;padding:8px 12px;color:#19382d;background:#d8f4e4;border-radius:10px}.business-response{margin:10px 0}.business-response>small{color:var(--muted)}.welcome-conversation .thread:has(.service-open,.tracking-open)>:not(.service-open):not(.tracking-open){display:none}
 .welcome-conversation[data-stage="preview"] .welcome-wait~.bubble,.welcome-conversation:not([data-stage="preview"]) .welcome-wait{display:none}.welcome-wait{text-align:center}
 .recipient-view #nav,.recipient-view #navToggle{display:none}.recipient-view main{display:block}.recipient-entry{max-width:420px;margin:0 auto}.recipient-link{display:inline-block;margin:12px 0;color:var(--accent);text-decoration:underline;font-weight:650}.business-response p{white-space:pre-line}
+.recipient-transcript .chat{grid-template-rows:25px auto minmax(0,1fr) auto 18px}.thread-compose{display:flex;gap:6px;align-items:center;margin:0;padding:7px;background:white}.thread-compose input{min-width:0;flex:1;margin:0}.thread-compose button{flex:none}.chat-event{margin-bottom:10px}.chat-event time{display:block;text-align:center;font-size:10px;color:#56625d}.recipient-transcript .business-response,.recipient-transcript .recipient-reply{margin-block:4px}.recipient-transcript .thread:has(.service-open,.tracking-open)>.chat-event:not(:has(.service-open,.tracking-open)),.recipient-transcript .chat:has(.service-open,.tracking-open) .thread-compose{display:none}.thread-feedback{color:#922}.recipient-transcript .recipient-reply{white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body><header><div class="brand"><button id="navToggle" aria-controls="nav" aria-expanded="false" onclick="toggleNav()">☰</button><i>P</i><span id="brandName"></span></div><div class="language-control"><span id="reviewBadge" class="status"></span><label for="uiLanguage" id="langLabel"></label><select id="uiLanguage" onchange="switchLanguage(this.value)"><option value="zh-CN">中文</option><option value="en-US">English</option><option value="pt-BR">Português (Brasil)</option></select></div></header><main><nav id="nav" aria-label="控制台导航"></nav><section id="root"></section></main>
 <script>let uiLang='zh-CN';
 try{const saved=localStorage.getItem('phiz-template-journey-language');if(['zh-CN','en-US','pt-BR'].includes(saved))uiLang=saved}catch{}
@@ -1000,6 +1001,7 @@ function save(){try{
  }catch{feedback=ui("浏览器存储不足。请换用较小的审核示例图片。");return false}}
 function switchLanguage(value){
  if(!['zh-CN','en-US','pt-BR'].includes(value))return;
+ const composed=root.querySelector('.thread-compose input')?.value;
  const transient=['newApp','callback','reason','sandboxTo'].map(id=>[id,document.getElementById(id)?.value]);
  const openWelcome=root.querySelector('.welcome-conversation[data-stage]:not([data-stage="preview"])');
  const openTracking=root.querySelector('.tracking-demo:not([hidden])');
@@ -1025,6 +1027,7 @@ function switchLanguage(value){
   if(panel)openTrackingDemo(panel.previousElementSibling,openTracking.flow);
  }
  if(openService){const panel=[...root.querySelectorAll('.service-page')].find(el=>el.dataset.service===openService.dataset.service);if(panel)openServiceDemo(panel.previousElementSibling,openService.dataset.row)}
+ if(composed&&root.querySelector('.thread-compose input'))root.querySelector('.thread-compose input').value=composed;
  if(guideOpen)apiGuide();
  root.querySelectorAll('details').forEach((el,i)=>el.open=!!opened[i]);
  for(const [id,v] of transient)if(v!==undefined&&document.getElementById(id))document.getElementById(id).value=v;
@@ -1428,6 +1431,8 @@ function closeChoices(sheet){
 }
 document.addEventListener('keydown',e=>{const sheet=e.target.closest?.('.choice-sheet');if(e.key==='Escape'&&sheet)closeChoices(sheet)});
 function showReply(button){
+ const thread=button.closest('.recipient-transcript');
+ if(thread){submitThreadReply(thread,button.closest('[data-message]').dataset.message,button.dataset.actionId,button.dataset.text);return}
  const demo=button.closest('.welcome-conversation');
  if(demo){receiveWelcomeReply(demo,button);return}
  button.closest('.chat').querySelector('output').textContent=button.dataset.text;
@@ -2224,6 +2229,7 @@ function templateTable(){
     if(!blocked&&categoryCanSend(r.category))actions+=rowButton(tx('沙箱试发'),"startSandbox('"+r.id+"')");
     actions+=rowButton(tx('停用'),"pauseTemplate('"+r.id+"')");
    }else if(!newer&&categoryCanSend(r.category)&&!blocked)actions+=rowButton(tx('启用'),"activateTemplate('"+r.id+"')",'primary');
+   if(r.status!=='active'&&sandboxMessages().some(m=>m.ba===r.ba&&m.templateId===r.id&&['queued','dispatched'].includes(m.status)))actions+=rowButton(L('查看在途消息','View pending delivery','Ver envio em andamento'),"startSandbox('"+r.id+"')");
    if(categoryCanApply(r.category)&&!busy&&!newer&&(!current||current.id===r.id))actions+=rowButton(tx('新建修订'),"revise('"+r.id+"')");
   }
   const owner=accounts.find(a=>a.id===r.ba);
@@ -2741,42 +2747,142 @@ function receiveWelcomeReply(demo,button){
  const user=document.createElement('p');user.className='recipient-reply';user.textContent=button.dataset.text;out.before(user);
  const response=[...demo.querySelectorAll('template[data-reply]')].find(el=>el.dataset.reply===actionId);
  if(response)out.before(response.content.cloneNode(true));
- if(demo.dataset.session){
-  const session=readRecipientSession(demo.dataset.session);
-  if(session&&!session.replies.includes(actionId)){session.replies.push(actionId);writeRecipientSession(demo.dataset.session,session)}
- }
  thread.scrollTop=thread.scrollHeight;
 }
-const recipientSessions=new Map();
-function readRecipientSession(ba){
- try{const raw=localStorage.getItem('phiz-demo-recipient-v1:'+ba);if(raw)return JSON.parse(raw)}catch{}
- return recipientSessions.get(ba);
-}
-function writeRecipientSession(ba,session){
- recipientSessions.set(ba,session);
- try{localStorage.setItem('phiz-demo-recipient-v1:'+ba,JSON.stringify(session))}catch{}
-}
+const demoRecipient='sandbox-user-01';
 function recipientAccount(){return accounts.find(a=>location.hash==='#business-account/'+a.id)}
+function transcriptFor(ba){
+ const sessions=state.recipientThreads??={};
+ return sessions[ba+'|'+demoRecipient]??={openedAt:'',events:[]};
+}
+function messageView(record,values={}){
+ const t=structuredClone(record);
+ for(const [key,value] of Object.entries(values))if(t.vars?.[key]){
+  t.vars[key].example=value;(t.previewEdits??={})['vars.'+key+'.example']=true;
+ }
+ t.demoDelivered=true;
+ return t;
+}
+function deliveredEvents(ba){
+ const events=[];
+ for(const m of sandboxMessages()){
+  if(m.ba!==ba||m.to!==demoRecipient||m.status!=='delivered')continue;
+  const source=m.contentSnapshot||state.records.find(t=>t.id===m.templateId&&t.ba===ba);
+  if(source)events.push({id:m.id,kind:'business',at:m.endedAt||m.at,seq:m.deliverySequence||0,record:messageView(source,m.values)});
+ }
+ return events;
+}
+function nextChatSequence(){state.chatSequence=(state.chatSequence||0)+1;return state.chatSequence}
+function threadItems(ba){
+ return [...deliveredEvents(ba),...transcriptFor(ba).events].sort((a,b)=>a.at.localeCompare(b.at)||(a.seq||0)-(b.seq||0));
+}
+function messageParts(record){
+ const shell=document.createElement('template');
+ shell.innerHTML=preview({...record,demoDelivered:true});
+ return shell.content;
+}
+function answerParts(parts,action){
+ return [...parts.querySelectorAll('template[data-reply]')].find(t=>t.dataset.reply===action)?.content;
+}
+function buildReplyEvents(parent,action,text,at=stamp(),parts=messageParts(parent.record)){
+ const reply={id:id('reply'),kind:'user',parent:parent.id,action,text,at,seq:nextChatSequence()};
+ const response=answerParts(parts,action);
+ if(!response)return [reply];
+ const body=response.querySelector('.business-response p')?.textContent||'';
+ return [reply,{id:id('answer'),kind:'answer',parent:parent.id,action,text:body,at,seq:nextChatSequence()}];
+}
+function openRecipientSession(owner){
+ const session=transcriptFor(owner.id);
+ if(session.openedAt)return true;
+ let legacy;
+ try{legacy=JSON.parse(localStorage.getItem('phiz-demo-recipient-v1:'+owner.id))}catch{}
+ const linkedApp=state.links.find(link=>link.ba===owner.id)?.app;
+ const configured=state.apps.some(a=>a.id===linkedApp&&a.config);
+ const welcomeCode=owner.templates.find(code=>catalog.find(e=>e.id===code)?.replyRoute);
+ const records=configured?state.records.filter(r=>r.ba===owner.id&&r.code===welcomeCode&&r.status==='active'):[];
+ const preferred=records.filter(r=>r.language===sampleLang());
+ const active=(preferred.length?preferred:records).sort((a,b)=>b.version-a.version)[0];
+ const source=legacy?legacy.message:active;
+ const previousLength=session.events.length;
+ session.openedAt=legacy?.createdAt||stamp();
+ if(source){
+  const first={id:'welcome',kind:'welcome',at:session.openedAt,seq:nextChatSequence(),record:messageView(source)};
+  session.events.push(first);
+  if(legacy?.replies?.length){
+   const parts=messageParts(first.record);
+   for(const action of new Set(legacy.replies)){
+    const button=[...parts.querySelectorAll('[data-action-id]')].find(b=>b.dataset.actionId===action);
+    if(button)session.events.push(...buildReplyEvents(first,action,button.dataset.text,session.openedAt,parts));
+   }
+  }
+ }
+ if(save())return true;
+ session.openedAt='';session.events.length=previousLength;return false;
+}
+function appendUserEvents(ba,events,parentId,action){
+ const session=transcriptFor(ba),length=session.events.length;
+ const receipt=parentId&&sandboxMessages().find(m=>m.id===parentId&&m.ba===ba&&m.to===demoRecipient&&m.status==='delivered');
+ const wasAction=receipt?.action;
+ session.events.push(...events);
+ if(receipt&&action)receipt.action=true;
+ if(save())return true;
+ session.events.length=length;
+ if(receipt)receipt.action=wasAction;
+ return false;
+}
+function submitThreadReply(el,parentId,action,text){
+ const ba=el.dataset.ba,items=threadItems(ba);
+ const parent=items.find(e=>e.id===parentId&&e.record);
+ if(!parent||items.some(e=>e.kind==='user'&&e.parent===parentId&&e.action===action))return;
+ const parts=messageParts(parent.record);
+ if(![...parts.querySelectorAll('[data-action-id]')].some(b=>b.dataset.actionId===action))return;
+ if(appendUserEvents(ba,buildReplyEvents(parent,action,text,stamp(),parts),parentId,action))render();
+ else el.querySelector('.thread-feedback').textContent=feedback;
+}
+function sendConversationText(event){
+ event.preventDefault();
+ const form=event.target,input=form.elements.message,el=form.closest('.recipient-transcript');
+ const text=input.value.trim();if(!text){input.focus();return}
+ const items=threadItems(el.dataset.ba);
+ for(const item of items.slice().reverse()){
+  if(!item.record)continue;
+  const button=[...messageParts(item.record).querySelectorAll('[data-action-id]')].find(b=>b.dataset.text===text);
+  if(button&&!items.some(e=>e.kind==='user'&&e.parent===item.id&&e.action===button.dataset.actionId)){
+   submitThreadReply(el,item.id,button.dataset.actionId,text);return;
+  }
+ }
+ if(appendUserEvents(el.dataset.ba,[{id:id('user'),kind:'user',at:stamp(),seq:nextChatSequence(),text}]))render();
+ else el.querySelector('.thread-feedback').textContent=feedback;
+}
+function transcriptHtml(owner){
+ const items=threadItems(owner.id),parts=new Map();
+ for(const e of items)if(e.record)parts.set(e.id,messageParts(e.record));
+ const used=new Set(items.filter(e=>e.kind==='user'&&e.action).map(e=>e.parent+'|'+e.action));
+ let trackingControl='';
+ const messages=items.map(e=>{
+  let content='';
+  if(e.record){
+   const fragment=parts.get(e.id),bubble=fragment.querySelector('.thread>.bubble');
+   if(!bubble)return '';
+   for(const b of bubble.querySelectorAll('[data-action-id]'))b.disabled=used.has(e.id+'|'+b.dataset.actionId);
+   content=bubble.outerHTML;
+   if(!trackingControl)trackingControl=fragment.querySelector('.tracking-state')?.outerHTML||'';
+  }else if(e.kind==='user'){
+   content='<p class="recipient-reply">'+esc(e.text)+'</p>';
+  }else if(e.kind==='answer'){
+   const source=parts.get(e.parent),answer=source&&answerParts(source,e.action)?.querySelector('.business-response')?.cloneNode(true);
+   if(answer&&e.text&&answer.querySelector('p'))answer.querySelector('p').textContent=e.text;
+   content=answer?.outerHTML||'<div class="bubble business-response"><p>'+esc(e.text)+'</p></div>';
+  }
+  return '<article class="chat-event" data-message="'+esc(e.id)+'"><time datetime="'+esc(e.at)+'">'+esc(timeLabel(e.at))+'</time>'+content+'</article>';
+ }).join('');
+ const send=L('发送','Send','Enviar'),label=L('输入回复','Write a reply','Escreva uma resposta');
+ return '<div class="recipient-transcript" data-ba="'+esc(owner.id)+'"><div class="chat"><div class="chat-head"><b aria-hidden="true">'+esc(owner.name[0])+'</b><div><strong>'+esc(owner.name)+'</strong><small>'+esc(L('商业号会话','Business conversation','Conversa com a empresa'))+'</small></div></div><div class="thread">'+(messages||note(L('会话已创建，暂无消息。','Conversation created. No messages yet.','Conversa criada. Ainda não há mensagens.'))) +'<output aria-live="polite"></output></div>'+
+  '<form class="thread-compose" onsubmit="sendConversationText(event)"><input name="message" autocomplete="off" aria-label="'+esc(label)+'" placeholder="'+esc(label)+'"><button class="primary">'+esc(send)+'</button></form></div><div class="thread-feedback" role="alert"></div>'+trackingControl+'</div>';
+}
 function showRecipientAccount(owner){
- let session=readRecipientSession(owner.id);
- if(!session){
-  const code=owner.templates.find(id=>catalog.find(e=>e.id===id)?.replyRoute);
-  const linkedApp=state.links.find(link=>link.ba===owner.id)?.app;
-  const configured=state.apps.some(a=>a.id===linkedApp&&a.config);
-  const records=configured?state.records.filter(r=>r.ba===owner.id&&r.code===code&&r.status==='active'):[];
-  const preferred=records.filter(r=>r.language===sampleLang());
-  const active=(preferred.length?preferred:records).sort((a,b)=>b.version-a.version)[0];
-  session={createdAt:stamp(),message:active?structuredClone(active):null,replies:[]};
-  writeRecipientSession(owner.id,session);
- }
  const back='<a href="#">'+esc(L('返回模板演示','Back to templates','Voltar aos modelos'))+'</a>';
- root.innerHTML='<div class="recipient-entry">'+back+'<h1>'+esc(owner.name)+'</h1>'+
-  (session.message?preview({...session.message,demoDelivered:true,recipientSession:owner.id}):note(L('会话已创建，暂无消息。','Conversation created. No messages yet.','Conversa criada. Ainda não há mensagens.')))+'</div>';
- const demo=root.querySelector('.welcome-conversation');
- if(demo)for(const id of session.replies){
-  const button=[...demo.querySelectorAll('[data-action-id]')].find(el=>el.dataset.actionId===id);
-  if(button)receiveWelcomeReply(demo,button);
- }
+ root.innerHTML='<div class="recipient-entry">'+back+'<h1>'+esc(owner.name)+'</h1>'+(openRecipientSession(owner)?transcriptHtml(owner):note(feedback))+'</div>';
 }
 function recipientLink(ba){
  return note(L('首次通过外链创建会话时，欢迎语会自动送达。','Opening this link starts a conversation and delivers the welcome message on the first visit.','Ao abrir o link pela primeira vez, a conversa é criada e as boas-vindas chegam automaticamente.'))+'<a class="recipient-link" href="#business-account/'+esc(ba)+'">'+esc(L('通过外链打开商业号','Open account via external link','Abrir conta pelo link externo'))+'</a>';
@@ -2820,7 +2926,8 @@ function welcomeConversation(t,entry,html){
  const waiting=note(inSandbox?L('送达后可回复消息。','Reply once the message is delivered.','Responda após a entrega da mensagem.'):L('等待商业号发送消息。','Waiting for the business to send the message.','Aguardando o envio da mensagem pela empresa.'));
  if(!showDraft&&!sent)html=html.replace('<div class="thread">','<div class="thread"><div class="welcome-wait">'+waiting+'</div>');
  if(!sent)html=html.replaceAll('onclick="showReply(this)"','disabled onclick="showReply(this)"');
- const publish=isWelcome?(t.recipientSession?'':recipientLink(t.ba)):inSandbox?'':'<button type="button" class="primary publish-welcome" onclick="publishWelcome(this.closest(\'.welcome-conversation\'))">'+esc(L('模拟发送业务消息','Send business message (demo)','Enviar mensagem de serviço (demo)'))+'</button>';
+ const activeExample=!isWelcome&&!inSandbox&&draft?.status!=='draft'&&!standardSelection&&rows().find(r=>r.code===t.code&&r.ba===t.ba&&r.status==='active');
+ const publish=isWelcome?(t.recipientSession?'':recipientLink(t.ba)):inSandbox?'':activeExample?viewButton(L('发送到收件人会话','Send to recipient conversation','Enviar à conversa do destinatário'),"showTab('mine');startSandbox('"+activeExample.id+"')",'primary'):'<button type="button" class="primary publish-welcome" onclick="publishWelcome(this.closest(\'.welcome-conversation\'))">'+esc(L('预览回复效果','Preview replies','Pré-visualizar respostas'))+'</button>';
  return '<div class="welcome-conversation" data-stage="'+(sent?'sent':'preview')+'" data-account="'+esc(t.ba)+'" data-source="'+esc(entry.id)+'" data-session="'+esc(t.recipientSession||'')+'">'+html+publish+
   (isWelcome?responseBubble(brand,'reply_0',follow):t.buttons.filter(b=>b.type==='QuickReply').map(b=>responseBubble(brand,b.id,'<p>'+esc(businessAnswer(t,b.id))+'</p>')).join(''))+(!service&&appId?trackingStateControl(key):'')+'</div>';
 }
@@ -2953,10 +3060,14 @@ preview=function(t){
 
 function startSandbox(recordId){
  const t=rows().find(r=>r.id===recordId);
- if(!legalApp()||!t||!categoryCanSend(t.category))return;
- const error=standardActionError(t);if(error)return requestError(error);
- if(t.status!=='active')return requestError(tx('已停用'));
- testRecord=t.id;testSession=null;testInputs={};notice='';render();
+ if(!legalApp()||!t)return;
+ const pending=scopedMessages().findLast(m=>m.templateId===t.id&&['queued','dispatched'].includes(m.status));
+ if(!pending){
+  if(!categoryCanSend(t.category))return;
+  const error=standardActionError(t);if(error)return requestError(error);
+  if(t.status!=='active')return requestError(tx('已停用'));
+ }
+ testRecord=t.id;testSession=pending?.id||null;testInputs={};notice='';render();
 }
 function testAccepted(event){
  event.preventDefault();
@@ -2976,7 +3087,7 @@ function testAccepted(event){
   return !value||(p.type==='text'&&(value.length>p.maxLength||(p.allowedValues&&!p.allowedValues.includes(value))));
  });
  if(missing){requestError(L('请检查试发变量 ','Check test variable ','Confira a variável de teste ')+missing.key);return}
- const m={id:id('MSG'),app:state.appId,ba:t.ba,industry:industryOf(t),scenario:t.scenario,templateId:t.id,name:t.name,version:t.version,to,at:stamp(),status:'queued',action:false,values:structuredClone(testInputs)};
+ const m={id:id('MSG'),app:state.appId,ba:t.ba,contentSnapshot:structuredClone(t),industry:industryOf(t),scenario:t.scenario,templateId:t.id,name:t.name,version:t.version,to,at:stamp(),status:'queued',action:false,values:structuredClone(testInputs)};
  sandboxMessages().push(m);
  if(!save()){sandboxMessages().pop();return requestError(feedback)}
  testSession=m.id;
@@ -2995,18 +3106,17 @@ function simulateMessage(id,next){
   if(t.status!=='active')return requestError(tx('已停用'));
   m.status=next;m.dispatchedAt=stamp();
  }else if(['delivered','failed'].includes(next)&&m.status==='dispatched'){
-  m.status=next;m.endedAt=stamp();
- }else if(next==='action'&&m.status==='delivered'&&!m.action&&(t.buttons.length||extended(t))){m.action=true}
- else return;
+  m.status=next;m.endedAt=stamp();if(next==='delivered')m.deliverySequence=nextChatSequence();
+ }else return;
  if(!save()){sandboxMessages()[sandboxMessages().indexOf(m)]=previous;return requestError(feedback)}
  feedback='';render();
 }
 function messageControls(m){
- const t=rows().find(t=>t.id===m.templateId);
  const button=(label,next)=>viewButton(label,"simulateMessage('"+m.id+"','"+next+"')");
+ if(m.status==='queued'&&rows().find(r=>r.id===m.templateId)?.status!=='active')return note(L('此版本已停用，排队消息已暂停。','This version is inactive. The queued message is on hold.','Esta versão está inativa. A mensagem na fila está suspensa.'));
  if(m.status==='queued')return button(L('模拟交给通道','Simulate handoff','Simular encaminhamento'),'dispatched');
  if(m.status==='dispatched')return button(tx('模拟设备送达'),'delivered')+button(L('模拟投递失败','Simulate failure','Simular falha'),'failed');
- if(m.status==='delivered'&&!m.action&&t&&(t.buttons.length||extended(t)))return button(tx('模拟互动回执'),'action');
+ if(m.status==='delivered')return '<a class="recipient-link" href="#business-account/'+esc(m.ba)+'">'+esc(L('打开完整会话','Open conversation history','Abrir histórico da conversa'))+'</a>';
  return '';
 }
 function messageReceipt(m){
@@ -3024,19 +3134,12 @@ function sandboxPage(){
   const key=c.type+':'+p.parameter_name;
   return q(esc(key),testInputs[key]||'','oninput="testInputs[\''+key+'\']=this.value"');
  })).join('');
- const displayed=structuredClone(t);
- displayed.demoDelivered=m?.status==='delivered';
- if(m?.status==='delivered'){
-  for(const [k,v] of Object.entries(m.values))if(displayed.vars[k]){
-   displayed.vars[k].example=v;
-   (displayed.previewEdits??={})['vars.'+k+'.example']=true;
-  }
- }
+ const displayed=messageView(m?.contentSnapshot||t,m?.values);displayed.demoDelivered=false;
  return '<div class="columns">'+slot(tx('沙箱试发'),pill(tx('演示环境'))+note(templateTitle(t)+' · '+t.language+' · v'+t.version)+note(industryTitle()+' · '+industryLabel(t))+
   (m?messageReceipt(m):'<form onsubmit="testAccepted(event)">'+q(tx('收件人'),'sandbox-user-01','id="sandboxTo" required')+fields+
    note(L('测试实参与审核样例分开填写。此演示的收件人和回执均为模拟。','Enter test values separately from review examples. Recipients and results are simulated.','Preencha os valores de teste separadamente dos exemplos. Destinatários e resultados são simulados.'))+
    '<button class="primary">'+esc(tx('模拟请求受理'))+'</button></form>')+'<div class="toolbar">'+viewButton(tx('我的模板'),"showTab('mine')")+'</div>')+
-  '<div class="panel">'+preview(displayed)+'</div></div>';
+  '<div class="panel">'+(m?.status==='delivered'?transcriptHtml(account()):preview(displayed))+'</div></div>';
 }
 
 accountsPage=function(){
@@ -3061,7 +3164,9 @@ function resetWorkspaceScope(){
 render=function(){
  const receiver=recipientAccount();document.body.classList.toggle('recipient-view',!!receiver);
  priorRender();
- if(receiver){showRecipientAccount(receiver);return}
+ if(receiver)showRecipientAccount(receiver);
+ const historyView=root.querySelector('.recipient-transcript .thread');if(historyView)historyView.scrollTop=historyView.scrollHeight;
+ if(receiver)return;
  document.getElementById('reviewBadge').textContent=L('流程演示','Workflow demo','Fluxo demonstrativo');
  for(const [id,cb] of Object.entries({
   catalogCategory:e=>{catalogFilters.cat=e.target.value;render()},
@@ -3284,7 +3389,11 @@ function publicRequestSummary(r){
 window.addEventListener('storage',event=>{
  if(event.key!==key)return;
  const raw=localStorage.getItem(key);
- if(raw!==persistedState)syncStoredState(raw);
+ if(raw!==persistedState){
+  const composer=root.querySelector('.recipient-transcript'),savedBa=composer?.dataset.ba,text=composer?.querySelector('input[name="message"]')?.value;
+  syncStoredState(raw);
+  const next=root.querySelector('.recipient-transcript');if(text&&next?.dataset.ba===savedBa)next.querySelector('input[name="message"]').value=text;
+ }
 });
 rebuildPublicLibrary();
 function installAccountExamples(){
