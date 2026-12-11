@@ -1627,9 +1627,15 @@ function triggerHint(scenario,category){
  return '<p>'+esc(instruction)+'</p><p><strong>'+esc(L('示例','Example','Exemplo'))+'</strong> · '+example(Object.hasOwn(triggerExamples,scenario)?scenario:exampleScene(category))+'</p>';
 }
 const legalApp=()=>Boolean(app()?.config&&currentLink());
-const categoryCanSend=c=>c==='MARKETING';
+const categoryCanSend=c=>c==='MARKETING'||c==='UTILITY';
 const categoryCanApply=c=>Object.hasOwn(applicationScenarios,c);
 const applicationOpenLabel=()=>L('开放申请','Open for applications','Aberto a solicitações');
+const pendingActivation=()=>L('待启用','Pending activation','Aguardando ativação');
+function catalogStatus(entry){
+ if(!categoryCanSend(entry.cat))return pill(pendingActivation());
+ const enabled=rows().some(r=>r.code===entry.id&&r.status==='active'&&!standardActionError(r));
+ return pill(enabled?tx('已启用'):applicationOpenLabel(),true);
+}
 const closedCategoryNote=()=>L('该消息用途尚未开放启用，暂不接受申请。','Activation is unavailable for this category. Applications are closed.','Esta finalidade ainda não está disponível para ativação e não aceita solicitações.');
 const scenarioRequests=()=>state.scenarioRequests??=[];
 const scenarioCategory=key=>Object.keys(applicationScenarios).find(category=>applicationScenarios[category].includes(key));
@@ -1719,6 +1725,7 @@ function currentRequests(){return appRecords().filter(r=>r.ba===state.accountId)
 function sameTemplate(a,b){return a.ba===b.ba&&a.code===b.code&&a.language===b.language}
 function availableVersion(r){return rows().find(x=>sameTemplate(x,r)&&x.status==='active')}
 function showTab(key){
+ if(key==='mine'&&templateTab==='library'){myFilters=scopedMineFilters();mineInputs={...myFilters};minePage=1}
  templateTab=key;draft=null;catalogSelection='';standardSelection=null;requestSelection='';testRecord='';notice='';feedback='';
  render();
 }
@@ -1909,10 +1916,14 @@ function formatLabel(format){
  if(format==='imageLink')return L('图文＋链接','Image, text + link','Imagem, texto e link');
  return tx(shapeNames[format]);
 }
+function accountCatalog(){
+ const owner=account();
+ return owner?.id==='BA-DEMO-001'?catalog.filter(e=>owner.templates.includes(e.id)):catalog;
+}
 function catalogRows(){
  const needle=catalogFilters.query.trim().toLowerCase();
  const preferred=account()?.templates||[];
- const matches=catalog.filter(e=>(!catalogFilters.cat||e.cat===catalogFilters.cat)&&(!catalogFilters.shape||libraryFormat(e)===catalogFilters.shape)&&(!catalogFilters.industry||industryOf(e)===catalogFilters.industry)&&(!needle||[e.id,...e.label].some(v=>v.toLowerCase().includes(needle))));
+ const matches=accountCatalog().filter(e=>(!catalogFilters.cat||e.cat===catalogFilters.cat)&&(!catalogFilters.shape||libraryFormat(e)===catalogFilters.shape)&&(!catalogFilters.industry||industryOf(e)===catalogFilters.industry)&&(!needle||[e.id,...e.label].some(v=>v.toLowerCase().includes(needle))));
  return matches.sort((a,b)=>Number(preferred.includes(b.id))-Number(preferred.includes(a.id)));
 }
 function paintCatalog(){
@@ -1921,11 +1932,11 @@ function paintCatalog(){
 }
 function catalogCards(matches=catalogRows()){
  if(!matches.length)return slot(L('未找到模板','No templates found','Nenhum modelo encontrado'),note(L('请调整搜索词或筛选条件。','Try another search term or change the filters.','Altere o termo de busca ou os filtros.')));
- return '<div class="template-cards">'+matches.map(e=>'<article class="panel catalogue-card"><div class="card-tags">'+pill(categoryLabel(e.cat))+' '+pill(formatLabel(libraryFormat(e)))+' '+pill(applicationOpenLabel(),true)+'</div><h2>'+esc(e.label[langIndex()])+'</h2>'+note(industryLabel(e)+' · '+tx(e.standard?'标准模板':'样式示例'))+'<div class="toolbar">'+viewButton(tx('查看模板'),"catalogSelection='"+e.id+"';standardSelection=null;render()")+'</div></article>').join('')+'</div>';
+ return '<div class="template-cards">'+matches.map(e=>'<article class="panel catalogue-card"><div class="card-tags">'+pill(categoryLabel(e.cat))+' '+pill(formatLabel(libraryFormat(e)))+' '+catalogStatus(e)+'</div><h2>'+esc(e.label[langIndex()])+'</h2>'+note(industryLabel(e)+' · '+tx(e.standard?'标准模板':'样式示例'))+'<div class="toolbar">'+viewButton(tx('查看模板'),"catalogSelection='"+e.id+"';standardSelection=null;render()")+'</div></article>').join('')+'</div>';
 }
 const privateTemplateTitle=()=>L('申请商业号专用模板','Request an account template','Solicitar modelo da conta');
 function catalogPage(){
- const e=catalog.find(v=>v.id===catalogSelection);
+ const e=accountCatalog().find(v=>v.id===catalogSelection);
  if(e){
   if(standardSelection?.base.sourceId===e.id&&standardSelection.base.ba===state.accountId&&canUseScene(e.cat,e.scenario))return standardConfiguration(e);
   const t=sampleRecord(e);
@@ -1947,15 +1958,15 @@ function catalogPage(){
   const canAdjust=active&&(e.optionalFields?.length||bind);
   const setupLabel=bind?L('配置按钮与跳转目标','Configure button destinations','Configurar destinos dos botões'):canAdjust?L('调整已选字段','Adjust selected fields','Ajustar campos selecionados'):current?tx('我的模板'):tx('配置标准模板');
   const configure=e.standard&&!legacy?viewButton(setupLabel,current&&!canAdjust?"showTab('mine')":"startStandardConfiguration('"+e.id+"')",'primary',(allowed||(current&&!canAdjust))?'':'disabled'):'';
-  return '<div class="columns">'+slot(templateTitle(t),pill(categoryLabel(e.cat))+' '+pill(formatLabel(libraryFormat(e)))+' '+pill(applicationOpenLabel(),true)+note(usage)+note(availability)+note(t.language)+'<p>'+esc(tx('审核示例'))+' '+examples+'</p>'+publicFieldInventory(e)+policySummary(policy)+(legacy?note(ruleReviewMessage()):'')+'<div class="toolbar">'+viewButton(back,"catalogSelection='';render()")+configure+apply+'</div>')+'<div class="panel">'+preview(welcomeServices[e.id]?sampleRecord(e,t.language,welcomeServices[e.id].ba):t)+'</div></div>';
+  return '<div class="columns">'+slot(templateTitle(t),pill(categoryLabel(e.cat))+' '+pill(formatLabel(libraryFormat(e)))+' '+catalogStatus(e)+note(usage)+note(availability)+note(t.language)+'<p>'+esc(tx('审核示例'))+' '+examples+'</p>'+publicFieldInventory(e)+policySummary(policy)+(legacy?note(ruleReviewMessage()):'')+'<div class="toolbar">'+viewButton(back,"catalogSelection='';render()")+configure+apply+'</div>')+'<div class="panel">'+preview(welcomeServices[e.id]?sampleRecord(e,t.language,welcomeServices[e.id].ba):t)+'</div></div>';
  }
  return '<div class="library-filter">'+q(tx('搜索名称或编号'),catalogFilters.query,'id="catalogQuery" type="search" oninput="catalogFilters.query=this.value;paintCatalog()"')+
- select(L('用途','Category','Finalidade'),'catalogCategory',[['',tx('全部用途')],...['UTILITY','MARKETING','AUTHENTICATION'].map(v=>[v,categoryLabel(v)])],catalogFilters.cat)+
- select(L('样式','Format','Formato'),'catalogShape',[['',tx('全部样式')],...Array.from(new Set(catalog.map(libraryFormat)),v=>[v,formatLabel(v)])],catalogFilters.shape)+
- select(industryTitle(),'catalogIndustry',[['',L('全部行业','All industries','Todos os setores')],...industryChoices()],catalogFilters.industry)+'</div><div class="toolbar">'+note(L('找不到适合业务场景的模板？','Can’t find a template for your use case?','Não encontrou um modelo para seu cenário?'))+viewButton(privateTemplateTitle(),'newTemplate()','primary',catalogFilters.cat&&!categoryCanApply(catalogFilters.cat)?'disabled':'')+(catalogFilters.cat&&!categoryCanApply(catalogFilters.cat)?note(closedCategoryNote()):'')+'</div><div id="catalogResults">'+catalogCards()+'</div>';
+ select(L('用途','Category','Finalidade'),'catalogCategory',[['',tx('全部用途')],...Array.from(new Set(accountCatalog().map(e=>e.cat)),v=>[v,categoryLabel(v)])],catalogFilters.cat)+
+ select(L('样式','Format','Formato'),'catalogShape',[['',tx('全部样式')],...Array.from(new Set(accountCatalog().map(libraryFormat)),v=>[v,formatLabel(v)])],catalogFilters.shape)+
+ select(industryTitle(),'catalogIndustry',[['',L('全部行业','All industries','Todos os setores')],...industryChoices().filter(([k])=>accountCatalog().some(e=>industryOf(e)===k))],catalogFilters.industry)+'</div><div class="toolbar">'+note(L('找不到适合业务场景的模板？','Can’t find a template for your use case?','Não encontrou um modelo para seu cenário?'))+viewButton(privateTemplateTitle(),'newTemplate()','primary',catalogFilters.cat&&!categoryCanApply(catalogFilters.cat)?'disabled':'')+(catalogFilters.cat&&!categoryCanApply(catalogFilters.cat)?note(closedCategoryNote()):'')+'</div><div id="catalogResults">'+catalogCards()+'</div>';
 }
 function catalogUse(code){
- const e=catalog.find(x=>x.id===code);
+ const e=accountCatalog().find(x=>x.id===code);
  if(!e||!canUseScene(e.cat,e.scenario))return;
  const t=sampleRecord(e);
  if(!needsRuleReview(e)&&(e.optionalFields?.length||entryPolicy(e,t.language)?.rules.some(jumpRule))){standardSelection={base:t,options:[],bindings:initialBindings(t,e),forApplication:true};render();return}
@@ -1963,7 +1974,7 @@ function catalogUse(code){
  draft=t;fillPrivateMiniPages(draft);step=1;testInputs={};feedback='';notice='';render();
 }
 function startStandardConfiguration(code){
- const e=catalog.find(x=>x.id===code&&x.standard);
+ const e=accountCatalog().find(x=>x.id===code&&x.standard);
  if(!e||needsRuleReview(e)||!canUseScene(e.cat,e.scenario))return;
  const base=sampleRecord(e);
  inheritUsage(base);
@@ -2115,7 +2126,8 @@ decision=function(status){
 };
 
 const emptyMineFilters=()=>({app:'',ba:'',review:'',availability:''});
-let myFilters=emptyMineFilters(),mineInputs={...myFilters},minePage=1;
+const scopedMineFilters=()=>({...emptyMineFilters(),app:currentLink()?.app||'',ba:currentLink()?.ba||''});
+let myFilters=scopedMineFilters(),mineInputs={...myFilters},minePage=1;
 const minePageSize=10;
 function selectMineOwner(field,value){
  const link=value&&state.links.find(l=>l[field]===value);
@@ -2124,7 +2136,8 @@ function selectMineOwner(field,value){
  document.getElementById('mineBa').value=mineInputs.ba;
 }
 function queryMine(event){
- event.preventDefault();myFilters={...mineInputs};minePage=1;render();
+ event.preventDefault();if(mineInputs.ba&&!mineScope(mineInputs.ba))return;
+ myFilters={...mineInputs};minePage=1;render();
 }
 function mineScope(ba){
  const link=state.links.find(x=>x.ba===ba&&state.apps.some(a=>a.id===x.app&&a.config));
@@ -2145,13 +2158,14 @@ function minePager(count,pages){
  return '<nav class="mine-pager" aria-label="'+esc(L('模板分页','Template pages','Páginas de modelos'))+'"><span>'+esc(L('共 '+count+' 条','Total: '+count,'Total: '+count))+'</span>'+button(L('上一页','Previous','Anterior'),minePage-1,minePage===1?'disabled':'')+links+button(L('下一页','Next','Próxima'),minePage+1,minePage===pages?'disabled':'')+'</nav>';
 }
 const reviewLabels=()=>({pending:tx('审核中'),more:tx('待补件'),rejected:tx('已驳回'),approved:tx('已通过')});
-const availabilityLabels=()=>({unavailable:L('未可用','Unavailable','Indisponível'),ready:L('待启用','Ready to activate','Pronto para ativação'),active:tx('已启用'),paused:tx('已停用'),limited:tx('待开放启用'),configuration:L('待核对配置','Review configuration','Revisar configuração')});
+const availabilityLabels=()=>({unavailable:L('未可用','Unavailable','Indisponível'),ready:pendingActivation(),active:tx('已启用'),paused:tx('已停用'),configuration:L('待核对配置','Review configuration','Revisar configuração')});
 function availabilityKey(r,review,blocked){
  if(review!=='approved')return 'unavailable';
  if(r.pausedByWithdrawal)return 'paused';
  if(blocked)return 'configuration';
+ if(!categoryCanSend(r.category))return 'ready';
  if(r.status==='active'||r.status==='paused')return r.status;
- return categoryCanSend(r.category)?'ready':'limited';
+ return 'ready';
 }
 function versionAvailability(r){
  const review=['active','paused','approved'].includes(r.status)?'approved':r.status;
@@ -2914,6 +2928,7 @@ accountsPage=function(){
 };
 const oldScopeChange=scopeChange, oldBaChange=baChange;
 function resetWorkspaceScope(){
+ catalogFilters={query:'',cat:'',shape:'',industry:''};
  myFilters=emptyMineFilters();mineInputs={...myFilters};minePage=1;
  openForm=false;
  catalogSelection='';
@@ -3154,7 +3169,8 @@ window.addEventListener('storage',event=>{
 });
 rebuildPublicLibrary();
 function installAccountExamples(){
- if(state.accountExamplesVersion>=2)return;
+ if(state.accountExamplesVersion>=3)return;
+ const presetAt='2026-12-11T09:00:00.000Z';
  for(const account of accounts){
   let a=state.apps.find(a=>a.id===account.demoApp);
   if(!a){
@@ -3164,10 +3180,18 @@ function installAccountExamples(){
   if(!state.links.some(l=>l.ba===account.id||l.app===a.id))state.links.push({app:a.id,ba:account.id});
   if(!state.links.some(l=>l.ba===account.id))continue;
   for(const code of account.templates){
-   if(state.records.some(r=>r.ba===account.id&&(r.code===code||r.sourceId===code)))continue;
+   const existing=state.records.filter(r=>r.ba===account.id&&(r.code===code||r.sourceId===code));
+   if(existing.length){
+    const r=existing.find(r=>r.code===code&&r.sourceId===code&&r.submittedAt===presetAt&&r.version===1);
+    if(r&&r.status==='approved'&&categoryCanSend(r.category)&&!r.updatedAt&&!r.pausedByWithdrawal&&!state.records.some(other=>other.ba===r.ba&&sameTemplate(other,r)&&other.version>1)){
+     r.status='active';r.enabledAt=presetAt;
+    }
+    continue;
+   }
    const entry=catalog.find(e=>e.id===code),record=sampleRecord(entry,sampleLang(),account.id);
    inheritUsage(record);
-   record.status='approved';record.submittedAt='2026-12-11T09:00:00.000Z';
+   record.status=categoryCanSend(entry.cat)?'active':'approved';record.submittedAt=presetAt;
+   if(record.status==='active')record.enabledAt=presetAt;
    if(entry.standard){
     record.standardApproval=true;record.catalogRevision=entry.revision||1;
     record.standardFieldKeys=publicRequired(entry).map(f=>f.key);
@@ -3177,7 +3201,7 @@ function installAccountExamples(){
    state.records.push(record);
   }
  }
- state.accountExamplesVersion=2;
+ state.accountExamplesVersion=3;
  state.accountId=linked()[0]?.ba||'';
  save();
 }
