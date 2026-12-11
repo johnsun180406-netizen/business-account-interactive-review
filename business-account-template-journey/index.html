@@ -934,7 +934,7 @@ function navSection(key,label,children){
 function renderNav(){
  const el=document.getElementById('nav');
  const accountTemplates=page==='templates'||Boolean(currentLink());
- const accountContext=accountTemplates?'<div class="nav-children">'+(currentLink()?.enabled?'<div class="nav-account">'+esc(account()?.name)+' · '+esc(state.accountId)+'</div>':'')+navItem('templates','消息模板')+'</div>':'';
+ const accountContext=accountTemplates?'<div class="nav-children">'+(currentLink()?'<div class="nav-account">'+esc(account()?.name)+' · '+esc(state.accountId)+'</div>':'')+navItem('templates','消息模板')+'</div>':'';
  const development=navItem('apps','应用管理')+navItem(null,'密钥与证书')+navItem(null,'Scope 与 API')+navItem('webhook','Webhook 配置')+navItem('accounts','商业号')+accountContext;
  el.innerHTML=navItem(null,'控制台')+navItem(null,'成员管理')+navSection('development','应用与开发',development)+navSection('governance','安全与治理',navItem('admin','后台关联与模板审核'))+navItem(null,'数据与通知')+navItem(null,'个人中心');
  el.querySelectorAll('details').forEach(group=>group.ontoggle=()=>{if(group.isConnected)navExpanded[group.dataset.group]=group.open});
@@ -1553,7 +1553,7 @@ function triggerHint(scenario,category){
  const example=key=>esc(triggerExamples[key][langIndex()]);
  return '<p>'+esc(instruction)+'</p><p><strong>'+esc(L('示例','Example','Exemplo'))+'</strong> · '+example(Object.hasOwn(triggerExamples,scenario)?scenario:exampleScene(category))+'</p>';
 }
-const legalApp=()=>Boolean(app()?.config&&currentLink()?.enabled);
+const legalApp=()=>Boolean(app()?.config&&currentLink());
 const categoryCanApply=c=>Object.hasOwn(applicationScenarios,c);
 const categoryCanSend=c=>c==='MARKETING';
 const scenarioRequests=()=>state.scenarioRequests??=[];
@@ -1798,7 +1798,7 @@ function catalogPage(){
    MARKETING:L('仅发给符合营销接收条件的用户。','Send to recipients eligible for marketing.','Envie a destinatários elegíveis para marketing.'),
    AUTHENTICATION:L('由用户发起的验证动作触发。验证码和 5 分钟有效期均为示例。','Triggered by a verification action initiated by the user. The code and 5-minute expiry are examples.','Disparado por uma ação de verificação iniciada pelo usuário. O código e a validade de 5 minutos são exemplos.')
   }[e.cat];
-  const availability=allowed?rule:L('请先开通商业号的模板配置。','Activate template setup for this account first.','Ative a configuração de modelos desta conta.');
+  const availability=allowed?rule:L('完成应用配置并关联商业号后可申请。','Configure the app and link a business account to apply.','Configure o aplicativo e vincule uma conta comercial para solicitar.');
   const examples=Object.entries(t.vars).map(([key,v])=>'<code>{{'+esc(key.slice(5))+'}}</code> · <code>'+esc(v.example)+'</code>').join(' ');
   const back=legalApp()?tx('回到模板库'):tx('消息样例');
   const apply=viewButton(tx('申请此模板'),"catalogUse('"+e.id+"')",e.standard?'':'primary',allowed?'':'disabled');
@@ -1891,41 +1891,23 @@ function confirmStandard(event,editUsageFirst=false){
  Object.assign(t,{status:'approved',standardApproval:true,submittedAt:stamp()});
  t.snapshot=templateSnapshot(t);
  state.records.push(t);
- if(!save()){state.records.pop();requestError(feedback);return}
+ if(!saveTemplateUse(t.ba)){state.records.pop();requestError(feedback);return}
  showTab('mine');
  notice=t.actionPolicy?.rules.some(jumpRule)?L('绑定已确认并保存。请在「我的模板」查看启用状态。','Bindings confirmed. See activation status in My templates.','Vínculos confirmados. Consulte a ativação em Meus modelos.'):L('已按所选字段添加标准模板。','The standard template was added with your selected fields.','O modelo padrão foi adicionado com os campos selecionados.');
  render();
 }
 
 
-function activationPage(){
- const req=activation();
- const blurb=L('为当前商业号开通模板配置后，即可从模板库选用或申请模板。','Activate template setup to select or request templates in the library.','Ative a configuração para selecionar ou solicitar modelos na biblioteca.');
- const form=openForm?'<form onsubmit="submitActivation(event)">'+q(businessScopeLabel(),req?.businessScope||'','id="activationContext" aria-describedby="activationTriggerHint" required')+
-  '<div id="activationTriggerHint" class="trigger-hint">'+note(L('例如：经营线上零售，提供下单、配送与售后服务。','Example: online retail with ordering, delivery and after-sales service.','Exemplo: varejo online com pedidos, entregas e atendimento pós-venda.'))+'</div><button class="primary">'+esc(tx('提交开通申请'))+'</button></form>':'';
- if(!currentLink())return slot(tx('开通模板配置'),note(L('请先完成当前应用的商业号关联。','Link a business account to the current app first.','Vincule uma conta comercial ao aplicativo primeiro.'))+viewButton(tx('查看商业号'),"go('accounts')"));
- const stage=req?.status==='pending'?tx('待开通'):req?.status==='more'?tx('待补件'):req?.status==='approved'?tx('已停用'):L('未申请','Not requested','Ainda não solicitada');
- const next=req?.status==='pending'?viewButton(L('切换到平台审核演示','Switch to reviewer demo','Abrir demonstração do analista'),"go('admin');activationSelection='"+req.id+"';render()"):viewButton(req?.status==='more'?tx('继续填写'):tx('提交开通申请'),"openForm=true;render()",'primary');
- return slot(tx('开通模板配置'),note(blurb)+pill(stage)+(req?note(req.id+' · '+timeLabel(req.at)):'')+(req?.reason?'<p class="notice">'+esc(req.reason)+'</p>':'')+(openForm?form:'<div class="toolbar">'+next+'</div>'));
+function setupGuidance(){
+ const message=app()?.config?L('请先关联当前应用的商业号。','Link this app to a business account.','Vincule este aplicativo a uma conta comercial.'):tx('先完成当前应用的开发配置。');
+ return slot(tx('消息模板'),note(message)+viewButton(tx('查看商业号'),"go('accounts')"));
 }
-function submitActivation(event){
- event.preventDefault();
- const previous=activation();
- const context=document.querySelector('#activationContext').value.trim();
- if(!context)return requestError(businessScopeLabel()+' · '+tx('必填'));
- if(!app()?.config||!currentLink()||currentLink().enabled||previous?.status==='pending')return;
- openStates().push({id:id('OPEN'),app:state.appId,ba:state.accountId,businessScope:context,status:'pending',at:stamp(),previous:previous?.id});
- if(!save()){openStates().pop();return requestError(feedback)}openForm=false;render();
-}
-function decideActivation(ok){
- const r=openStates().find(x=>x.id===activationSelection&&x.app===state.appId&&x.status==='pending');
- const reason=document.querySelector('#openReason')?.value.trim();
- if(!r||!app()?.config||!linked().some(x=>x.ba===r.ba))return;
- if(!ok&&!reason){requestError(L('请填写需要补充的资料。','Describe the information needed.','Descreva as informações necessárias.'));return}
- r.status=ok?'approved':'more';r.reason=reason;r.decidedAt=stamp();
- if(ok)(state.capabilities??={})[r.ba]=true;
- state.accountId=r.ba;activationSelection='';notice=ok?L('商业号模板配置已开通。','Template setup is active for this business account.','A configuração de modelos está ativa para esta conta comercial.'):tx('待补件');
- save();render();
+function saveTemplateUse(ba){
+ const caps=state.capabilities??={},previous=caps[ba];
+ caps[ba]=true;
+ if(save())return true;
+ if(previous===undefined)delete caps[ba];else caps[ba]=previous;
+ return false;
 }
 const messageLogTitle=()=>L('沙箱发送记录','Sandbox send history','Histórico de envios de teste');
 toggleCapability=function(ba){
@@ -1965,16 +1947,12 @@ function reviewCard(r){
 }
 adminPage=function(){
  const pending=appRecords().filter(r=>r.status==='pending'&&linked().some(l=>l.ba===r.ba));
- const openPending=openStates().filter(r=>r.app===state.appId&&r.status==='pending');
- const openSelected=openPending.find(r=>r.id===activationSelection);
  const handled=appRecords().filter(r=>['approved','more','rejected'].includes(r.status)&&linked().some(l=>l.ba===r.ba)).reverse();
  const req=pending.find(r=>r.id===reviewId)||handled.find(r=>r.id===reviewId);
  const free=accounts.filter(a=>!state.links.some(l=>l.ba===a.id));
- const linkedRow=linked().map(l=>'<div class="toolbar"><strong>'+esc(accounts.find(a=>a.id===l.ba)?.name)+'</strong><code>'+esc(l.ba)+'</code>'+pill(tx(l.enabled?'已开通':'待开通'),l.enabled)+viewButton(tx(l.enabled?'管理模板':'查看商业号'),"openBA('"+l.ba+"')")+'</div>').join('');
+ const linkedRow=linked().map(l=>'<div class="toolbar"><strong>'+esc(accounts.find(a=>a.id===l.ba)?.name)+'</strong><code>'+esc(l.ba)+'</code>'+pill(tx('已关联'),true)+viewButton(tx('管理模板'),"openBA('"+l.ba+"')")+'</div>').join('');
  const bindings=note(L('一个应用关联一个商业号。','Each app links to one business account.','Cada aplicativo se vincula a uma conta comercial.'))+(linkedRow||(!app()?.config?note(tx('先完成当前应用的开发配置。')):free.length?select(tx('选择已有商业号'),'bindBa',[['',tx('请选择')],...free.map(a=>[a.id,a.name+' · '+a.id])],'')+viewButton(tx('关联商业号'),'linkAccount()','primary'):note(L('暂无未关联的商业号。','No unlinked accounts available.','Nenhuma conta disponível para vínculo.'))));
  return '<h1>'+esc(tx('后台关联与模板审核'))+'</h1>'+note(L('平台审核员视角 · 本地演示','Platform reviewer view · local demo','Visão do analista da plataforma · demonstração local'))+scoped()+slot(tx('商业号关联'),bindings)+
- slot(tx('后台开通审批'),openPending.length?openPending.map(r=>'<div class="toolbar"><code>'+esc(r.id)+'</code> '+esc(r.ba)+' '+viewButton(tx('处理开通申请'),"activationSelection='"+r.id+"';render()")+'</div>').join(''):note(L('暂无待开通申请','No activation requests','Nenhuma solicitação de ativação')))+
- (openSelected?slot(tx('开通申请'),note(openSelected.ba)+note((openSelected.businessScope?businessScopeLabel():tx('模板描述'))+' · '+(openSelected.businessScope||openSelected.context||'—'))+q(tx('补件说明'),'','id="openReason"')+'<div class="toolbar">'+viewButton(tx('审批通过并开通'),'decideActivation(true)','primary')+viewButton(tx('通知补件'),'decideActivation(false)')+'</div>'):'')+
  publicReviewPage()+
  slot(tx('模板审核队列'),pending.length?pending.map(r=>'<div class="toolbar"><strong>'+esc(r.name)+'</strong> <span>'+esc(industryLabel(r))+'</span> <code>'+esc(r.id)+'</code> '+esc(r.ba)+' · v'+r.version+' '+viewButton(tx('查看送审内容'),"reviewId='"+r.id+"';render()")+'</div>').join(''):note(tx('暂无待审模板')))+(req?reviewCard(req):'')+(handled.length?slot(L('已处理的模板申请','Reviewed template requests','Solicitações já analisadas'),handled.map(r=>'<div class="toolbar"><strong>'+esc(r.name)+'</strong> v'+esc(r.version)+' '+pill(statusForRequest(r.status),r.status==='approved')+' <code>'+esc(r.id)+'</code> '+viewButton(tx('查看详情'),"reviewId='"+r.id+"';render()")+'</div>').join('')):'');
 };
@@ -1982,7 +1960,7 @@ decision=function(status){
  const req=appRecords().find(r=>r.id===reviewId&&r.status==='pending'&&linked().some(l=>l.ba===r.ba));
  const record=state.records.find(r=>r.id===req?.versionId&&r.status==='pending');
  if(!req||!record||!['approved','more','rejected'].includes(status))return;
- if(status==='approved'&&!linked().some(l=>l.ba===record.ba&&l.enabled))return requestError(tx('开通模板配置'));
+ if(status==='approved'&&!app()?.config)return requestError(tx('先完成当前应用的开发配置。'));
  if(status==='approved'&&hasForeignMini(record))return requestError(miniBindingMessage());
  const reason=document.querySelector('#reason').value.trim();
  if(status!=='approved'&&!reason){requestError(L('请填写商户可执行的处理意见。','Provide actionable feedback for the merchant.','Informe o que o comerciante precisa corrigir.'));return}
@@ -2100,8 +2078,7 @@ function requestPage(){
  for(const r of publicList)add(r,publicTitle(r.kind),r.name,detail(r)+publicRetry(r));
  for(const r of accountDrafts())add(r,L('专用模板','Account template','Modelo da conta'),r.name||tx('草稿'),viewButton(tx('继续填写'),"resumeForm('"+r.id+"')"));
  for(const r of activationList){
-  const retry=r===activationList.at(-1)&&returnedRequest(r)&&!currentLink()?.enabled;
-  add(r,tx('开通申请'),r.businessScope||r.context||tx('开通申请'),retry?viewButton(retryLabel(),"showTab('mine');openForm=true;render()"):'');
+  if(r.status==='approved')add(r,tx('开通申请'),r.businessScope||r.context||tx('开通申请'),'');
  }
  const labels=reviewLabels();
  const filter=filterSelect(tx('审核状态'),'requestReview',labels,requestReview);
@@ -2177,8 +2154,7 @@ templatesPage=function(){
  if(testRecord&&legalApp())return current+sandboxPage();
  return current+'<div class="workspace-heading"><div><h1>'+esc(tx('消息模板'))+'</h1>'+note(L('在当前商业号内选用、申请和维护模板。','Choose, request and manage templates for this business account.','Selecione, solicite e gerencie modelos desta conta comercial.'))+'</div>' + '</div>'+
  (['mine','requests'].includes(templateTab)?myScope():scoped(true))+(legalApp()?'<nav class="template-tabs" aria-label="'+esc(tx('消息模板'))+'">'+[['mine',tx('我的模板')],['library',tx('模板库')],['requests',tx('申请记录')],['messages',messageLogTitle()]].map(([key,label])=>viewButton(label,"showTab('"+key+"')",'',templateTab===key?'aria-current="page"':'')).join('')+'</nav>'+
- ({mine:templateTable,library:catalogPage,requests:requestPage,messages:messageLogPage}[templateTab])():templateTab==='requests'&&currentLink()?viewButton(tx('开通模板配置'),"showTab('mine')")+requestPage():catalogSelection?catalogPage():
- '<div class="workspace-setup">'+activationPage()+(currentLink()?viewButton(tx('申请记录'),"showTab('requests')"):'')+'</div><section><h2>'+esc(tx('消息样例'))+'</h2>'+catalogCards(catalog.filter(e=>e.featured))+'</section>');
+ ({mine:templateTable,library:catalogPage,requests:requestPage,messages:messageLogPage}[templateTab])():catalogSelection?catalogPage():'<div class="workspace-setup">'+setupGuidance()+'</div><section><h2>'+esc(tx('消息样例'))+'</h2>'+catalogCards(catalog.filter(e=>e.featured))+'</section>');
 };
 
 
@@ -2410,7 +2386,7 @@ function saveApplication(submit){
  const request={id:id('REQ'),app:state.appId,ba:draft.ba,name:draft.name,code:draft.code,language:draft.language,version:draft.version,versionId:draft.id,trigger:draft.trigger,status:'pending',previous:draft.previous,at:stamp(),snapshot:structuredClone(snapshot)};
  const value={...structuredClone(draft),status:'pending',snapshot};
  state.records.push(value);inbox().push(request);savedForms()[scopeKey()]=accountDrafts().filter(d=>d.id!==draft.id);
- if(!save()){state.records.pop();inbox().pop();if(previous)savedForms()[scopeKey()]=previous;else delete savedForms()[scopeKey()];requestError(feedback);return}
+ if(!saveTemplateUse(draft.ba)){state.records.pop();inbox().pop();if(previous)savedForms()[scopeKey()]=previous;else delete savedForms()[scopeKey()];requestError(feedback);return}
  requestReview='pending';showTab('requests');requestSelection=request.id;notice=tx('模板申请已受理');render();
 }
 persistTemplate=saveApplication;
@@ -2610,10 +2586,9 @@ function sandboxPage(){
   '<div class="panel">'+preview(displayed)+'</div></div>';
 }
 
-const priorAccounts=accountsPage;
 accountsPage=function(){
- return priorAccounts().replace(/(<button type="button" class="" onclick="openBA\('[^']+'\)" )disabled(>)[^<]*<\/button>/g,
-  '$1$2'+esc(tx('查看模板'))+'</button>');
+ const links=linked();
+ return '<h1>'+esc(tx('商业号'))+'</h1>'+scoped()+slot(tx('商业号关联'),links.length?links.map(l=>'<div class="toolbar"><strong>'+esc(accounts.find(a=>a.id===l.ba)?.name)+'</strong><code>'+esc(l.ba)+'</code>'+viewButton(tx('管理模板'),"openBA('"+l.ba+"')")+'</div>').join(''):note(tx('当前应用暂无关联商业号。'))+viewButton(tx('查看后台关联'),"go('admin')"));
 };
 const oldScopeChange=scopeChange, oldBaChange=baChange;
 function resetWorkspaceScope(){
@@ -3019,7 +2994,7 @@ function decidePublicProposal(publish,returnedStatus='rejected'){
  if(!publish&&!reason)return requestError(L('请填写处理意见，说明商户需要修改的内容。','Explain what the merchant needs to change.','Informe o que o comerciante precisa alterar.'));
  if(publish){
   if(r.kind!=='fields'){const error=policyError(r.shape,r.policy);if(error)return requestError(error)}
-  if(!linked().some(l=>l.ba===r.ba&&l.enabled))return requestError(tx('开通模板配置'));
+  if(!app()?.config||!linked().some(l=>l.ba===r.ba))return requestError(tx('查看商业号'));
   const error=publicConflict(r);if(error)return requestError(error);
  }
  const prior={...r};
