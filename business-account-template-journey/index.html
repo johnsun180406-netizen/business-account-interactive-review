@@ -1711,6 +1711,17 @@ go=function(next){
 };
 
 const catalog=[
+ {id:'logistics_welcome',industry:'logistics',cat:'UTILITY',shape:'url',scenario:'shipping',standard:true,optionalFields:[],
+  label:['物流服务欢迎与查件指引','Welcome and track your shipments','Boas-vindas e rastreamento de encomendas'],
+  usageLabels:['用户首次进入物流服务会话时，向该用户介绍手机号绑定和查件入口。','Welcome users when they first open the logistics service chat and show them how to link their phone number and track shipments.','Na primeira conversa com o atendimento da transportadora, oriente o usuário a vincular o celular e rastrear suas encomendas.'],
+  requiredFields:[{key:'company_name',label:['物流公司名称','Carrier name','Nome da transportadora'],example:['星桥速运','Starbridge Express','Starbridge Express']}],
+  body:['欢迎使用{{company_name}}的物流服务！首次查件，请点击「绑定手机号」，绑定您在寄件或收件时预留的手机号。已绑定？点击「查看我的包裹」，即可查询该号码关联的运单和最新物流进度。',
+   'Welcome to {{company_name}}! To track a shipment for the first time, select “Link phone number” and use the number you provided as the sender or recipient. Already linked it? Select “View my shipments” to see the shipments linked to that number and their latest tracking updates.',
+   'Boas-vindas à {{company_name}}! Para rastrear uma encomenda pela primeira vez, toque em “Vincular celular” e informe o número que você cadastrou como remetente ou destinatário. Já vinculou o número? Toque em “Ver minhas encomendas” para consultar os envios associados a ele e acompanhar as atualizações de entrega.'],
+  webActions:[
+   {label:['绑定手机号','Link phone number','Vincular celular'],scope:'/logistics/phone'},
+   {label:['查看我的包裹','View my shipments','Ver minhas encomendas'],scope:'/logistics/shipments'}
+  ]},
  {id:'parcel_utility',industry:'logistics',cat:'UTILITY',shape:'reply',scenario:'shipping',featured:true,
  label:['包裹配送通知','Parcel shipping update','Aviso de envio da encomenda'],
  body:['订单 {{order_id}} 已交给承运商。','Order {{order_id}} has been handed to the carrier.','A encomenda {{order_id}} foi entregue à transportadora.']},
@@ -1784,7 +1795,7 @@ function sampleRecord(e,language=e.language||sampleLang()){
  const L=(...values)=>values[lg];
  const t={id:id('tpl'),ba:state.accountId,status:'draft',version:1,code:e.id,name:e.label[lg],category:e.cat,language,sampleLanguage:language,
   headerType:'none',header:'',asset:null,mediaName:'',body:e.body?.[lg]||'',footer:'',buttons:[],vars:{},
-  industry:industryOf(e),scenario:e.scenario,shape:e.shape,trigger:e.description||triggerExamples[e.scenario]?.[lg]||'',sourceId:e.id};
+  industry:industryOf(e),scenario:e.scenario,shape:e.shape,trigger:e.usageLabels?.[lg]||e.description||triggerExamples[e.scenario]?.[lg]||'',sourceId:e.id};
  const token=tokens(t.body)[0];
  const example={order_id:'BR-1048',first_name:'Ana',appointment_time:L('12 月 18 日 15:00','December 18 at 15:00','18 de dezembro às 15h'),code:'482619'}[token];
  if(token)t.vars['body:'+token]={max:32,example};
@@ -1851,11 +1862,11 @@ function catalogPage(){
   const allowed=canUseScene(e.cat,e.scenario);
   const rule=e.standard?L('选择所需字段并确认后，可添加到我的模板。需要额外字段时，选择「申请此模板」。','Choose fields and confirm to add the standard template. Select Request this template to add your own fields.','Escolha os campos e confirme para adicionar o modelo padrão. Para incluir campos próprios, selecione Solicitar este modelo.'):
    L('申请此模板时，可在正文添加本商业号需要的字段，随模板一起送审。','Add account-specific fields to the message body and submit them with the template.','Adicione campos da conta ao corpo da mensagem e envie o modelo para análise.');
-  const usage=industryLabel(e)+' · '+{
+  const usage=industryLabel(e)+' · '+(e.usageLabels?.[langIndex()]||{
    UTILITY:L('由本次订单、支付、预约或售后事件触发。','Triggered by the order, payment, appointment or after-sales event.','Disparado pelo pedido, pagamento, agendamento ou evento pós-venda.'),
    MARKETING:L('仅发给符合营销接收条件的用户。','Send to recipients eligible for marketing.','Envie a destinatários elegíveis para marketing.'),
    AUTHENTICATION:L('由用户发起的验证动作触发。验证码和 5 分钟有效期均为示例。','Triggered by a verification action initiated by the user. The code and 5-minute expiry are examples.','Disparado por uma ação de verificação iniciada pelo usuário. O código e a validade de 5 minutos são exemplos.')
-  }[e.cat];
+  }[e.cat]);
   const availability=!categoryCanApply(e.cat)?closedCategoryNote():allowed?rule:L('完成应用配置并关联商业号后可申请。','Configure the app and link a business account to apply.','Configure o aplicativo e vincule uma conta comercial para solicitar.');
   const examples=Object.entries(t.vars).map(([key,v])=>'<code>{{'+esc(key.slice(5))+'}}</code> · <code>'+esc(v.example)+'</code>').join(' ');
   const back=legalApp()?tx('回到模板库'):tx('消息样例');
@@ -2751,6 +2762,7 @@ function miniPicker(ba,current,id,change){
 const languageIndex=lang=>({'zh-CN':0,'en-US':1,'pt-PT':2})[lang]??0;
 function entryPolicy(e,language){
  if(e.policy)return e.policy;
+ if(e.webActions)return {rules:e.webActions.map(a=>({kind:'web',label:a.label[languageIndex(language)],scope:a.scope}))};
  if(!e.seedJump)return null;
  return {rules:[{kind:e.seedJump,label:['查看会员活动','View member event','Ver evento de associados'][languageIndex(language)],scope:e.seedJump==='web'?'/events':'/pages/events'}]};
 }
