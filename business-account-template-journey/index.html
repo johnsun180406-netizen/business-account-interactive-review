@@ -54,7 +54,7 @@ nav{align-self:start}
 .panel:has(.carousel-preview),.columns>.panel{min-width:0}
 @media(max-width:630px){.workspace-heading{display:block}.library-filter{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}.library-filter label:first-child{grid-column:1/-1}.row-actions button{white-space:nowrap}}
 .compose-body{margin-bottom:18px}.compose-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.variable-tools{display:flex;flex-wrap:wrap;gap:6px}.compose-title label{margin:0;font-weight:650}.compose-body textarea{width:100%;min-height:115px}.compose-section,.compose-actions{border-top:1px solid var(--line);padding:12px 0}.compose-section summary{cursor:pointer;font-weight:600}.compose-section[open] summary{margin-bottom:12px}.compose-section h3{display:none}.compose-actions h3{margin-top:0}#variableDialog{box-sizing:border-box;width:min(390px,92vw);max-height:85vh;overflow:auto;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px}#variableDialog label[hidden]{display:none}#variableDialog::backdrop{background:#17392e55}#variableDialog h3{margin:0 0 12px}
-.mine-toolbar,.mine-filters{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}.mine-toolbar{justify-content:space-between;margin-bottom:16px}.mine-filters label{margin:0;min-width:150px}.mine-toolbar>button{margin:0}@media(max-width:620px){.mine-filters{flex:1 1 100%}.mine-filters label{flex:1;min-width:110px}}
+.mine-results{min-width:1180px}.mine-results th{white-space:nowrap}.mine-pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.mine-pager span{margin-inline-end:8px}.mine-pager button[aria-current=page]{background:var(--accent);color:white}.mine-toolbar,.mine-filters{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}.mine-toolbar{justify-content:space-between;margin-bottom:16px}.mine-filters label{margin:0;min-width:150px}.mine-toolbar>button{margin:0}@media(max-width:620px){.mine-filters{flex:1 1 100%}.mine-filters label{flex:1;min-width:110px}}
 .review-reason{white-space:pre-wrap;overflow-wrap:anywhere;min-width:8em;max-width:28em}.layout-part{padding:14px 0;border-bottom:1px solid var(--line)}.part-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.part-heading code{font-size:.93em;color:var(--accent);margin-right:6px}.part-fields{margin-top:12px}.element-row{display:grid;grid-template-columns:minmax(80px,.7fr) minmax(110px,1fr) auto;align-items:end;gap:8px;margin:8px 0}.element-row label{margin:0}@media(max-width:600px){.element-row{grid-template-columns:1fr}}
 .grid>*,.columns>*,.toolbar>*,.library-filter>*,.part-fields,.compose-title>*,.language-control,.brand{min-width:0}
 #root :is(input,select,textarea,button){max-width:100%}.columns{grid-template-columns:minmax(0,1.3fr) minmax(0,.88fr)}
@@ -1101,7 +1101,11 @@ function activateTemplate(id){
  for(const old of rows())if(old.code===r.code&&old.language===r.language&&old.status==='active')old.status='paused';
  r.status='active';save();render();
 }
-function pauseTemplate(id){const r=rows().find(x=>x.id===id&&x.status==='active');if(r){r.status='paused';save();render()}}
+function pauseTemplate(id){
+ const r=rows().find(x=>x.id===id&&x.status==='active');if(!r)return;
+ const previous=r.updatedAt;r.status='paused';r.updatedAt=stamp();
+ if(!save()){r.status='active';r.updatedAt=previous;return requestError(feedback)}render();
+}
 const mediaTypes=['image','video','document'];
 const tokens=text=>[...new Set([...String(text).matchAll(/\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g)].map(x=>x[1]))];
 const layoutParts=['header','body','footer','buttons'];
@@ -1995,7 +1999,30 @@ decision=function(status){
  feedback='';notice=statusForRequest(status);render();
 };
 
-const myFilters={review:'',availability:''};
+const emptyMineFilters=()=>({app:'',ba:'',review:'',availability:''});
+let myFilters=emptyMineFilters(),mineInputs={...myFilters},minePage=1;
+const minePageSize=10;
+function queryMine(event){
+ event.preventDefault();myFilters={...mineInputs};minePage=1;render();
+}
+function mineScope(ba){
+ const link=state.links.find(x=>x.ba===ba&&state.apps.some(a=>a.id===x.app&&a.config));
+ if(!link)return false;
+ if(state.appId===link.app&&state.accountId===ba)return true;
+ const previous=[state.appId,state.accountId];state.appId=link.app;state.accountId=ba;
+ if(!save()){[state.appId,state.accountId]=previous;requestError(feedback);return false}
+ return true;
+}
+function openMineLibrary(){
+ const link=state.links.find(x=>(myFilters.app||myFilters.ba)&&(!myFilters.app||x.app===myFilters.app)&&(!myFilters.ba||x.ba===myFilters.ba));
+ if(!link||mineScope(link.ba))showTab('library');
+}
+function minePager(count,pages){
+ const button=(label,n,extra='')=>viewButton(label,'minePage='+n+';render()','',extra);
+ const numbers=[...new Set([1,minePage-1,minePage,minePage+1,pages])].filter(n=>n>0&&n<=pages).sort((a,b)=>a-b);
+ const links=numbers.map((n,i)=>(i&&n>numbers[i-1]+1?' … ':'')+button(String(n),n,n===minePage?'aria-current="page"':'')).join('');
+ return '<nav class="mine-pager" aria-label="'+esc(L('模板分页','Template pages','Páginas de modelos'))+'"><span>'+esc(L('共 '+count+' 条','Total: '+count,'Total: '+count))+'</span>'+button(L('上一页','Previous','Anterior'),minePage-1,minePage===1?'disabled':'')+links+button(L('下一页','Next','Próxima'),minePage+1,minePage===pages?'disabled':'')+'</nav>';
+}
 const reviewLabels=()=>({pending:tx('审核中'),more:tx('待补件'),rejected:tx('已驳回'),approved:tx('已通过')});
 const availabilityLabels=()=>({unavailable:L('未可用','Unavailable','Indisponível'),ready:L('待启用','Ready to activate','Pronto para ativação'),active:tx('已启用'),paused:tx('已停用'),limited:tx('待开放启用'),configuration:L('待核对配置','Review configuration','Revisar configuração')});
 function availabilityKey(r,review,blocked){
@@ -2027,38 +2054,56 @@ function switchMyAccount(ba){
  document.getElementById('appScope').value=link.app;scopeChange();
 }
 function templateTable(){
- const reviews=reviewLabels(),uses=availabilityLabels(),requests=currentRequests();
- const records=rows();
+ const reviews=reviewLabels(),uses=availabilityLabels();
+ const apps=new Map(state.apps.filter(a=>a.config).map(a=>[a.id,a]));
+ const owners=new Map(state.links.filter(l=>apps.has(l.app)).map(l=>[l.ba,apps.get(l.app)]));
+ const records=state.records.filter(r=>r.status!=='draft'&&owners.has(r.ba));
+ const requests=inbox().filter(q=>owners.get(q.ba)?.id===q.app);
  const byVersion=new Map(requests.map(q=>[q.versionId,q]));
  const approved=r=>['approved','active','paused'].includes(r.status);
- const toolbar='<div class="mine-toolbar"><div class="mine-filters">'+filterSelect(tx('审核状态'),'myReview',reviews,myFilters.review)+filterSelect(tx('可用状态'),'myAvailability',uses,myFilters.availability)+'</div>'+viewButton(L('申请新模板','Request a new template','Solicitar novo modelo'),"showTab('library')",'primary')+'</div>';
+ const appLabels=Object.fromEntries([...apps].map(([id,a])=>[id,a.name]));
+ const baLabels=Object.fromEntries(accounts.filter(a=>owners.has(a.id)).map(a=>[a.id,a.name]));
+ const toolbar='<div class="mine-toolbar"><form class="mine-filters" onsubmit="queryMine(event)">'+
+  filterSelect(tx('应用'),'mineApp',appLabels,mineInputs.app)+filterSelect(tx('商业号'),'mineBa',baLabels,mineInputs.ba)+
+  filterSelect(tx('审核状态'),'myReview',reviews,mineInputs.review)+filterSelect(tx('可用状态'),'myAvailability',uses,mineInputs.availability)+
+  '<button type="submit" class="primary">'+esc(L('查询','Search','Consultar'))+'</button></form>'+viewButton(L('申请新模板','Request a new template','Solicitar novo modelo'),'openMineLibrary()')+'</div>';
  const items=[];
  for(const r of records){
+  const appOwner=owners.get(r.ba);
+  if((myFilters.app&&appOwner.id!==myFilters.app)||(myFilters.ba&&r.ba!==myFilters.ba))continue;
   const req=byVersion.get(r.id);
   const review=approved(r)?'approved':req?.status||r.status;
   const blocked=review==='approved'&&standardActionError(r);
   const use=availabilityKey(r,review,blocked);
   if((myFilters.review&&review!==myFilters.review)||(myFilters.availability&&use!==myFilters.availability))continue;
   let actions='';
+  const rowButton=(label,action,cls='')=>viewButton(label,"if(mineScope('"+r.ba+"')){"+action+"}",cls);
   if(review!=='approved'){
-   actions=req?viewButton(tx('查看详情'),"showTab('requests');requestSelection='"+req.id+"';render()"):viewButton(tx('查看详情'),"openTemplate('"+r.id+"')");
+   actions=req?rowButton(tx('查看详情'),"showTab('requests');requestSelection='"+req.id+"';render()"):rowButton(tx('查看详情'),"openTemplate('"+r.id+"')");
   }else{
-   const busy=requests.some(q=>q.status==='pending'&&q.code===r.code&&q.language===r.language);
-   const current=availableVersion(r),newer=records.some(x=>approved(x)&&sameTemplate(x,r)&&x.version>r.version);
-   actions=viewButton(tx('查看详情'),"openTemplate('"+r.id+"')");
-   if(blocked&&r.standardApproval)actions+=viewButton(tx('查看模板'),"showTab('library');catalogSelection='"+r.sourceId+"';render()");
+   const busy=requests.some(q=>q.status==='pending'&&sameTemplate(q,r));
+   const current=records.find(x=>sameTemplate(x,r)&&x.status==='active'),newer=records.some(x=>approved(x)&&sameTemplate(x,r)&&x.version>r.version);
+   actions=rowButton(tx('查看详情'),"openTemplate('"+r.id+"')");
+   if(blocked&&r.standardApproval)actions+=rowButton(tx('查看模板'),"showTab('library');catalogSelection='"+r.sourceId+"';render()");
    if(r.status==='active'){
-    if(!blocked&&categoryCanSend(r.category))actions+=viewButton(tx('沙箱试发'),"startSandbox('"+r.id+"')");
-    actions+=viewButton(tx('停用'),"pauseTemplate('"+r.id+"')");
-   }else if(!newer&&categoryCanSend(r.category)&&!blocked)actions+=viewButton(tx('启用'),"activateTemplate('"+r.id+"')",'primary');
-   if(!busy&&!newer&&(!current||current.id===r.id))actions+=viewButton(tx('新建修订'),"revise('"+r.id+"')");
+    if(!blocked&&categoryCanSend(r.category))actions+=rowButton(tx('沙箱试发'),"startSandbox('"+r.id+"')");
+    actions+=rowButton(tx('停用'),"pauseTemplate('"+r.id+"')");
+   }else if(!newer&&categoryCanSend(r.category)&&!blocked)actions+=rowButton(tx('启用'),"activateTemplate('"+r.id+"')",'primary');
+   if(!busy&&!newer&&(!current||current.id===r.id))actions+=rowButton(tx('新建修订'),"revise('"+r.id+"')");
   }
   const owner=accounts.find(a=>a.id===r.ba);
-  items.push('<tr><td>'+esc(owner?.name||'—')+'<br><code>'+esc(r.ba)+'</code></td><td>'+esc(r.name||r.code)+'<br><code>'+esc(r.code)+'</code></td><td>'+esc(categoryLabel(r.category))+'<br>'+esc(r.language)+'</td><td>'+esc(industryLabel(r))+'</td><td>v'+esc(r.version)+'</td><td>'+pill(reviews[review]||'—',review==='approved')+'</td><td>'+pill(uses[use],use==='active')+'</td><td><div class="toolbar row-actions">'+actions+'</div></td></tr>');
+  const submitted=req?.at||r.submittedAt||'';
+  const modified=[submitted,req?.decidedAt,r.updatedAt,r.enabledAt].filter(Boolean).sort().at(-1)||'';
+  const cells=[esc(appOwner.name),esc(owner?.name||r.ba),esc(r.name||r.code),'<code>'+esc(r.code)+'</code>',esc(categoryLabel(r.category)),esc(industryLabel(r)),pill(reviews[review]||'—',review==='approved'),pill(uses[use],use==='active'),'<div class="toolbar row-actions">'+actions+'</div>',esc(timeLabel(submitted)),esc(timeLabel(modified))];
+  items.push({modified,html:'<tr>'+cells.map(value=>'<td>'+value+'</td>').join('')+'</tr>'});
  }
- const emptyText=records.length?L('没有符合筛选条件的模板。','No templates match these filters.','Nenhum modelo corresponde aos filtros.'):L('当前商业号还没有模板。可从模板库选用或申请。','This account has no templates yet. Select or request one in the library.','Esta conta ainda não tem modelos. Selecione ou solicite um na biblioteca.');
- const reset=records.length?viewButton(L('清除状态筛选','Clear status filters','Limpar filtros de status'),"myFilters.review='';myFilters.availability='';render()"):'';
- return '<section class="panel">'+toolbar+(items.length?'<div class="scroll"><table><thead><tr>'+['商业号','模板','分类 / 语言',industryTitle(),'版本','审核状态','可用状态','操作'].map(k=>'<th>'+esc(tx(k))+'</th>').join('')+'</tr></thead><tbody>'+items.join('')+'</tbody></table></div>':note(emptyText)+reset)+'</section>';
+ items.reverse().sort((a,b)=>b.modified.localeCompare(a.modified));
+ const pages=Math.max(1,Math.ceil(items.length/minePageSize));
+ minePage=Math.max(1,Math.min(minePage,pages));
+ const shown=items.slice((minePage-1)*minePageSize,minePage*minePageSize);
+ const headers=[L('应用名','App name','Nome do aplicativo'),tx('商业号'),L('模板标题','Template title','Título do modelo'),tx('模板编号'),L('消息类型','Message type','Tipo de mensagem'),industryTitle(),tx('审核状态'),tx('可用状态'),tx('操作'),tx('提交时间'),L('修改时间','Last modified','Última alteração')];
+ const empty='<tr><td colspan="'+headers.length+'">'+esc(L('没有符合条件的模板。','No matching templates.','Nenhum modelo encontrado.'))+'</td></tr>';
+ return '<section class="panel">'+toolbar+'<div class="scroll"><table class="mine-results"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+(shown.map(x=>x.html).join('')||empty)+'</tbody></table></div>'+minePager(items.length,pages)+'</section>';
 }
 let requestReview='';
 const returnedRequest=r=>r&&['more','rejected'].includes(r.status);
@@ -2134,7 +2179,7 @@ function startRevision(recordId,previous=''){
   if(!latestPrivateReturn(parent))return;
  }
  draft=structuredClone(original);fillPrivateMiniPages(draft);setDescriptionBase(draft,descriptionOf(original),original.id);
- delete draft.snapshot;delete draft.standardApproval;delete draft.submittedAt;delete draft.standardFieldKeys;
+ delete draft.updatedAt;delete draft.enabledAt;delete draft.snapshot;delete draft.standardApproval;delete draft.submittedAt;delete draft.standardFieldKeys;
  delete draft.actionPolicy;delete draft.actionBindings;delete draft.bindingConfirmedAt;delete draft.pausedByWithdrawal;
  Object.assign(draft,{id:id('tpl'),version:Math.max(...rows().filter(r=>sameTemplate(r,original)).map(r=>r.version))+1,status:'draft',reason:'',previous:previous||currentRequests().filter(r=>r.code===original.code&&r.language===original.language).at(-1)?.id});
  step=1;testInputs={};feedback='';notice='';render();
@@ -2145,10 +2190,11 @@ activateTemplate=function(recordId){
  const r=rows().find(x=>x.id===recordId&&['approved','paused'].includes(x.status));
  if(!legalApp()||!r||!categoryCanSend(r.category)||rows().some(x=>sameTemplate(x,r)&&x.version>r.version&&['approved','active','paused'].includes(x.status)))return;
  const error=standardActionError(r);if(error)return requestError(error);
- const oldStates=rows().filter(x=>sameTemplate(x,r)).map(x=>[x,x.status,x.enabledAt,x.pausedByWithdrawal]);
- for(const old of rows())if(sameTemplate(old,r)&&old.status==='active')old.status='paused';
- r.status='active';r.enabledAt=stamp();delete r.pausedByWithdrawal;
- if(!save()){for(const [row,status,at,cause] of oldStates){row.status=status;row.enabledAt=at;row.pausedByWithdrawal=cause}return requestError(feedback)}
+ const oldStates=rows().filter(x=>sameTemplate(x,r)).map(x=>[x,x.status,x.enabledAt,x.pausedByWithdrawal,x.updatedAt]);
+ const when=stamp();
+ for(const old of rows())if(sameTemplate(old,r)&&old.status==='active'){old.status='paused';old.updatedAt=when}
+ r.status='active';r.enabledAt=when;r.updatedAt=when;delete r.pausedByWithdrawal;
+ if(!save()){for(const [row,status,at,cause,updated] of oldStates){row.status=status;row.enabledAt=at;row.pausedByWithdrawal=cause;row.updatedAt=updated}return requestError(feedback)}
  render();
 };
 const priorPause=pauseTemplate;
@@ -2159,7 +2205,7 @@ templatesPage=function(){
  if(draft&&legalApp())return current+reasonNote(currentRequests().find(r=>r.id===draft.previous))+editor();
  if(testRecord&&legalApp())return current+sandboxPage();
  return current+'<div class="workspace-heading"><div><h1>'+esc(tx('消息模板'))+'</h1>'+note(L('在当前商业号内选用、申请和维护模板。','Choose, request and manage templates for this business account.','Selecione, solicite e gerencie modelos desta conta comercial.'))+'</div>' + '</div>'+
- (['mine','requests'].includes(templateTab)?myScope():scoped(true))+(legalApp()?'<nav class="template-tabs" aria-label="'+esc(tx('消息模板'))+'">'+[['mine',tx('我的模板')],['library',tx('模板库')],['requests',tx('申请记录')],['messages',messageLogTitle()]].map(([key,label])=>viewButton(label,"showTab('"+key+"')",'',templateTab===key?'aria-current="page"':'')).join('')+'</nav>'+
+ (templateTab==='mine'&&legalApp()?'':templateTab==='requests'?myScope():scoped(true))+(legalApp()?'<nav class="template-tabs" aria-label="'+esc(tx('消息模板'))+'">'+[['mine',tx('我的模板')],['library',tx('模板库')],['requests',tx('申请记录')],['messages',messageLogTitle()]].map(([key,label])=>viewButton(label,"showTab('"+key+"')",'',templateTab===key?'aria-current="page"':'')).join('')+'</nav>'+
  ({mine:templateTable,library:catalogPage,requests:requestPage,messages:messageLogPage}[templateTab])():catalogSelection?catalogPage():'<div class="workspace-setup">'+setupGuidance()+'</div><section><h2>'+esc(tx('消息样例'))+'</h2>'+catalogCards(catalog.filter(e=>e.featured))+'</section>');
 };
 
@@ -2591,7 +2637,7 @@ accountsPage=function(){
 };
 const oldScopeChange=scopeChange, oldBaChange=baChange;
 function resetWorkspaceScope(){
- myFilters.review='';myFilters.availability='';requestReview='';
+ myFilters=emptyMineFilters();mineInputs={...myFilters};minePage=1;requestReview='';
  expandedMessageId='';
  openForm=false;
  catalogSelection='';
@@ -2616,8 +2662,8 @@ render=function(){
   applicationIndustry:e=>{if(Object.hasOwn(industries,e.target.value))draft.industry=e.target.value},
   myAccountScope:e=>switchMyAccount(e.target.value),
   requestReview:e=>{requestReview=e.target.value;render()},
-  myReview:e=>{myFilters.review=e.target.value;render()},
-  myAvailability:e=>{myFilters.availability=e.target.value;render()},
+  mineApp:e=>{mineInputs.app=e.target.value},mineBa:e=>{mineInputs.ba=e.target.value},
+  myReview:e=>{mineInputs.review=e.target.value},myAvailability:e=>{mineInputs.availability=e.target.value},
   applicationCategory:e=>changeApplicationCategory(e.target.value)
  }))document.getElementById(id)?.addEventListener('change',cb);
 };
