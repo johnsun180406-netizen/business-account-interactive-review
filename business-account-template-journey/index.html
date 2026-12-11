@@ -70,6 +70,7 @@ nav{align-self:start}
 .mine-toolbar .request-template{background:#ffd65a;border-color:#c58d13;color:#30230a;font-weight:700}.mine-toolbar .request-template:hover{background:#ffca30}.mine-toolbar .request-template:focus-visible{outline:3px solid #805900;outline-offset:3px}
 .bubble.tracking-open>:not(.tracking-demo){display:none}.tracking-demo[hidden]{display:none}.tracking-demo{padding:8px 0}.tracking-demo strong{display:block;margin-bottom:8px}
 .tracking-state{margin-top:12px}.tracking-demo h3{margin:0}.tracking-parcels{list-style:none;padding:0}.tracking-parcels li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.tracking-parcels button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start}.tracking-events{padding-inline-start:20px}.tracking-events li{padding:4px 0}.tracking-events p{margin:2px 0 8px}.tracking-demo button{margin-block:3px}.tracking-demo input{width:100%;box-sizing:border-box}.tracking-demo .tracking-error{color:#a72222}
 </style></head><body><header><div class="brand"><button id="navToggle" aria-controls="nav" aria-expanded="false" onclick="toggleNav()">☰</button><i>P</i><span id="brandName"></span></div><div class="language-control"><span id="reviewBadge" class="status"></span><label for="uiLanguage" id="langLabel"></label><select id="uiLanguage" onchange="switchLanguage(this.value)"><option value="zh-CN">中文</option><option value="en-US">English</option><option value="pt-BR">Português (Brasil)</option></select></div></header><main><nav id="nav" aria-label="控制台导航"></nav><section id="root"></section></main>
 <script>let uiLang='zh-CN';
 try{const saved=localStorage.getItem('phiz-template-journey-language');if(['zh-CN','en-US','pt-BR'].includes(saved))uiLang=saved}catch{}
@@ -991,7 +992,8 @@ function save(){try{
 function switchLanguage(value){
  if(!['zh-CN','en-US','pt-BR'].includes(value))return;
  const transient=['newApp','callback','reason','sandboxTo'].map(id=>[id,document.getElementById(id)?.value]);
- const openTrackingKey=root.querySelector('.tracking-demo:not([hidden])')?.dataset.trackingKey;
+ const openTracking=root.querySelector('.tracking-demo:not([hidden])');
+ const openTrackingKey=openTracking?.dataset.trackingKey;
  const guideOpen=Boolean(document.querySelector('#apiGuide .panel'));
  const opened=Array.from(root.querySelectorAll('details')).map(el=>el.open);
  uiLang=value;
@@ -999,7 +1001,7 @@ function switchLanguage(value){
  render();
  if(openTrackingKey){
   const panel=[...root.querySelectorAll('.tracking-demo')].find(el=>el.dataset.trackingKey===openTrackingKey);
-  if(panel)openTrackingDemo(panel.previousElementSibling);
+  if(panel)openTrackingDemo(panel.previousElementSibling,openTracking.flow);
  }
  if(guideOpen)apiGuide();
  root.querySelectorAll('details').forEach((el,i)=>el.open=!!opened[i]);
@@ -2488,44 +2490,129 @@ editor=function(){
 };
 const trackingPhoneStates=new Map();
 const trackingPhoneState=key=>trackingPhoneStates.get(key)||'linked';
+const trackingDemoPhone='+55 11 90000 4826';
 function trackingStateControl(key){
  const state=trackingPhoneState(key);
- return '<label class="tracking-state">'+esc(L('预览条件 · 收件人手机号','Preview setting · Recipient phone','Condição da prévia · Celular do destinatário'))+
+ return '<label class="tracking-state">'+esc(L('预览条件 · 收件人状态','Preview setting · Recipient status','Condição da prévia · Estado do destinatário'))+
   '<select data-tracking-state="'+esc(key)+'" onchange="setTrackingPhoneState(this.dataset.trackingState,this.value)">'+
-  option('linked',L('已绑定','Linked','Vinculado'),state)+option('unlinked',L('未绑定','Not linked','Não vinculado'),state)+'</select></label>';
+  option('linked',L('已绑定 · 有快递','Linked · With parcels','Vinculado · Com encomendas'),state)+
+  option('empty',L('已绑定 · 暂无快递','Linked · No parcels','Vinculado · Sem encomendas'),state)+
+  option('unlinked',L('未绑定','Not linked','Não vinculado'),state)+'</select></label>';
 }
-function renderTrackingPanel(panel){
- const linked=trackingPhoneState(panel.dataset.trackingKey)==='linked';
- const title=linked?L('我的快递','My parcels','Minhas encomendas'):L('绑定手机号查快递','Link your number to track parcels','Vincule seu celular para rastrear encomendas');
- const content=linked?'<ul class="tracking-parcels">'+[
-  ['BR-1048',L('派送中','Out for delivery','Saiu para entrega')],
-  ['BR-1026',L('已签收','Delivered','Entregue')]
- ].map(([number,status])=>'<li><b>'+esc(number)+'</b><span>'+esc(status)+'</span></li>').join('')+'</ul>':
-  '<p>'+esc(L('绑定寄件或收件时预留的手机号，即可查看该号码关联的快递。','Link the number you provided when sending or receiving parcels to see the shipments associated with it.','Vincule o celular informado ao enviar ou receber encomendas para consultar os envios associados a ele.'))+'</p>'+
-  note(L('示例手机号','Sample phone number','Número de exemplo')+' · •••• 4826')+
-  viewButton(L('使用示例号码绑定','Link sample number','Vincular número de exemplo'),"setTrackingPhoneState(this.closest('.tracking-demo').dataset.trackingKey,'linked')",'primary');
- panel.innerHTML='<h3 tabindex="-1">'+esc(title)+'</h3>'+note(L('小程序页面预览','Mini App page preview','Prévia da página do Mini App')+' · '+panel.dataset.appId)+content+
-  viewButton(L('返回消息','Back to message','Voltar à mensagem'),'closeTrackingDemo(this)');
-}
-function setTrackingPhoneState(key,state){
- if(!['linked','unlinked'].includes(state))return;
+const trackingParcels=[
+ {id:'BR-1048',events:[
+  ['12-11 09:20',['派送中','Out for delivery','Saiu para entrega'],['包裹已从配送站出发，正在送往收件地址。','The parcel left the local depot for the delivery address.','A encomenda saiu da unidade local para o endereço de entrega.']],
+  ['12-10 18:40',['到达配送站','At local depot','Na unidade de entrega'],['包裹已到达圣保罗配送站。','The parcel arrived at the São Paulo depot.','A encomenda chegou à unidade de São Paulo.']],
+  ['12-09 14:10',['已揽收','Collected','Coletada'],['快递员已从寄件人处取件。','The carrier collected the parcel from the sender.','A transportadora coletou a encomenda com o remetente.']]]},
+ {id:'BR-1026',events:[
+  ['12-08 16:35',['已签收','Delivered','Entregue'],['包裹已在收件地址签收。','The parcel was received at the delivery address.','A encomenda foi recebida no endereço de entrega.']],
+  ['12-08 08:10',['派送中','Out for delivery','Saiu para entrega'],['包裹已交给当地派送员。','The parcel was handed to the local courier.','A encomenda foi entregue ao responsável pela entrega local.']],
+  ['12-07 11:25',['已揽收','Collected','Coletada'],['包裹已在寄件网点完成揽收。','The parcel was collected at the drop-off point.','A encomenda foi coletada no ponto de postagem.']]]}
+];
+function trackingStart(key){return {page:trackingPhoneState(key)==='unlinked'?'phone':'list',phone:'',inputCode:'',issued:0,error:''}}
+function syncTrackingChoice(key,state){
  trackingPhoneStates.set(key,state);
  document.querySelectorAll('[data-tracking-state]').forEach(el=>{if(el.dataset.trackingState===key)el.value=state});
- for(const panel of document.querySelectorAll('.tracking-demo:not([hidden])')){
-  if(panel.dataset.trackingKey!==key)continue;
-  const focused=panel.contains(document.activeElement);
-  renderTrackingPanel(panel);
-  if(focused)panel.querySelector('h3').focus();
+}
+function setTrackingPhoneState(key,state){
+ if(!['linked','empty','unlinked'].includes(state))return;
+ syncTrackingChoice(key,state);
+ for(const panel of document.querySelectorAll('.tracking-demo:not([hidden])'))if(panel.dataset.trackingKey===key){
+  panel.flow=trackingStart(key);renderTrackingPanel(panel);
  }
 }
-function openTrackingDemo(button){
- const bubble=button.closest('.bubble'),panel=button.nextElementSibling;
- renderTrackingPanel(panel);
- panel.hidden=false;bubble.classList.add('tracking-open');panel.querySelector('h3').focus();
+function trackingButton(label,action,primary=false){
+ return '<button type="button" data-action="'+action+'"'+(primary?' class="primary"':'')+'>'+esc(label)+'</button>';
+}
+function trackingForm(field,label,flow){
+ const phone=field==='phone',submit=phone?L('获取验证码','Get code','Obter código'):L('验证并绑定','Verify and link','Verificar e vincular');
+ return '<form novalidate data-step="'+field+'"><label>'+esc(label)+'<input name="'+field+'" type="'+(phone?'tel':'text')+'" inputmode="'+(phone?'tel':'numeric')+'" autocomplete="off" maxlength="'+(phone?24:6)+'" value="'+esc(phone?flow.phone:flow.inputCode)+'" placeholder="'+(phone?trackingDemoPhone:'000000')+'"></label>'+
+  (flow.error?'<p class="tracking-error" role="alert">'+esc(trackingErrorLabel(flow.error))+'</p>':'')+
+  '<button type="submit" class="primary">'+esc(submit)+'</button></form>';
+}
+function trackingErrorLabel(key){
+ return {phone:L('请输入有效手机号，可包含国家区号。','Enter a valid phone number, optionally with a country code.','Informe um celular válido, com ou sem o código do país.'),
+  invalid:L('验证码不正确，请核对后重试。','Incorrect code. Check it and try again.','Código incorreto. Confira e tente novamente.'),
+  expired:L('验证码已过期，请重新获取。','This code has expired. Request a new one.','O código expirou. Solicite outro.')}[key];
+}
+function renderTrackingPanel(panel,focus=false){
+ const f=panel.flow,idx=langIndex(),key=panel.dataset.trackingKey;
+ const parcelsTitle=L('我的快递','My parcels','Minhas encomendas');
+ let title=parcelsTitle,content='';
+ if(f.page==='phone'){
+  title=L('绑定手机号查快递','Link your number to track parcels','Vincule seu celular para rastrear encomendas');
+  content=note(L('请使用寄件或收件时预留的手机号。','Use the number you provided when sending or receiving parcels.','Use o celular informado ao enviar ou receber encomendas.'))+
+   trackingButton(L('使用示例手机号','Use sample number','Usar número de exemplo'),'sample')+
+   trackingForm('phone',L('手机号','Phone number','Celular'),f);
+ }else if(f.page==='verify'){
+  title=L('验证手机号','Verify phone number','Verifique o celular');
+  content=note(L('正在验证尾号','Verifying number ending in','Verificando o número com final')+' '+f.phone.replace(/\D/g,'').slice(-4))+
+   note(L('演示验证码（不发送短信）','Demo code (no SMS is sent)','Código de demonstração (sem envio de SMS)')+' · '+f.code)+
+   trackingForm('code',L('六位验证码','Six-digit code','Código de seis dígitos'),f)+
+   trackingButton(L('重新获取验证码','Get a new code','Gerar novo código'),'resend')+trackingButton(L('修改手机号','Change number','Alterar celular'),'edit');
+ }else if(f.page==='success'){
+  title=L('手机号绑定成功','Phone number linked','Celular vinculado');
+  content=note(L('现在可以查看该号码关联的运单。','You can now view shipments linked to this number.','Agora você pode consultar os envios vinculados a esse número.'))+
+   trackingButton(L('查看我的快递','Track my parcels','Rastrear minhas encomendas'),'list',true);
+ }else if(f.page==='detail'){
+  const parcel=trackingParcels.find(p=>p.id===f.parcel);
+  title=L('物流轨迹','Tracking history','Histórico de rastreamento');
+  content='<strong>'+esc(parcel.id)+'</strong><ol class="tracking-events">'+parcel.events.map(([time,status,detail])=>'<li><b>'+esc(status[idx])+'</b> · <time>'+esc(time)+'</time><p>'+esc(detail[idx])+'</p></li>').join('')+'</ol>'+
+   trackingButton(L('返回快递列表','Back to parcels','Voltar às encomendas'),'list');
+ }else if(trackingPhoneState(key)==='empty'){
+  content='<strong>'+esc(L('暂无快递','No parcels yet','Nenhuma encomenda por enquanto'))+'</strong>'+note(L('当前手机号还没有关联的运单。如刚寄出包裹，请稍后再查看。','No shipments are linked to this number yet. If a parcel was just sent, check again later.','Ainda não há envios vinculados a este celular. Se a encomenda acabou de ser postada, consulte novamente mais tarde.'));
+ }else{
+  content='<ul class="tracking-parcels">'+trackingParcels.map(p=>'<li><button type="button" data-parcel="'+p.id+'"><b>'+p.id+'</b><span>'+esc(p.events[0][1][idx])+' ›</span></button></li>').join('')+'</ul>';
+ }
+ panel.innerHTML='<h3 tabindex="-1">'+esc(title)+'</h3>'+note(L('小程序页面预览','Mini App page preview','Prévia da página do Mini App')+' · '+panel.dataset.appId)+content+
+  trackingButton(L('返回消息','Back to message','Voltar à mensagem'),'close');
+ if(focus)(panel.querySelector('[aria-invalid=true]')||panel.querySelector('h3')).focus();
+}
+function issueTrackingCode(f){
+ f.issued++;f.code=String(482619+(f.issued-1)%500000);f.expires=Date.now()+300000;
+ f.inputCode='';f.error='';f.page='verify';
+}
+function submitTrackingForm(event){
+ event.preventDefault();
+ const form=event.target,panel=form.closest('.tracking-demo'),f=panel.flow;
+ if(form.dataset.step==='phone'){
+  f.phone=form.elements.phone.value.trim();
+  if(!/^\+?[\d\s()-]+$/.test(f.phone)||!/^\d{8,15}$/.test(f.phone.replace(/\D/g,'')))f.error='phone';
+  else issueTrackingCode(f);
+ }else if(f.page==='verify'){
+  f.inputCode=form.elements.code.value.trim();
+  if(Date.now()>=f.expires)f.error='expired';
+  else if(f.inputCode!==f.code)f.error='invalid';
+  else{
+   const digits=f.phone.replace(/\D/g,'');
+   syncTrackingChoice(panel.dataset.trackingKey,['5511900004826','11900004826'].includes(digits)?'linked':'empty');
+   panel.flow={page:'success'};
+  }
+ }
+ renderTrackingPanel(panel,true);
+ if(panel.flow.error)panel.querySelector('input')?.focus();
+}
+function openTrackingDemo(button,flow){
+ const panel=button.nextElementSibling;
+ panel.flow=flow||trackingStart(panel.dataset.trackingKey);
+ panel.oninput=e=>{if(e.target.name==='phone')panel.flow.phone=e.target.value;else if(e.target.name==='code')panel.flow.inputCode=e.target.value};
+ panel.onsubmit=submitTrackingForm;
+ panel.onclick=e=>{
+  const control=e.target.closest('button');if(!control||control.type==='submit')return;
+  const f=panel.flow,action=control.dataset.action;
+  if(action==='close'){closeTrackingDemo(control);return}
+  if(control.dataset.parcel){f.parcel=control.dataset.parcel;f.page='detail'}
+  else if(action==='list')f.page='list';
+  else if(action==='sample'){f.phone=trackingDemoPhone;f.error=''}
+  else if(action==='edit'){f.page='phone';f.error='';f.inputCode='';delete f.code}
+  else if(action==='resend')issueTrackingCode(f);
+  renderTrackingPanel(panel,true);
+ };
+ panel.hidden=false;button.closest('.bubble').classList.add('tracking-open');renderTrackingPanel(panel,true);
 }
 function closeTrackingDemo(button){
  const panel=button.closest('.tracking-demo');
- panel.hidden=true;panel.closest('.bubble').classList.remove('tracking-open');panel.previousElementSibling.focus();
+ delete panel.flow;panel.replaceChildren();panel.hidden=true;panel.closest('.bubble').classList.remove('tracking-open');panel.previousElementSibling.focus();
 }
 function demoAction(button){
  const line=button.closest('.chat').querySelector('output');
