@@ -928,7 +928,12 @@ function relocalize(value){
 }
 
 const key='phiz-ba-template-journey-20261211-v1';
-const accounts=[{id:'BA-DEMO-001',name:'PicPay'},{id:'BA-DEMO-002',get name(){return ui("星桥服务")}},{id:'BA-DEMO-003',get name(){return L('星桥门店','Starbridge Store','Loja Starbridge')}}];
+const accounts=[
+ {id:'BA-DEMO-001',name:'PicPay',demoApp:'APP-DEMO-2026',appName:'Retail Connect',templates:['payment_confirmed','invoice_utility']},
+ {id:'BA-DEMO-002',name:'Ambar Energia',demoApp:'APP-DEMO-SERVICE',appName:'Ambar Energia Connect',templates:['energy_invoice','energy_maintenance']},
+ {id:'BA-DEMO-003',name:'Anjun Express',demoApp:'APP-DEMO-STORE',appName:'Anjun Express Connect',templates:['logistics_welcome','parcel_utility']},
+ {id:'BA-DEMO-004',name:'Eldorado Brasil Celulose',demoApp:'APP-DEMO-CELULOSE',appName:'Eldorado Brasil Celulose Connect',templates:['pulp_pickup','pulp_dispatch']}
+];
 const navExpanded={development:true,governance:false};
 let navOpen=false;
 function toggleNav(){
@@ -1573,6 +1578,8 @@ const industries={
  general:['跨行业通用','Cross-industry','Multissetorial'],
  finance:['金融服务','Financial services','Serviços financeiros'],
  retail:['零售电商','Retail and e-commerce','Varejo e comércio eletrônico'],
+ energy:['能源电力','Energy and utilities','Energia elétrica'],
+ manufacturing:['工业制造','Manufacturing','Indústria de transformação'],
  logistics:['交通物流','Transport and logistics','Transporte e logística'],
  dining:['餐饮食品','Food and dining','Alimentação'],
  travel:['旅游住宿','Travel and lodging','Turismo e hospedagem'],
@@ -1720,10 +1727,33 @@ go=function(next){
 };
 
 const catalog=[
+ {id:'payment_confirmed',industry:'finance',cat:'UTILITY',scenario:'transaction',shape:'plain',standard:true,optionalFields:[],
+  usageLabels:['支付成功后通知该笔交易的付款人。','Notify the payer after a successful payment.','Notifique o pagador após a confirmação do pagamento.'],
+  label:['支付成功通知','Payment confirmation','Confirmação de pagamento'],
+  body:['您的付款已完成。交易编号：{{reference}}。','Your payment went through. Transaction ID: {{reference}}.','Seu pagamento foi concluído. ID da transação: {{reference}}.'],
+  requiredFields:[{key:'reference',label:['交易编号','Transaction ID','ID da transação'],example:['PP-1048','PP-1048','PP-1048']}]},
+ {id:'energy_invoice',industry:'energy',cat:'UTILITY',scenario:'transaction',shape:'plain',standard:true,optionalFields:[],
+  label:['用电账单通知','Electricity bill notice','Aviso de fatura de energia'],
+  body:['您的用电账单 {{invoice_id}} 已生成，本期应付 {{amount}}。','Your electricity bill {{invoice_id}} is ready. Amount due: {{amount}}.','Sua fatura de energia {{invoice_id}} está disponível. Valor a pagar: {{amount}}.'],
+  requiredFields:[{key:'invoice_id',label:['账单编号','Bill number','Número da fatura'],example:['AE-2026-12','AE-2026-12','AE-2026-12']},{key:'amount',label:['应付金额','Amount due','Valor a pagar'],example:['R$ 148,90','R$ 148.90','R$ 148,90']}]},
+ {id:'energy_maintenance',industry:'energy',cat:'UTILITY',scenario:'appointment',shape:'plain',standard:true,optionalFields:[],
+  usageLabels:['检修计划确认后，通知受影响服务点的联系人。','Notify the contact at each affected site once maintenance is scheduled.','Avise o contato de cada unidade afetada após a confirmação da manutenção.'],
+  label:['计划检修提醒','Scheduled maintenance reminder','Lembrete de manutenção programada'],
+  body:['您的服务点计划于 {{window}} 进行设备检修。请提前安排现场工作。','Equipment maintenance at your service site is scheduled for {{window}}. Please plan site work accordingly.','A manutenção dos equipamentos da sua unidade está prevista para {{window}}. Programe as atividades no local.'],
+  requiredFields:[{key:'window',label:['检修时段','Maintenance window','Período da manutenção'],example:['12 月 18 日 09:00–12:00','Dec 18, 09:00–12:00','18 de dezembro, das 9h às 12h']}]},
+ {id:'pulp_pickup',industry:'manufacturing',cat:'UTILITY',scenario:'appointment',shape:'plain',standard:true,optionalFields:[],
+  usageLabels:['预约确认后，通知负责提货的联系人。','Notify the pickup contact when the appointment is confirmed.','Avise o responsável pela retirada quando o agendamento for confirmado.'],
+  label:['纸浆提货预约确认','Pulp pickup appointment','Agendamento de retirada de celulose'],
+  body:['纸浆提货预约 {{booking}} 已确认。请在 {{slot}} 到装货区办理提货。','Pulp pickup {{booking}} is confirmed. Check in at the loading area at {{slot}}.','A retirada de celulose {{booking}} foi confirmada. Apresente-se na área de carregamento em {{slot}}.'],
+  requiredFields:[{key:'booking',label:['预约编号','Booking reference','Número do agendamento'],example:['EL-301','EL-301','EL-301']},{key:'slot',label:['提货时间','Pickup time','Horário da retirada'],example:['12 月 18 日 10:00','Dec 18 at 10:00','18 de dezembro às 10h']}]},
+ {id:'pulp_dispatch',industry:'manufacturing',cat:'UTILITY',scenario:'shipping',shape:'plain',standard:true,optionalFields:[],
+  label:['纸浆批次发运通知','Pulp shipment dispatched','Aviso de expedição de celulose'],
+  body:['您的纸浆批次 {{batch}} 已发运，运输单号为 {{waybill}}。','Your pulp batch {{batch}} has shipped. Waybill: {{waybill}}.','Seu lote de celulose {{batch}} foi expedido. Documento de transporte: {{waybill}}.'],
+  requiredFields:[{key:'batch',label:['批次号','Batch ID','Lote'],example:['CEL-1208','CEL-1208','CEL-1208']},{key:'waybill',label:['运输单号','Waybill','Documento de transporte'],example:['EL-7081','EL-7081','EL-7081']}]},
  {id:'logistics_welcome',revision:3,industry:'logistics',cat:'UTILITY',shape:'mini',scenario:'shipping',standard:true,optionalFields:[],
   label:['物流服务欢迎与查件指引','Welcome and track your shipments','Boas-vindas e rastreamento de encomendas'],
   usageLabels:['用户首次进入物流服务会话时，欢迎用户并引导其前往小程序查件。','Welcome users when they first open the logistics service chat and show them where to track parcels in the Mini App.','Na primeira conversa com a transportadora, dê as boas-vindas e indique onde rastrear encomendas no Mini App.'],
-  requiredFields:[{key:'company_name',label:['物流公司名称','Carrier name','Nome da transportadora'],example:['星桥速运','Starbridge Express','Starbridge Express']}],
+  requiredFields:[{key:'company_name',label:['物流公司名称','Carrier name','Nome da transportadora'],example:['Anjun Express','Anjun Express','Anjun Express']}],
   body:['欢迎使用{{company_name}}的物流服务！点击「查看我的快递」，即可前往小程序查看运单和最新配送进度。',
    'Welcome to {{company_name}}! Select “Track my parcels” to open our Mini App, view your shipments and see the latest delivery updates.',
    'Boas-vindas à {{company_name}}! Toque em “Rastrear minhas encomendas” para abrir nosso Mini App, consultar seus envios e acompanhar as entregas.'],
@@ -1798,10 +1828,10 @@ function templateTitle(item){
 const sampleLang=()=>uiLang==='pt-BR'?'pt-PT':uiLang;
 const act=(label,id)=>({type:'QuickReply',id,label,text:label});
 const linkAct=(label,id,url)=>({type:'Link',id,label,url});
-function sampleRecord(e,language=e.language||sampleLang()){
+function sampleRecord(e,language=e.language||sampleLang(),ba=state.accountId){
  const lg=languageIndex(language);
  const L=(...values)=>values[lg];
- const t={id:id('tpl'),ba:state.accountId,status:'draft',version:1,code:e.id,name:e.label[lg],category:e.cat,language,sampleLanguage:language,
+ const t={id:id('tpl'),ba,status:'draft',version:1,code:e.id,name:e.label[lg],category:e.cat,language,sampleLanguage:language,
   headerType:'none',header:'',asset:null,mediaName:'',body:e.body?.[lg]||'',footer:'',buttons:[],vars:{},
   industry:industryOf(e),scenario:e.scenario,shape:e.shape,trigger:e.usageLabels?.[lg]||e.description||triggerExamples[e.scenario]?.[lg]||'',sourceId:e.id};
  const token=tokens(t.body)[0];
@@ -1849,7 +1879,9 @@ function formatLabel(format){
 }
 function catalogRows(){
  const needle=catalogFilters.query.trim().toLowerCase();
- return catalog.filter(e=>(!catalogFilters.cat||e.cat===catalogFilters.cat)&&(!catalogFilters.shape||libraryFormat(e)===catalogFilters.shape)&&(!catalogFilters.industry||industryOf(e)===catalogFilters.industry)&&(!needle||[e.id,...e.label].some(v=>v.toLowerCase().includes(needle))));
+ const preferred=account()?.templates||[];
+ const matches=catalog.filter(e=>(!catalogFilters.cat||e.cat===catalogFilters.cat)&&(!catalogFilters.shape||libraryFormat(e)===catalogFilters.shape)&&(!catalogFilters.industry||industryOf(e)===catalogFilters.industry)&&(!needle||[e.id,...e.label].some(v=>v.toLowerCase().includes(needle))));
+ return matches.sort((a,b)=>Number(preferred.includes(b.id))-Number(preferred.includes(a.id)));
 }
 function paintCatalog(){
  const target=document.querySelector('#catalogResults');
@@ -2669,7 +2701,7 @@ function localizedPreview(t){
  if(!entry)return t;
  const language=t.sampleLanguage||t.language,targetLanguage=sampleLang();
  if(language===targetLanguage&&t.language===targetLanguage)return t;
- const before=sampleRecord(entry,language),after=sampleRecord(entry,targetLanguage);
+ const before=sampleRecord(entry,language,t.ba),after=sampleRecord(entry,targetLanguage,t.ba);
  // Recreate only the optional lines actually included in this version.
  for(const f of entry.optionalFields||[]){
   if(!t.vars['body:'+f.key]||!tokens(t.body).includes(f.key))continue;
@@ -2867,7 +2899,8 @@ const needsRuleReview=e=>!!(e?.publicContribution&&ruleKinds[e.shape]&&!e.policy
 const merchantDestinations={
  'BA-DEMO-001':{origin:'https://shop.starbridge.example',miniApps:{'starbridge.shop':['/pages/events/detail','/pages/logistics/shipments']}},
  'BA-DEMO-002':{origin:'https://service.starbridge.example',miniApps:{'starbridge.service':['/pages/events/service','/pages/logistics/shipments']}},
- 'BA-DEMO-003':{origin:'https://store.starbridge.example',miniApps:{}}
+ 'BA-DEMO-003':{origin:'https://anjun.example',miniApps:{'anjun.express.demo':['/pages/logistics/shipments']}},
+ 'BA-DEMO-004':{origin:'https://eldorado.example',miniApps:{}}
 };
 const boundMiniApps=ba=>Object.keys(merchantDestinations[ba]?.miniApps||{});
 function registeredMiniPath(ba,appId,rule){
@@ -3064,6 +3097,35 @@ window.addEventListener('storage',event=>{
  if(raw!==persistedState)syncStoredState(raw);
 });
 rebuildPublicLibrary();
+function installAccountExamples(){
+ if(state.accountExamplesVersion===1)return;
+ for(const account of accounts){
+  let a=state.apps.find(a=>a.id===account.demoApp);
+  if(!a){
+   a={id:account.demoApp,name:account.appName,scopes:[...scopes],config:{url:'https://example.org/'+account.demoApp.toLowerCase()+'/webhook',time:'2026-12-11'}};
+   state.apps.push(a);
+  }else if(['Service Connect','Store Connect'].includes(a.name))a.name=account.appName;
+  if(!state.links.some(l=>l.ba===account.id||l.app===a.id))state.links.push({app:a.id,ba:account.id});
+  if(!state.links.some(l=>l.ba===account.id))continue;
+  for(const code of account.templates){
+   if(state.records.some(r=>r.ba===account.id&&(r.code===code||r.sourceId===code)))continue;
+   const entry=catalog.find(e=>e.id===code),record=sampleRecord(entry,sampleLang(),account.id);
+   inheritUsage(record);
+   record.status='approved';record.submittedAt='2026-12-11T09:00:00.000Z';
+   if(entry.standard){
+    record.standardApproval=true;record.catalogRevision=entry.revision||1;
+    record.standardFieldKeys=publicRequired(entry).map(f=>f.key);
+    if(record.actionPolicy)record.bindingConfirmedAt=record.submittedAt;
+   }
+   record.snapshot=templateSnapshot(record);
+   state.records.push(record);
+  }
+ }
+ state.accountExamplesVersion=1;
+ state.accountId=linked()[0]?.ba||'';
+ save();
+}
+installAccountExamples();
 render();
 </script></body></html>
 
