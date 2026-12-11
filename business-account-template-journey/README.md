@@ -12,16 +12,16 @@
 
 本原型使用模拟数据。操作记录保存在当前浏览器，适合在同一浏览器内切换商户和审核员视角。
 
-模板库中的服务通知、营销消息和验证消息均开放申请。审核通过后，服务通知和营销消息可启用与试发。验证码模板待启用。四个商业号的预置示例已启用，PicPay 模板库仅展示其三个支付相关示例。在「我的模板」中选择应用或商业号会自动带入另一项，点击「查询」更新列表。
+模板库中的服务通知、营销消息和验证消息均开放申请。审核通过后，服务通知和营销消息可启用与试发。验证码模板待启用。四个商业号的预置示例已启用，各账号仅展示对应模板。模拟发布欢迎消息后，收件人的快捷回复会触发一条新的商业号消息，其中提供服务入口。在「我的模板」中选择应用或商业号会自动带入另一项，点击「查询」更新列表。
 
 ## English
 
-Choose English in the language menu. With a configured app linked to a business account, open the template library and select a Utility, Marketing or Authentication template. Configure its content, check the recipient preview and submit it for review. In My templates, open the details to see the decision, edit a returned application or activate an approved version. Approved Utility and Marketing templates can be activated and tested. Authentication templates are pending activation. The four accounts’ preset examples are active. The PicPay library shows its three payment-related examples.
+Choose English in the language menu. With a configured app linked to a business account, open the template library and select a Utility, Marketing or Authentication template. Configure its content, check the recipient preview and submit it for review. In My templates, open the details to see the decision, edit a returned application or activate an approved version. Approved Utility and Marketing templates can be activated and tested. Authentication templates are pending activation. The four accounts’ preset examples are active. Each library lists only the templates for that business account. Send a welcome message and choose a quick reply to receive a separate business message with the service entry.
 
 The app and business account filters are linked one to one. Select either to fill in the other, then click Search. This demo uses simulated data stored in your browser.
 
 ## Português (Brasil)
 
-Selecione Português (Brasil) no menu de idiomas. Com o aplicativo configurado e vinculado a uma conta comercial, abra a biblioteca e escolha um modelo de utilidade, marketing ou autenticação. Configure o conteúdo, confira a prévia e envie o modelo para análise. Em Meus modelos, abra os detalhes para consultar a decisão, corrigir uma solicitação devolvida ou ativar uma versão aprovada. Modelos aprovados de utilidade e marketing podem ser ativados e testados. Modelos de autenticação aguardam ativação. Os exemplos predefinidos das quatro contas estão ativos. A biblioteca do PicPay exibe seus três exemplos de pagamentos.
+Selecione Português (Brasil) no menu de idiomas. Com o aplicativo configurado e vinculado a uma conta comercial, abra a biblioteca e escolha um modelo de utilidade, marketing ou autenticação. Configure o conteúdo, confira a prévia e envie o modelo para análise. Em Meus modelos, abra os detalhes para consultar a decisão, corrigir uma solicitação devolvida ou ativar uma versão aprovada. Modelos aprovados de utilidade e marketing podem ser ativados e testados. Modelos de autenticação aguardam ativação. Os exemplos predefinidos das quatro contas estão ativos. Cada biblioteca exibe apenas os modelos da respectiva conta comercial. Envie uma mensagem de boas-vindas e escolha uma resposta rápida para receber outra mensagem da empresa com o acesso ao serviço.
 
 Cada aplicativo corresponde a uma conta comercial. Nos filtros, selecionar um preenche o outro. Clique em Consultar para atualizar a lista. Esta demonstração usa dados simulados armazenados no navegador.
