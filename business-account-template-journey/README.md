@@ -11,3 +11,17 @@
 5. 营销模板通过后可在申请详情启用。后续修订通过并启用后，旧版本停止生效。
 
 本原型使用模拟数据。操作记录保存在当前浏览器，适合在同一浏览器内切换商户和审核员视角。
+
+当前仅营销消息接受申请。服务通知与验证消息可在模板库预览。在「我的模板」中选择应用或商业号会自动带入另一项，点击「查询」更新列表。
+
+## English
+
+Choose English in the language menu. With a configured app linked to a business account, open the template library and select a Marketing template. Configure its content, check the recipient preview and submit it for review. In My templates, open the details to see the decision, edit a returned application or activate an approved version. Utility and Authentication templates are available for preview only.
+
+The app and business account filters are linked one to one. Select either to fill in the other, then click Search. This demo uses simulated data stored in your browser.
+
+## Português (Brasil)
+
+Selecione Português (Brasil) no menu de idiomas. Com o aplicativo configurado e vinculado a uma conta comercial, abra a biblioteca e escolha um modelo de marketing. Configure o conteúdo, confira a prévia e envie o modelo para análise. Em Meus modelos, abra os detalhes para consultar a decisão, corrigir uma solicitação devolvida ou ativar uma versão aprovada. Os modelos de utilidade e autenticação estão disponíveis apenas para prévia.
+
+Cada aplicativo corresponde a uma conta comercial. Nos filtros, selecionar um preenche o outro. Clique em Consultar para atualizar a lista. Esta demonstração usa dados simulados armazenados no navegador.
