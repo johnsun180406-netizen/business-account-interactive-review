@@ -74,6 +74,7 @@ nav{align-self:start}
 .bubble button.primary{background:var(--accent);color:white;font-weight:700;border-color:var(--accent)}.bubble .tracking-demo form label{display:grid;gap:5px;align-items:start}.bubble .tracking-demo input{min-width:0;width:100%}.bubble.service-open>:not(.service-page){display:none}.service-page[hidden]{display:none}.service-page{white-space:normal}.service-page h3{margin:8px 0 12px}.service-page dl{margin:8px 0}.service-page dl>div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0}.service-page dt{color:var(--muted)}.service-page dd{margin:0;text-align:end}.bubble .svc-row{display:grid;grid-template-columns:1fr auto;text-align:start;gap:4px 8px;padding:10px 4px}.svc-row small{grid-column:1/-1;color:var(--muted)}.service-page .svc-ref{font-family:monospace}
 .publish-welcome{margin-top:10px}.recipient-reply{width:fit-content;max-width:85%;margin:12px 0 12px auto;padding:8px 12px;color:#19382d;background:#d8f4e4;border-radius:10px}.business-response{margin:10px 0}.business-response>small{color:var(--muted)}.welcome-conversation .thread:has(.service-open,.tracking-open)>:not(.service-open):not(.tracking-open){display:none}
 .welcome-conversation[data-stage="preview"] .welcome-wait~.bubble,.welcome-conversation:not([data-stage="preview"]) .welcome-wait{display:none}.welcome-wait{text-align:center}
+.recipient-view #nav,.recipient-view #navToggle{display:none}.recipient-view main{display:block}.recipient-entry{max-width:420px;margin:0 auto}.recipient-link{display:inline-block;margin:12px 0;color:var(--accent);text-decoration:underline;font-weight:650}.business-response p{white-space:pre-line}
 </style></head><body><header><div class="brand"><button id="navToggle" aria-controls="nav" aria-expanded="false" onclick="toggleNav()">☰</button><i>P</i><span id="brandName"></span></div><div class="language-control"><span id="reviewBadge" class="status"></span><label for="uiLanguage" id="langLabel"></label><select id="uiLanguage" onchange="switchLanguage(this.value)"><option value="zh-CN">中文</option><option value="en-US">English</option><option value="pt-BR">Português (Brasil)</option></select></div></header><main><nav id="nav" aria-label="控制台导航"></nav><section id="root"></section></main>
 <script>let uiLang='zh-CN';
 try{const saved=localStorage.getItem('phiz-template-journey-language');if(['zh-CN','en-US','pt-BR'].includes(saved))uiLang=saved}catch{}
@@ -1013,8 +1014,10 @@ function switchLanguage(value){
   const demo=[...root.querySelectorAll('.welcome-conversation')].find(el=>el.dataset.account===openWelcome.dataset.account&&el.dataset.source===openWelcome.dataset.source);
   if(demo){
    publishWelcome(demo);
-   const selected=[...demo.querySelectorAll('.thread > .bubble [data-action-id]')].find(el=>el.dataset.actionId===openWelcome.dataset.selected);
-   if(selected)receiveWelcomeReply(demo,selected);
+   for(const id of JSON.parse(openWelcome.dataset.selected||'[]')){
+    const selected=[...demo.querySelectorAll('.thread > .bubble [data-action-id]')].find(el=>el.dataset.actionId===id);
+    if(selected)receiveWelcomeReply(demo,selected);
+   }
   }
  }
  if(openTrackingKey){
@@ -1755,7 +1758,7 @@ const welcomeServices={
  picpay_welcome:{
   ba:'BA-DEMO-001',industry:'finance',scenario:'transaction',route:'/pages/payments/activity',
   title:['支付服务欢迎指引','Welcome to payment services','Boas-vindas aos serviços de pagamento'],
-  body:['欢迎使用 PicPay！回复「查看交易记录」，我们将发来查询入口，供您核对付款金额、收款方和交易状态。','Welcome to PicPay! Reply “View transactions” and we’ll send you a link to check your recent payments.','Boas-vindas ao PicPay! Responda “Ver transações” e enviaremos o acesso aos seus pagamentos recentes.'],
+  body:["你好，这里是 PicPay。想确认一笔付款有没有成功？回复「查看交易记录」，就能核对收款方和金额。","Hi, welcome to PicPay. Wondering whether a payment went through? Reply “View transactions” to check who you paid and how much.","Olá! Você está no PicPay. Quer conferir se um pagamento foi concluído? Responda “Ver transações” para consultar quem recebeu e qual foi o valor."],
   action:['查看交易记录','View transactions','Ver transações'],page:['交易记录','Transactions','Transações'],detail:['交易详情','Transaction details','Detalhes da transação'],
   columns:[['收款方','Recipient','Destinatário'],['支付金额','Amount paid','Valor pago'],['支付时间','Payment time','Data e hora'],['状态','Status','Situação']],
   rows:[['PP-1048','Café Aurora','R$ 24,90','11/12/2026 · 09:42',['已完成','Completed','Concluída']],['PP-1032','Mercado Central','R$ 86,50','10/12/2026 · 18:16',['已完成','Completed','Concluída']]]
@@ -1763,7 +1766,7 @@ const welcomeServices={
  ambar_welcome:{
   ba:'BA-DEMO-002',industry:'energy',scenario:'transaction',route:'/pages/energy/bills',
   title:['用电服务欢迎指引','Welcome to electricity services','Boas-vindas aos serviços de energia'],
-  body:['欢迎使用 Ambar Energia 用电服务！回复「查看电费账单」，我们将发来账单入口，供您查询应付金额和到期日。','Welcome to Ambar Energia! Reply “View electricity bills” and we’ll send you a link to check your balance and due date.','Boas-vindas à Ambar Energia! Responda “Ver faturas de energia” e enviaremos o acesso às faturas para consultar o valor e o vencimento.'],
+  body:["您好，欢迎来到 Ambar Energia。想看看这个月用了多少电、什么时候缴费？回复「查看电费账单」，本期和往期账单都能查到。","Welcome to Ambar Energia. Want to check this month’s electricity use or when your bill is due? Reply “View electricity bills” for current and past bills.","Olá! Quer saber quanto consumiu neste mês ou quando vence a conta? Responda “Ver faturas de energia” para consultar suas faturas da Ambar Energia."],
   action:['查看电费账单','View electricity bills','Ver faturas de energia'],page:['电费账单','Electricity bills','Faturas de energia'],detail:['账单详情','Bill details','Detalhes da fatura'],
   columns:[['计费月份','Billing period','Mês de referência'],['账单金额','Bill amount','Valor da fatura'],['到期日','Due date','Vencimento'],['状态','Status','Situação'],['用电量','Consumption','Consumo']],
   rows:[['AE-2026-12',['2026 年 12 月','December 2026','Dezembro de 2026'],'R$ 148,90','18/12/2026',['待缴费','Unpaid','Em aberto'],'182 kWh'],['AE-2026-11',['2026 年 11 月','November 2026','Novembro de 2026'],'R$ 136,40','18/11/2026',['已缴费','Paid','Paga'],'167 kWh']]
@@ -1771,7 +1774,7 @@ const welcomeServices={
  eldorado_welcome:{
   ba:'BA-DEMO-004',industry:'manufacturing',scenario:'appointment',route:'/pages/pulp/pickups',
   title:['纸浆提货服务欢迎指引','Welcome to pulp pickup services','Boas-vindas à retirada de celulose'],
-  body:['欢迎使用 Eldorado Brasil Celulose 提货服务！回复「查看提货预约」，我们将发来预约入口，供您核对纸浆批次、到场时间和装货地点。','Welcome to Eldorado Brasil Celulose! Reply “View pickup bookings” and we’ll send you a link to check your pulp batch, arrival time and loading location.','Boas-vindas à Eldorado Brasil Celulose! Responda “Ver agendamentos de retirada” e enviaremos o acesso ao lote, ao horário de chegada e ao local de carregamento.'],
+  body:["您好，这里是 Eldorado Brasil Celulose 提货服务。准备出发来提货？回复「查看提货预约」，先确认到场时间和装货区。","Welcome to pickup services at Eldorado Brasil Celulose. Before you head out, reply “View pickup bookings” to confirm your arrival time and loading bay.","Olá! Vai retirar uma carga na Eldorado Brasil Celulose? Antes de sair, responda “Ver agendamentos de retirada” para confirmar o horário e a área de carregamento."],
   action:['查看提货预约','View pickup bookings','Ver agendamentos de retirada'],page:['提货预约','Pickup bookings','Agendamentos de retirada'],detail:['提货预约详情','Pickup details','Detalhes da retirada'],
   columns:[['纸浆批次','Pulp batch','Lote de celulose'],['预约时间','Pickup time','Horário agendado'],['装货地点','Loading location','Local de carregamento'],['状态','Status','Situação'],['提货数量','Quantity','Quantidade']],
   rows:[['EL-301','CEL-1218','18/12/2026 · 10:00',['2 号装货区','Loading bay 2','Área de carga 2'],['已确认','Confirmed','Confirmada'],'24 t'],['EL-287','CEL-1208','08/12/2026 · 14:30',['1 号装货区','Loading bay 1','Área de carga 1'],['已提货','Collected','Retirada concluída'],'18 t']]
@@ -1786,7 +1789,7 @@ const catalog=[
   label:['支付成功通知','Payment confirmation','Confirmação de pagamento'],
   body:['您的付款已完成。交易编号：{{reference}}。','Your payment went through. Transaction ID: {{reference}}.','Seu pagamento foi concluído. ID da transação: {{reference}}.'],
   requiredFields:[{key:'reference',label:['交易编号','Transaction ID','ID da transação'],example:['PP-1048','PP-1048','PP-1048']}]},
- {id:'energy_invoice',industry:'energy',cat:'UTILITY',scenario:'transaction',shape:'plain',standard:true,optionalFields:[],
+ {id:'energy_invoice',businessReplies:true,revision:2,destinationRules:[{kind:'reply',label:['查看账单明细','View bill details','Ver detalhes da fatura']}],industry:'energy',cat:'UTILITY',scenario:'transaction',shape:'reply',standard:true,optionalFields:[],
   label:['用电账单通知','Electricity bill notice','Aviso de fatura de energia'],
   body:['您的用电账单 {{invoice_id}} 已生成，本期应付 {{amount}}。','Your electricity bill {{invoice_id}} is ready. Amount due: {{amount}}.','Sua fatura de energia {{invoice_id}} está disponível. Valor a pagar: {{amount}}.'],
   requiredFields:[{key:'invoice_id',label:['账单编号','Bill number','Número da fatura'],example:['AE-2026-12','AE-2026-12','AE-2026-12']},{key:'amount',label:['应付金额','Amount due','Valor a pagar'],example:['R$ 148,90','R$ 148.90','R$ 148,90']}]},
@@ -1795,7 +1798,7 @@ const catalog=[
   label:['计划检修提醒','Scheduled maintenance reminder','Lembrete de manutenção programada'],
   body:['您的服务点计划于 {{window}} 进行设备检修。请提前安排现场工作。','Equipment maintenance at your service site is scheduled for {{window}}. Please plan site work accordingly.','A manutenção dos equipamentos da sua unidade está prevista para {{window}}. Programe as atividades no local.'],
   requiredFields:[{key:'window',label:['检修时段','Maintenance window','Período da manutenção'],example:['12 月 18 日 09:00–12:00','Dec 18, 09:00–12:00','18 de dezembro, das 9h às 12h']}]},
- {id:'pulp_pickup',industry:'manufacturing',cat:'UTILITY',scenario:'appointment',shape:'plain',standard:true,optionalFields:[],
+ {id:'pulp_pickup',businessReplies:true,revision:2,destinationRules:[{kind:'reply',label:['查看提货安排','View pickup details','Consultar retirada']}],industry:'manufacturing',cat:'UTILITY',scenario:'appointment',shape:'reply',standard:true,optionalFields:[],
   usageLabels:['预约确认后，通知负责提货的联系人。','Notify the pickup contact when the appointment is confirmed.','Avise o responsável pela retirada quando o agendamento for confirmado.'],
   label:['纸浆提货预约确认','Pulp pickup appointment','Agendamento de retirada de celulose'],
   body:['纸浆提货预约 {{booking}} 已确认。请在 {{slot}} 到装货区办理提货。','Pulp pickup {{booking}} is confirmed. Check in at the loading area at {{slot}}.','A retirada de celulose {{booking}} foi confirmada. Apresente-se na área de carregamento em {{slot}}.'],
@@ -1808,11 +1811,9 @@ const catalog=[
   label:['物流服务欢迎与查件指引','Welcome and track your shipments','Boas-vindas e rastreamento de encomendas'],
   usageLabels:['用户首次进入物流服务会话时，欢迎用户并引导其前往小程序查件。','Welcome users when they first open the logistics service chat and show them where to track parcels in the Mini App.','Na primeira conversa com a transportadora, dê as boas-vindas e indique onde rastrear encomendas no Mini App.'],
   requiredFields:[{key:'company_name',label:['物流公司名称','Carrier name','Nome da transportadora'],example:['Anjun Express','Anjun Express','Anjun Express']}],
-  body:['欢迎使用{{company_name}}的物流服务！回复「查看我的快递」，我们将发来小程序入口，供您查询运单和配送进度。',
-   'Welcome to {{company_name}}! Reply “Track my parcels” and we’ll send you the Mini App entry to check your shipments and delivery updates.',
-   'Boas-vindas à {{company_name}}! Responda “Rastrear minhas encomendas” e enviaremos o acesso ao Mini App para acompanhar suas entregas.'],
+  body:["你好，这里是{{company_name}}。正在等包裹吗？回复「查看我的快递」，就能查到包裹走到哪一步了。","Hi, welcome to {{company_name}}. Waiting for a parcel? Reply “Track my parcels” to see where it is.","Olá! Você está no atendimento da {{company_name}}. Esperando uma encomenda? Responda “Rastrear minhas encomendas” para ver por onde ela anda."],
   replyRoute:'/pages/logistics/shipments',destinationRules:[{kind:'reply',label:['查看我的快递','Track my parcels','Rastrear minhas encomendas']}]},
- {id:'parcel_utility',industry:'logistics',cat:'UTILITY',shape:'reply',scenario:'shipping',featured:true,
+ {id:'parcel_utility',businessReplies:true,industry:'logistics',cat:'UTILITY',shape:'reply',scenario:'shipping',featured:true,
  label:['包裹配送通知','Parcel shipping update','Aviso de envio da encomenda'],
  body:['订单 {{order_id}} 已交给承运商。','Order {{order_id}} has been handed to the carrier.','A encomenda {{order_id}} foi entregue à transportadora.']},
  {id:'campaign_reply',industry:'retail',cat:'MARKETING',shape:'reply',scenario:'promo',standard:true,featured:true,
@@ -2728,36 +2729,100 @@ function publishWelcome(demo){
  demo.dataset.stage='sent';
  const control=demo.querySelector('.publish-welcome');
  if(!control){demo.dataset.stage='preview';return}
- control.textContent=L('欢迎消息已发布','Welcome message sent','Mensagem de boas-vindas enviada');control.disabled=true;
+ control.textContent=L('消息已发送','Message sent','Mensagem enviada');control.disabled=true;
  demo.querySelectorAll('.thread > .bubble [data-action-id]').forEach(el=>el.disabled=false);
 }
 function receiveWelcomeReply(demo,button){
- if(demo.dataset.stage!=='sent'||button.disabled)return;
- demo.dataset.stage='replied';demo.dataset.selected=button.dataset.actionId;
+ if(!['sent','replied'].includes(demo.dataset.stage)||button.disabled)return;
+ const actionId=button.dataset.actionId;
+ demo.dataset.stage='replied';button.disabled=true;
+ const selected=JSON.parse(demo.dataset.selected||'[]');selected.push(actionId);demo.dataset.selected=JSON.stringify(selected);
  const thread=demo.querySelector('.thread'),out=thread.querySelector('output');
  const user=document.createElement('p');user.className='recipient-reply';user.textContent=button.dataset.text;out.before(user);
- demo.querySelectorAll('.thread > .bubble [data-action-id]').forEach(el=>el.disabled=true);
- if(button.dataset.actionId==='reply_0')out.before(demo.querySelector('template').content.cloneNode(true));
+ const response=[...demo.querySelectorAll('template[data-reply]')].find(el=>el.dataset.reply===actionId);
+ if(response)out.before(response.content.cloneNode(true));
+ if(demo.dataset.session){
+  const session=readRecipientSession(demo.dataset.session);
+  if(session&&!session.replies.includes(actionId)){session.replies.push(actionId);writeRecipientSession(demo.dataset.session,session)}
+ }
  thread.scrollTop=thread.scrollHeight;
+}
+const recipientSessions=new Map();
+function readRecipientSession(ba){
+ try{const raw=localStorage.getItem('phiz-demo-recipient-v1:'+ba);if(raw)return JSON.parse(raw)}catch{}
+ return recipientSessions.get(ba);
+}
+function writeRecipientSession(ba,session){
+ recipientSessions.set(ba,session);
+ try{localStorage.setItem('phiz-demo-recipient-v1:'+ba,JSON.stringify(session))}catch{}
+}
+function recipientAccount(){return accounts.find(a=>location.hash==='#business-account/'+a.id)}
+function showRecipientAccount(owner){
+ let session=readRecipientSession(owner.id);
+ if(!session){
+  const code=owner.templates.find(id=>catalog.find(e=>e.id===id)?.replyRoute);
+  const linkedApp=state.links.find(link=>link.ba===owner.id)?.app;
+  const configured=state.apps.some(a=>a.id===linkedApp&&a.config);
+  const records=configured?state.records.filter(r=>r.ba===owner.id&&r.code===code&&r.status==='active'):[];
+  const preferred=records.filter(r=>r.language===sampleLang());
+  const active=(preferred.length?preferred:records).sort((a,b)=>b.version-a.version)[0];
+  session={createdAt:stamp(),message:active?structuredClone(active):null,replies:[]};
+  writeRecipientSession(owner.id,session);
+ }
+ const back='<a href="#">'+esc(L('返回模板演示','Back to templates','Voltar aos modelos'))+'</a>';
+ root.innerHTML='<div class="recipient-entry">'+back+'<h1>'+esc(owner.name)+'</h1>'+
+  (session.message?preview({...session.message,demoDelivered:true,recipientSession:owner.id}):note(L('会话已创建，暂无消息。','Conversation created. No messages yet.','Conversa criada. Ainda não há mensagens.')))+'</div>';
+ const demo=root.querySelector('.welcome-conversation');
+ if(demo)for(const id of session.replies){
+  const button=[...demo.querySelectorAll('[data-action-id]')].find(el=>el.dataset.actionId===id);
+  if(button)receiveWelcomeReply(demo,button);
+ }
+}
+function recipientLink(ba){
+ return note(L('首次通过外链创建会话时，欢迎语会自动送达。','Opening this link starts a conversation and delivers the welcome message on the first visit.','Ao abrir o link pela primeira vez, a conversa é criada e as boas-vindas chegam automaticamente.'))+'<a class="recipient-link" href="#business-account/'+esc(ba)+'">'+esc(L('通过外链打开商业号','Open account via external link','Abrir conta pelo link externo'))+'</a>';
+}
+function responseBubble(brand,id,body){
+ return '<template data-reply="'+esc(id)+'"><div class="bubble business-response"><small>'+esc(brand)+'</small>'+body+'</div></template>';
+}
+function businessAnswer(t,id){
+ const example=k=>t.vars['body:'+k]?.example||'…';
+ if(t.sourceId==='parcel_utility'){
+  if(id==='support')return L('已收到您的咨询请求。请回复运单号和需要协助的问题。','We received your support request. Reply with your tracking number and the issue you need help with.','Recebemos sua solicitação de atendimento. Envie o código de rastreamento e descreva sua dúvida.');
+  const parcel=trackingParcels.find(p=>p.id===example('order_id'));
+  return parcel?parcel.id+' · '+parcel.events[0][1][langIndex()]+'\n'+parcel.events[0][2][langIndex()]:L('暂无该运单的轨迹更新。','No tracking update is available for this shipment.','Ainda não há atualização de rastreamento para este envio.');
+ }
+ const bill=t.sourceId==='energy_invoice';
+ const s=bill?welcomeServices.ambar_welcome:welcomeServices.eldorado_welcome;
+ const ref=example(bill?'invoice_id':'booking'),row=s.rows.find(r=>r[0]===ref);
+ if(!row)return L('暂未查到对应记录。请核对编号。','No matching record was found. Check the reference.','Nenhum registro encontrado. Confira o número.');
+ const local=v=>Array.isArray(v)?v[langIndex()]:v;
+ return [ref,...s.columns.map((label,i)=>local(label)+' · '+(bill&&i===1?example('amount'):!bill&&i===1?example('slot'):local(row[i+1])))].join('\n');
 }
 function welcomeConversation(t,entry,html){
  const brand=accounts.find(a=>a.id===t.ba)?.name||'';
  const service=welcomeServices[entry.id],route=entry.replyRoute;
  const appId=boundMiniApps(t.ba).find(id=>merchantDestinations[t.ba].miniApps[id].includes(route));
  const title=service?service.page[langIndex()]:L('我的快递','My parcels','Minhas encomendas');
- const response=L('请打开下方小程序查看'+title+'。','Open the Mini App below to view '+title.toLowerCase()+'.','Abra o Mini App abaixo para consultar '+title.toLowerCase()+'.');
+ const responses={
+  picpay_welcome:['您的近期付款都在交易记录里。打开一笔付款，就能看到收款方、时间和支付状态。','You’ll find your recent payments here. Open a transaction to see the recipient, time and payment status.','Seus pagamentos recentes estão aqui. Abra uma transação para conferir o destinatário, o horário e a situação.'],
+  ambar_welcome:['这是您的账单入口。选一个月份，就能查看用电量、金额和到期日。','Here are your bills. Choose a month to see your consumption, amount and due date.','Aqui estão suas faturas. Escolha o mês para conferir o consumo, o valor e o vencimento.'],
+  eldorado_welcome:['请打开对应的预约，核对纸浆批次、到场时间和装货区，再安排提货。','Open your booking to check the pulp batch, arrival time and loading bay before pickup.','Abra o agendamento da carga e confira o lote, o horário e a área de carregamento antes da retirada.'],
+  logistics_welcome:['可以，在「我的快递」里选中您的运单，就能查看最新一站和派送进度。','Of course. Open My parcels and choose your shipment to see its latest stop and delivery progress.','Claro! Abra Minhas encomendas e selecione o envio para ver a última movimentação e acompanhar a entrega.']
+ };
+ const response=responses[entry.id]?.[langIndex()]||'';
  const key=t.ba+'|'+appId;
  const link=service?'<button type="button" onclick="openServiceDemo(this)">'+esc(title)+' ›</button><section class="service-page" data-service="'+esc(entry.id)+'" hidden></section>':
   '<button type="button" onclick="openTrackingDemo(this)">'+esc(title)+' ›</button><section class="tracking-demo" data-tracking-key="'+esc(key)+'" data-app-id="'+esc(appId)+'" hidden></section>';
  const follow=appId?'<p>'+esc(response)+'</p>'+link:note(L('当前商业号尚未配置此服务入口。','This account has no destination configured for this service.','Esta conta ainda não configurou o acesso a este serviço.'));
  const inSandbox=Object.hasOwn(t,'demoDelivered'),sent=!!t.demoDelivered;
- const showDraft=draft?.status==='draft'||!!standardSelection;
- const waiting=note(inSandbox?L('送达后可回复欢迎消息。','Reply once the welcome message is delivered.','Responda após a entrega da mensagem.'):L('等待商业号发布欢迎消息。','Waiting for the welcome message.','Aguardando a mensagem de boas-vindas.'));
+ const isWelcome=!!entry.replyRoute;
+ const showDraft=isWelcome||draft?.status==='draft'||!!standardSelection;
+ const waiting=note(inSandbox?L('送达后可回复消息。','Reply once the message is delivered.','Responda após a entrega da mensagem.'):L('等待商业号发送消息。','Waiting for the business to send the message.','Aguardando o envio da mensagem pela empresa.'));
  if(!showDraft&&!sent)html=html.replace('<div class="thread">','<div class="thread"><div class="welcome-wait">'+waiting+'</div>');
  if(!sent)html=html.replaceAll('onclick="showReply(this)"','disabled onclick="showReply(this)"');
- const publish=inSandbox?'':'<button type="button" class="primary publish-welcome" onclick="publishWelcome(this.closest(\'.welcome-conversation\'))">'+esc(L('模拟发布欢迎消息','Send welcome message (demo)','Enviar boas-vindas (demo)'))+'</button>';
- return '<div class="welcome-conversation" data-stage="'+(sent?'sent':'preview')+'" data-account="'+esc(t.ba)+'" data-source="'+esc(entry.id)+'">'+html+publish+
-  '<template><div class="bubble business-response"><small>'+esc(brand)+'</small>'+follow+'</div></template>'+(!service&&appId?trackingStateControl(key):'')+'</div>';
+ const publish=isWelcome?(t.recipientSession?'':recipientLink(t.ba)):inSandbox?'':'<button type="button" class="primary publish-welcome" onclick="publishWelcome(this.closest(\'.welcome-conversation\'))">'+esc(L('模拟发送业务消息','Send business message (demo)','Enviar mensagem de serviço (demo)'))+'</button>';
+ return '<div class="welcome-conversation" data-stage="'+(sent?'sent':'preview')+'" data-account="'+esc(t.ba)+'" data-source="'+esc(entry.id)+'" data-session="'+esc(t.recipientSession||'')+'">'+html+publish+
+  (isWelcome?responseBubble(brand,'reply_0',follow):t.buttons.filter(b=>b.type==='QuickReply').map(b=>responseBubble(brand,b.id,'<p>'+esc(businessAnswer(t,b.id))+'</p>')).join(''))+(!service&&appId?trackingStateControl(key):'')+'</div>';
 }
 function demoAction(button){
  const line=button.closest('.chat').querySelector('output');
@@ -2852,7 +2917,7 @@ preview=function(t){
  result=result.replace(/<a href="([^"]*)" target="_blank" rel="noopener noreferrer">([\s\S]*?)<\/a>/g,
   (_,url,label)=>'<button type="button" onclick="demoAction(this)" data-result="'+url+'">'+label+'</button>');
  const action=(label,value)=>'<button type="button" '+(value?'onclick="demoAction(this)" data-result="'+esc(value)+'"':'disabled')+'>'+esc(label)+'</button>';
- const welcome=catalog.find(e=>e.id===t.sourceId&&e.replyRoute);
+ const welcome=catalog.find(e=>e.id===t.sourceId&&(e.replyRoute||e.businessReplies));
  if(welcome&&t.buttons.some(b=>b.type==='QuickReply'))return welcomeConversation(t,welcome,result);
  let controls='',trackingSetting='';
  if(t.grouped){
@@ -2896,7 +2961,7 @@ function startSandbox(recordId){
 function testAccepted(event){
  event.preventDefault();
  const t=rows().find(r=>r.id===testRecord);
- if(!legalApp()||!t||testSession||!categoryCanSend(t.category))return;
+ if(!legalApp()||!t||testSession||!categoryCanSend(t.category)||catalog.find(e=>e.id===t.sourceId)?.replyRoute)return;
  const error=standardActionError(t);if(error)return requestError(error);
  if(t.status!=='active')return requestError(tx('已停用'));
  const to=document.querySelector('#sandboxTo').value.trim();
@@ -2954,6 +3019,7 @@ function messageReceipt(m){
 function sandboxPage(){
  const t=rows().find(r=>r.id===testRecord),m=scopedMessages().find(m=>m.id===testSession&&m.templateId===testRecord);
  if(!t||(!m&&t.status!=='active'))return slot(tx('沙箱试发'),note(tx('已停用'))+viewButton(tx('我的模板'),"showTab('mine')"));
+ if(catalog.find(e=>e.id===t.sourceId)?.replyRoute)return slot(tx('沙箱试发'),note(L('从外链进入并创建会话时，商业号自动发送欢迎消息。','The account sends its welcome when the external link opens a new conversation.','A conta envia as boas-vindas ao iniciar uma conversa pelo link externo.'))+recipientLink(t.ba)+viewButton(tx('我的模板'),"showTab('mine')"));
  const fields=components(t).flatMap(c=>c.parameters.map(p=>{
   const key=c.type+':'+p.parameter_name;
   return q(esc(key),testInputs[key]||'','oninput="testInputs[\''+key+'\']=this.value"');
@@ -2993,7 +3059,9 @@ function resetWorkspaceScope(){
  resetCatalogScope();myFilters=scopedMineFilters();mineInputs={...myFilters};minePage=1;
 }
 render=function(){
+ const receiver=recipientAccount();document.body.classList.toggle('recipient-view',!!receiver);
  priorRender();
+ if(receiver){showRecipientAccount(receiver);return}
  document.getElementById('reviewBadge').textContent=L('流程演示','Workflow demo','Fluxo demonstrativo');
  for(const [id,cb] of Object.entries({
   catalogCategory:e=>{catalogFilters.cat=e.target.value;render()},
@@ -3220,7 +3288,7 @@ window.addEventListener('storage',event=>{
 });
 rebuildPublicLibrary();
 function installAccountExamples(){
- if(state.accountExamplesVersion>=4)return;
+ if(state.accountExamplesVersion>=5)return;
  const presetAt='2026-12-11T09:00:00.000Z';
  for(const account of accounts){
   let a=state.apps.find(a=>a.id===account.demoApp);
@@ -3235,11 +3303,12 @@ function installAccountExamples(){
    if(existing.length){
     const r=existing.find(r=>r.code===code&&r.sourceId===code&&r.submittedAt===presetAt&&r.version===1);
     const entry=catalog.find(e=>e.id===code);
-    if(r?.mini&&entry?.replyRoute&&r.standardApproval){
+    if(r&&entry&&r.standardApproval&&(entry.replyRoute||entry.businessReplies)){
      const updated=sampleRecord(entry,r.sampleLanguage||r.language,r.ba);
      if(!r.previewEdits?.body)r.body=updated.body;
      delete r.mini;
      Object.assign(r,{shape:updated.shape,buttons:updated.buttons,actionPolicy:updated.actionPolicy,actionBindings:[],catalogRevision:entry.revision});
+     if(updated.actionPolicy)r.bindingConfirmedAt=r.bindingConfirmedAt||r.submittedAt;
      r.snapshot=templateSnapshot(r);
     }
     if(r&&r.status==='approved'&&categoryCanSend(r.category)&&!r.updatedAt&&!r.pausedByWithdrawal&&!state.records.some(other=>other.ba===r.ba&&sameTemplate(other,r)&&other.version>1)){
@@ -3260,11 +3329,12 @@ function installAccountExamples(){
    state.records.push(record);
   }
  }
- state.accountExamplesVersion=4;
+ state.accountExamplesVersion=5;
  state.accountId=linked()[0]?.ba||'';
  save();
 }
 installAccountExamples();
+window.addEventListener('hashchange',render);
 render();
 </script></body></html>
 
