@@ -1712,15 +1712,14 @@ go=function(next){
 };
 
 const catalog=[
- {id:'logistics_welcome',revision:2,industry:'logistics',cat:'UTILITY',shape:'url',scenario:'shipping',standard:true,optionalFields:[],
+ {id:'logistics_welcome',revision:3,industry:'logistics',cat:'UTILITY',shape:'mini',scenario:'shipping',standard:true,optionalFields:[],
   label:['物流服务欢迎与查件指引','Welcome and track your shipments','Boas-vindas e rastreamento de encomendas'],
-  usageLabels:['用户首次进入物流服务会话时，向该用户介绍手机号绑定和查件入口。','Welcome users when they first open the logistics service chat and show them how to link their phone number and track shipments.','Na primeira conversa com o atendimento da transportadora, oriente o usuário a vincular o celular e rastrear suas encomendas.'],
+  usageLabels:['用户首次进入物流服务会话时，欢迎用户并引导其前往小程序查件。','Welcome users when they first open the logistics service chat and show them where to track parcels in the Mini App.','Na primeira conversa com a transportadora, dê as boas-vindas e indique onde rastrear encomendas no Mini App.'],
   requiredFields:[{key:'company_name',label:['物流公司名称','Carrier name','Nome da transportadora'],example:['星桥速运','Starbridge Express','Starbridge Express']}],
-  body:['欢迎使用{{company_name}}的物流服务！首次查件，请点击「绑定手机号」，绑定您在寄件或收件时预留的手机号。已绑定？点击「查看我的快递」，即可在本公司的小程序中查看该号码关联的运单和最新物流进度。',
-   'Welcome to {{company_name}}! To track a shipment for the first time, select “Link phone number” and use the number you provided as the sender or recipient. Already linked it? Select “Track my parcels” to open our Mini App and see the latest updates for parcels linked to that number.',
-   'Boas-vindas à {{company_name}}! Para rastrear uma encomenda pela primeira vez, toque em “Vincular celular” e informe o número que você cadastrou como remetente ou destinatário. Já vinculou o número? Toque em “Rastrear minhas encomendas” para abrir nosso Mini App e acompanhar os envios associados a esse número.'],
+  body:['欢迎使用{{company_name}}的物流服务！点击「查看我的快递」，即可前往小程序查看运单和最新配送进度。',
+   'Welcome to {{company_name}}! Select “Track my parcels” to open our Mini App, view your shipments and see the latest delivery updates.',
+   'Boas-vindas à {{company_name}}! Toque em “Rastrear minhas encomendas” para abrir nosso Mini App, consultar seus envios e acompanhar as entregas.'],
   destinationRules:[
-   {kind:'web',label:['绑定手机号','Link phone number','Vincular celular'],scope:'/logistics/phone'},
    {kind:'mini',label:['查看我的快递','Track my parcels','Rastrear minhas encomendas'],scope:'/pages/logistics/shipments',registeredOnly:true}
   ]},
  {id:'parcel_utility',industry:'logistics',cat:'UTILITY',shape:'reply',scenario:'shipping',featured:true,
@@ -1830,13 +1829,11 @@ function sampleRecord(e,language=e.language||sampleLang()){
  return t;
 }
 function libraryFormat(e){
- if(e.destinationRules?.some(r=>r.kind==='mini')&&e.destinationRules.some(r=>r.kind==='web'))return 'webAndMini';
  if(e.headerMedia?.type==='image'&&e.shape==='url')return 'imageLink';
  if(e.headerMedia?.type==='document')return 'documentText';
  return e.shape;
 }
 function formatLabel(format){
- if(format==='webAndMini')return L('网页与小程序','Web and Mini App','Página web e Mini App');
  if(format==='plain')return L('纯文本','Text only','Somente texto');
  if(format==='documentText')return L('文档＋文本','Document + text','Documento + texto');
  if(format==='imageLink')return L('图文＋链接','Image, text + link','Imagem, texto e link');
@@ -1899,7 +1896,7 @@ function startStandardConfiguration(code){
  const base=sampleRecord(e);
  inheritUsage(base);
  const previous=rows().filter(r=>sameTemplate(r,base)&&r.standardApproval).sort((a,b)=>b.version-a.version)[0];
- standardSelection={base,previousId:previous?.id,bindings:initialBindings(base,e,previous?.actionBindings),options:(previous?.standardFieldKeys||[]).filter(key=>e.optionalFields.some(f=>f.key===key))};
+ standardSelection={base,previousId:previous?.id,bindings:initialBindings(base,e,JSON.stringify(previous?.actionPolicy)===JSON.stringify(base.actionPolicy)?previous?.actionBindings:[]),options:(previous?.standardFieldKeys||[]).filter(key=>e.optionalFields.some(f=>f.key===key))};
  render();
 }
 function configuredStandard(e){
